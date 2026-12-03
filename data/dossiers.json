@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "notice": "DRAFT placeholder content. Clause texts are paraphrases written for prototyping, not quotations. Every entry must be checked against primary sources (Official Gazette, Public Laws of the Philippine Commission, Commonwealth Acts) and reviewed by community cultural consultants before release. Set \"verified\": true only after that review.",
+  "categories": [
+    { "id": "authority", "label": "Claims or assigns power", "hint": "Who governs, who appoints, who decides" },
+    { "id": "land", "label": "Controls land or resources", "hint": "Classification, titling, sale, settlement" },
+    { "id": "obligation", "label": "Imposes duties", "hint": "Taxes, fees, labor, penalties" },
+    { "id": "rights", "label": "Grants or recognizes rights", "hint": "Protections, recognition, participation" }
+  ],
+  "dossiers": [
+    {
+      "id": "act_787_1903",
+      "title": "Act No. 787: Organizing the Moro Province",
+      "era": "american",
+      "year": 1903,
+      "type": "decree",
+      "verified": false,
+      "summary": "Philippine Commission act that organized the Moro Province, governed by appointed American officials and a legislative council.",
+      "sources": [
+        { "citation": "Philippine Commission, Act No. 787 (1903)", "note": "Verify full text and enactment date." }
+      ],
+      "clauses": [
+        {
+          "id": "c1",
+          "text": "Paraphrase: Establishes a province over the Moro-inhabited regions of Mindanao and Sulu, divided into districts.",
+          "category": "authority",
+          "note": "Drawing the boundary is itself a claim of authority over the people inside it."
+        },
+        {
+          "id": "c2",
+          "text": "Paraphrase: Places the province under a governor and chief officials appointed by the colonial government.",
+          "category": "authority",
+          "note": "None of these officials were chosen by the people they governed."
+        },
+        {
+          "id": "c3",
+          "text": "Paraphrase: Creates a legislative council made up of those appointed officials, with power to make laws for the province.",
+          "category": "authority",
+          "note": "The people who carried out the laws also wrote them."
+        },
+        {
+          "id": "c4",
+          "text": "Paraphrase: Allows provincial authorities to raise revenue through taxes and fees.",
+          "category": "obligation",
+          "note": "Verify which taxes were levied (for example, the cedula and road taxes) and how communities responded."
+        }
+      ],
+      "links": []
+    },
+    {
+      "id": "act_926_1903",
+      "title": "Act No. 926: Public Land Act",
+      "era": "american",
+      "year": 1903,
+      "type": "decree",
+      "verified": false,
+      "summary": "Philippine Commission act setting rules for classifying, selling, leasing, and homesteading public lands, and for registering land claims.",
+      "sources": [
+        { "citation": "Philippine Commission, Act No. 926 (1903)", "note": "Verify provisions on homestead limits and on how unregistered land was treated." }
+      ],
+      "links": ["ca_141_1936", "ca_441_1939"]
+    },
+    {
+      "id": "ca_141_1936",
+      "title": "Commonwealth Act No. 141: Public Land Act",
+      "era": "bridge",
+      "year": 1936,
+      "type": "decree",
+      "verified": false,
+      "summary": "Commonwealth-era public land law that replaced and built on the 1903 framework for classifying and disposing of public land.",
+      "sources": [
+        { "citation": "Commonwealth Act No. 141 (1936)", "note": "Verify relationship to Act No. 926 and later amendments." }
+      ],
+      "links": ["act_926_1903"]
+    },
+    {
+      "id": "ca_441_1939",
+      "title": "Commonwealth Act No. 441: National Land Settlement Administration",
+      "era": "bridge",
+      "year": 1939,
+      "type": "decree",
+      "verified": false,
+      "summary": "Created a government agency to organize settlement in Mindanao, including the Koronadal and Allah valleys in Cotabato.",
+      "sources": [
+        { "citation": "Commonwealth Act No. 441 (1939)", "note": "Verify settlement areas and dates." }
+      ],
+      "links": ["act_926_1903", "ca_141_1936"]
+    },
+    {
+      "id": "bridge_land_1903_1939",
+      "title": "Land and authority across eras",
+      "era": "bridge",
+      "year": 1939,
+      "type": "bridge",
+      "verified": false,
+      "summary": "Archival Bridge puzzle configuration.",
+      "bridge": {
+        "prompt": "Link each earlier law to the later laws that continue it. Not every document has a match.",
+        "fromLabel": "American era (1903)",
+        "toLabel": "Commonwealth era (1936–1939)",
+        "from": ["act_787_1903", "act_926_1903"],
+        "to": ["ca_141_1936", "ca_441_1939"]
+      }
+    },
+    {
+      "id": "sanctuary_sites_1942",
+      "title": "Places of refuge, 1942",
+      "era": "japanese",
+      "year": 1942,
+      "type": "map",
+      "verified": false,
+      "summary": "A hand-drawn map shows where families went to wait out the occupation. Choose where this family will shelter.",
+      "sources": [
+        { "citation": "Placeholder: to be based on oral histories collected with community consent.", "note": "Do not publish specific family locations without consent." }
+      ],
+      "sites": [
+        {
+          "id": "upland_forest",
+          "name": "Upland forest settlement",
+          "x": 340,
+          "y": 290,
+          "summary": "Manobo kin in the hills. The journey is long, and few patrols come this far.",
+          "factors": { "Distance": "Far, several days on foot", "Cover": "Dense forest", "Food": "Shared and scarce", "Kin ties": "Strong, through trade and marriage" }
+        },
+        {
+          "id": "marsh",
+          "name": "Marshland",
+          "x": 285,
+          "y": 352,
+          "summary": "A maze of channels and reeds. You need a boat, and someone who knows the way.",
+          "factors": { "Distance": "Moderate, by boat", "Cover": "Reeds and waterways", "Food": "Fish, if you know where to look", "Kin ties": "Some" }
+        },
+        {
+          "id": "town_kin",
+          "name": "Cousin's house in town",
+          "x": 228,
+          "y": 342,
+          "summary": "Close to home and the market, and close to the garrison too.",
+          "factors": { "Distance": "Near", "Cover": "Little", "Food": "Market goods, rationed", "Kin ties": "Strong" }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,410 @@
+/**
+ * main.js — app entry point. Wires the ink story, game state, mechanics and UI.
+ */
+import { InkBridge } from './inkBridge.js';
+import * as State from './state.js';
+import { run as runDecreeAnalyzer } from './mechanics/decreeAnalyzer.js';
+import { run as runArchivalBridge } from './mechanics/archivalBridge.js';
+import { run as runSanctuaryMap } from './mechanics/sanctuaryMap.js';
+
+const ERA_LABELS = {
+  prologue: 'Prologue',
+  american: 'American colonial era · 1899–1930s',
+  bridge: 'Commonwealth bridge · 1938–1941',
+  japanese: 'Japanese occupation · 1942–1945',
+  epilogue: 'Epilogue · Present day',
+};
+
+const $ = (selector) => document.querySelector(selector);
+const ui = {
+  root: document.documentElement,
+  eraLabel: $('#era-label'),
+  titleScreen: $('#screen-title'),
+  storyScreen: $('#screen-story'),
+  story: $('#story'),
+  choices: $('#choices'),
+  status: $('#status'),
+  continueBtn: $('[data-action="continue"]'),
+  newGameBtn: $('[data-action="new-game"]'),
+  mechanicDialog: $('#mechanic-dialog'),
+  mechanicTitle: $('#mechanic-title'),
+  mechanicBody: $('#mechanic-body'),
+  dossierDialog: $('#dossier-dialog'),
+  dossierBody: $('#dossier-body'),
+  settingsDialog: $('#settings-dialog'),
+  settingsForm: $('#settings-form'),
+};
+
+const ink = new InkBridge();
+/** @type {Map<string, object>} */
+let dossiers = new Map();
+let categories = [];
+let settings = State.loadSettings();
+
+/* ---------- Mechanics registry ----------
+ * Each mechanic: title, run(id) → result, apply(result) writes back to ink.
+ * Ink triggers one with a tag:  # mechanic: <name> <dossier_id>
+ */
+const MECHANICS = {
+  decree: {
+    title: 'Decree Analyzer',
+    run: (id) => runDecreeAnalyzer({ container: ui.mechanicBody, dossier: requireDossier(id), categories }),
+    apply: (r) => ink.setVar('decree_insight', Number(ink.getVar('decree_insight')) + r.score),
+  },
+  archive: {
+    title: 'Archival Bridge',
+    run: (id) => runArchivalBridge({ container: ui.mechanicBody, config: requireDossier(id).bridge, dossiers }),
+    apply: (r) => ink.setVar('archive_links', Number(ink.getVar('archive_links')) + r.supported),
+  },
+  sanctuary: {
+    title: 'Sanctuary Map',
+    run: (id) => runSanctuaryMap({ container: ui.mechanicBody, dossier: requireDossier(id) }),
+    apply: (r) => ink.setVar('sanctuary_choice', r.siteId),
+  },
+};
+
+function requireDossier(id) {
+  const dossier = dossiers.get(id);
+  if (!dossier) throw new Error(`Unknown dossier "${id}" (check data/dossiers.json).`);
+  return dossier;
+}
+
+/* ---------- Boot ---------- */
+
+async function boot() {
+  applySettings(settings);
+  registerServiceWorker();
+  bindUi();
+
+  ui.newGameBtn.disabled = true;
+  setStatus('Loading story…');
+  try {
+    const [data] = await Promise.all([
+      fetch('data/dossiers.json').then((r) => {
+        if (!r.ok) throw new Error(`dossiers.json failed to load (${r.status})`);
+        return r.json();
+      }),
+      ink.load(),
+    ]);
+    dossiers = new Map(data.dossiers.map((d) => [d.id, d]));
+    categories = data.categories ?? [];
+    ink.observe('current_era', setEra);
+    ui.newGameBtn.disabled = false;
+    ui.continueBtn.hidden = !(State.hasSave(State.SLOTS.AUTO) || State.hasSave(State.SLOTS.MANUAL));
+    setStatus('');
+  } catch (err) {
+    console.error(err);
+    setStatus(`Could not start the game: ${err.message}`);
+  }
+}
+
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch((err) => console.warn('[sw] registration failed', err));
+  });
+}
+
+/* ---------- Story loop ---------- */
+
+async function advance() {
+  const { lines, choices, mechanic, ended } = ink.step();
+  renderLines(lines);
+
+  if (mechanic) {
+    await openMechanic(mechanic);
+    return advance();
+  }
+
+  renderChoices(choices);
+  if (ended) renderEnd();
+  if (settings.autosave) State.saveGame(State.SLOTS.AUTO, ink.saveState());
+}
+
+function choose(choice) {
+  ui.choices.replaceChildren();
+  const echo = { text: choice.text, kind: 'choice' };
+  appendLine(echo);
+  State.appendTranscript([echo]);
+  ink.choose(choice.index);
+  advance().catch(reportError);
+}
+
+async function openMechanic({ name, id }) {
+  const mechanic = MECHANICS[name];
+  if (!mechanic) {
+    console.warn(`[mechanic] Unknown mechanic "${name}" — skipped.`);
+    return;
+  }
+  State.game.pendingMechanic = { name, id };
+  if (settings.autosave) State.saveGame(State.SLOTS.AUTO, ink.saveState());
+
+  ui.mechanicTitle.textContent = mechanic.title;
+  ui.mechanicDialog.showModal();
+  try {
+    const result = await mechanic.run(id);
+    mechanic.apply(result);
+    State.recordMechanicResult(name, id, result);
+  } catch (err) {
+    console.error(err);
+    setStatus(`${mechanic.title} could not run: ${err.message}. The story continues.`);
+  } finally {
+    State.game.pendingMechanic = null;
+    ui.mechanicDialog.close();
+    ui.mechanicBody.replaceChildren();
+    ui.story.focus();
+  }
+}
+
+/* ---------- Rendering ---------- */
+
+function renderLines(lines) {
+  const entries = [];
+  for (const { text, tags } of lines) {
+    const entry = { text, kind: 'line' };
+    for (const { key, value } of tags) {
+      if (key === 'era') setEra(value);
+      else if (key === 'dossier') unlock(value);
+      else if (key === 'speaker') entry.speaker = value;
+      else if (key === 'heading') entry.kind = 'heading';
+      else if (key === 'note') entry.kind = 'note';
+      else if (key === 'divider') entry.kind = 'divider';
+    }
+    if (!text && entry.kind !== 'divider') continue;
+    appendLine(entry);
+    entries.push(entry);
+  }
+  State.appendTranscript(entries);
+}
+
+function appendLine({ text, kind, speaker }) {
+  let node;
+  if (kind === 'divider') {
+    node = document.createElement('hr');
+    node.className = 'story__divider';
+  } else if (kind === 'heading') {
+    node = document.createElement('h2');
+    node.className = 'story__heading';
+    node.textContent = text;
+  } else {
+    node = document.createElement('p');
+    node.className = `story__line${kind === 'note' ? ' story__note' : ''}${kind === 'choice' ? ' story__note' : ''}`;
+    if (speaker) {
+      const who = document.createElement('span');
+      who.className = 'story__speaker';
+      who.textContent = speaker;
+      node.append(who);
+    }
+    node.append(kind === 'choice' ? `› ${text}` : text);
+  }
+  ui.story.append(node);
+  node.scrollIntoView({ block: 'nearest', behavior: settings.reduceMotion ? 'auto' : 'smooth' });
+}
+
+function renderChoices(choices) {
+  ui.choices.replaceChildren(
+    ...choices.map((choice) => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn choice';
+      btn.textContent = choice.text;
+      btn.addEventListener('click', () => choose(choice), { once: true });
+      li.append(btn);
+      return li;
+    }),
+  );
+  ui.choices.querySelector('button')?.focus({ preventScroll: true });
+}
+
+function renderEnd() {
+  const li = document.createElement('li');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn btn--primary';
+  btn.textContent = 'Return to title';
+  btn.addEventListener('click', showTitle);
+  li.append(btn);
+  ui.choices.replaceChildren(li);
+}
+
+function setEra(era) {
+  if (!era) return;
+  State.game.era = era;
+  ui.eraLabel.textContent = ERA_LABELS[era] ?? era;
+  ui.story.dataset.era = era;
+}
+
+function unlock(id) {
+  if (State.unlockDossier(id)) {
+    const dossier = dossiers.get(id);
+    setStatus(`New dossier: ${dossier?.title ?? id}`);
+  }
+}
+
+function setStatus(message) {
+  ui.status.textContent = message;
+}
+
+function reportError(err) {
+  console.error(err);
+  setStatus(`Something went wrong: ${err.message}`);
+}
+
+/* ---------- Screens ---------- */
+
+function showStory() {
+  ui.titleScreen.hidden = true;
+  ui.storyScreen.hidden = false;
+}
+
+function showTitle() {
+  ui.storyScreen.hidden = true;
+  ui.titleScreen.hidden = false;
+  ui.continueBtn.hidden = !(State.hasSave(State.SLOTS.AUTO) || State.hasSave(State.SLOTS.MANUAL));
+  ui.eraLabel.textContent = '—';
+}
+
+function newGame() {
+  ink.reset();
+  State.resetGame();
+  ui.story.replaceChildren();
+  ui.choices.replaceChildren();
+  setEra('prologue');
+  showStory();
+  advance().catch(reportError);
+}
+
+/** Loads the newest of the manual and auto saves. */
+function loadLatest() {
+  const latest = State.listSaves().find((s) => s.slot === State.SLOTS.MANUAL || s.slot === State.SLOTS.AUTO);
+  if (!latest) {
+    setStatus('No saved game found.');
+    return;
+  }
+  const save = State.loadGame(latest.slot);
+  try {
+    ink.reset();
+    ink.loadState(save.ink);
+  } catch (err) {
+    console.error(err);
+    setStatus('This save was made with an older version of the story and cannot be loaded.');
+    return;
+  }
+
+  ui.story.replaceChildren();
+  ui.choices.replaceChildren();
+  State.game.transcript.forEach(appendLine);
+  setEra(State.game.era);
+  showStory();
+  setStatus(`Loaded save from ${new Date(save.savedAt).toLocaleString()}.`);
+
+  const pending = State.game.pendingMechanic;
+  (pending ? openMechanic(pending).then(advance) : advance()).catch(reportError);
+}
+
+function saveManual() {
+  if (ui.storyScreen.hidden) {
+    setStatus('Start or continue a game before saving.');
+    return;
+  }
+  const persisted = State.saveGame(State.SLOTS.MANUAL, ink.saveState());
+  setStatus(persisted ? 'Game saved.' : 'Saved for this session only (browser storage is unavailable).');
+}
+
+/* ---------- Dossiers ---------- */
+
+function openDossiers() {
+  const unlocked = State.game.unlockedDossiers.map((id) => dossiers.get(id)).filter(Boolean);
+  if (!unlocked.length) {
+    ui.dossierBody.replaceChildren(Object.assign(document.createElement('p'), {
+      textContent: 'No dossiers yet. Records unlock as the story unfolds.',
+    }));
+  } else {
+    const list = document.createElement('ul');
+    list.className = 'dossier-list';
+    for (const d of unlocked) {
+      const li = document.createElement('li');
+      li.className = 'dossier-card';
+      li.innerHTML = `
+        <div class="dossier-card__meta"></div>
+        <h3 class="dossier-card__title"></h3>
+        <p class="dossier-card__summary"></p>
+        <p class="dossier-card__meta dossier-card__sources"></p>`;
+      const meta = li.querySelector('.dossier-card__meta');
+      meta.textContent = `${d.year} · ${d.type.replace('_', ' ')} `;
+      if (!d.verified) {
+        const badge = document.createElement('span');
+        badge.className = 'badge badge--draft';
+        badge.textContent = 'Draft — unverified';
+        meta.append(badge);
+      }
+      li.querySelector('.dossier-card__title').textContent = d.title;
+      li.querySelector('.dossier-card__summary').textContent = d.summary;
+      li.querySelector('.dossier-card__sources').textContent =
+        (d.sources ?? []).map((s) => s.citation).join(' · ');
+      list.append(li);
+    }
+    ui.dossierBody.replaceChildren(list);
+  }
+  ui.dossierDialog.showModal();
+}
+
+/* ---------- Settings ---------- */
+
+function applySettings(s) {
+  ui.root.style.setProperty('--text-scale', String(s.textScale));
+  ui.root.dataset.reduceMotion = String(Boolean(s.reduceMotion));
+}
+
+function openSettings() {
+  const form = ui.settingsForm;
+  form.elements.textScale.value = String(settings.textScale);
+  form.elements.reduceMotion.checked = settings.reduceMotion;
+  form.elements.autosave.checked = settings.autosave;
+  ui.settingsDialog.showModal();
+}
+
+/* ---------- Event wiring ---------- */
+
+function bindUi() {
+  document.addEventListener('click', (event) => {
+    const target = event.target.closest('[data-action], [data-close]');
+    if (!target) return;
+    if (target.hasAttribute('data-close')) {
+      target.closest('dialog')?.close();
+      return;
+    }
+    switch (target.dataset.action) {
+      case 'new-game': newGame(); break;
+      case 'continue': loadLatest(); break;
+      case 'load': loadLatest(); break;
+      case 'save': saveManual(); break;
+      case 'dossiers': openDossiers(); break;
+      case 'settings': openSettings(); break;
+      case 'reset':
+        if (window.confirm('Delete all saved games? This cannot be undone.')) {
+          State.deleteAllSaves();
+          setStatus('All saves deleted.');
+        }
+        break;
+      default: break;
+    }
+  });
+
+  ui.settingsForm.addEventListener('change', () => {
+    const form = ui.settingsForm;
+    settings = {
+      textScale: Number(form.elements.textScale.value),
+      reduceMotion: form.elements.reduceMotion.checked,
+      autosave: form.elements.autosave.checked,
+    };
+    applySettings(settings);
+    State.saveSettings(settings);
+  });
+
+  // Mechanics must be finished, not dismissed: block Escape on that dialog.
+  ui.mechanicDialog.addEventListener('cancel', (event) => event.preventDefault());
+}
+
+boot();

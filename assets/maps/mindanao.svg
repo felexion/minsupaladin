@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480" width="600" height="480" role="img" aria-labelledby="map-title map-desc">
+  <title id="map-title">Schematic map of Mindanao</title>
+  <desc id="map-desc">A simplified, not-to-scale outline of Mindanao showing the Pulangi river, the Cotabato lowlands, and the uplands to the east. Placeholder art; replace with a cartographer-reviewed map.</desc>
+
+  <defs>
+    <pattern id="hills" width="14" height="14" patternUnits="userSpaceOnUse">
+      <path d="M0 10 L4 4 L8 10" fill="none" stroke="#6b7f5a" stroke-width="1" opacity="0.6"/>
+    </pattern>
+  </defs>
+
+  <!-- Sea -->
+  <rect id="sea" width="600" height="480" fill="#bcd3d8"/>
+
+  <!-- Island outline (schematic) -->
+  <path id="mindanao"
+        d="M40 330 L70 280 L110 240 L150 222 L190 200 L230 170 L280 150 L330 130 L390 90 L420 60 L450 40
+           L470 110 L500 180 L512 260 L502 330 L490 400 L452 382 L432 342 L412 382 L382 430 L332 442
+           L282 422 L242 382 L222 350 L200 332 L170 302 L140 302 L100 322 L60 352 Z"
+        fill="#d9cfae" stroke="#5b5247" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- Uplands (schematic) -->
+  <path id="uplands"
+        d="M300 230 L380 190 L440 220 L460 300 L420 360 L350 330 L310 290 Z"
+        fill="url(#hills)" stroke="none"/>
+
+  <!-- Marshland (schematic) -->
+  <ellipse id="marsh" cx="290" cy="352" rx="34" ry="18" fill="#9fb98f" opacity="0.8"/>
+
+  <!-- Pulangi / Rio Grande de Mindanao (schematic course) -->
+  <path id="pulangi" d="M380 180 C360 230 340 270 310 310 S260 345 226 346"
+        fill="none" stroke="#4f7f99" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Labels -->
+  <g font-family="system-ui, sans-serif" font-size="13" fill="#2b2620">
+    <text x="440" y="290" text-anchor="middle">Uplands</text>
+    <text x="350" y="232" font-style="italic" fill="#2f566b">Pulangi</text>
+    <text x="200" y="370" text-anchor="middle">Cotabato</text>
+    <text x="130" y="400" text-anchor="middle" font-style="italic" fill="#3d5d66">Moro Gulf</text>
+    <text x="300" y="80" text-anchor="middle" font-style="italic" fill="#3d5d66">Bohol Sea</text>
+  </g>
+
+  <text x="590" y="470" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#5b5247">Schematic — not to scale</text>
+</svg>
