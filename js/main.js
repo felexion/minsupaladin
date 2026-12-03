@@ -282,15 +282,24 @@ function loadLatest() {
     setStatus('No saved game found.');
     return;
   }
-  const save = State.loadGame(latest.slot);
+  const save = State.readSave(latest.slot);
+  if (!save) {
+    setStatus('This save is damaged or from a newer version of the game, and cannot be loaded.');
+    return;
+  }
+
+  // Keep the current story position so a failed load leaves the game untouched.
+  const previousInk = ink.saveState();
   try {
     ink.reset();
     ink.loadState(save.ink);
   } catch (err) {
     console.error(err);
+    ink.loadState(previousInk);
     setStatus('This save was made with an older version of the story and cannot be loaded.');
     return;
   }
+  State.applySave(save);
 
   ui.story.replaceChildren();
   ui.choices.replaceChildren();

@@ -1,12 +1,14 @@
 /* MINSUPaladin Service Worker — offline asset caching.
  * Bump CACHE_VERSION whenever any precached file changes so clients pick up the update.
  */
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const CACHE_NAME = `minsupaladin-${CACHE_VERSION}`;
 
+/* The app shell is cached as './' only. Do not add './index.html': many static
+ * hosts (including `npx serve`) redirect it to '/', and browsers refuse to use
+ * a cached redirect as the response to a page navigation. */
 const PRECACHE_URLS = [
   './',
-  './index.html',
   './css/tokens.css',
   './css/layout.css',
   './css/components.css',
@@ -57,7 +59,7 @@ self.addEventListener('fetch', (event) => {
   // Page navigations: network first so updates show up, fall back to the cached shell offline.
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).catch(() => caches.match('./index.html'))
+      fetch(request).catch(() => caches.match('./'))
     );
     return;
   }

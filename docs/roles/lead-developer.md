@@ -32,12 +32,12 @@
 
 ## First tasks (Milestone 1)
 
-- [ ] **Fix the offline bug in `sw.js`.**
+- [x] **Fix the offline bug in `sw.js`.**
   - Problem: `serve` redirects `/index.html` → `/`, so `./index.html` is cached as a redirect, and offline navigation fails.
   - Fix: precache only `./`, use `caches.match('./')` as the offline fallback, and bump `CACHE_VERSION`.
 - [ ] **Turn on branch protection** for `main` and `develop`: require a PR, one approval, and the CI check.
-- [ ] **Add `.github/pull_request_template.md`** with the checklist from [getting started](../getting-started.md#7-before-you-open-a-pr).
-- [ ] **Add `CODEOWNERS`** so the right reviewers are requested automatically. Example: core JS → you, `narrative/` → narrative designers, `data/` → researchers.
+- [x] **Add `.github/pull_request_template.md`** with the checklist from [getting started](../getting-started.md#7-before-you-open-a-pr).
+- [x] **Add `CODEOWNERS`** so the right reviewers are requested automatically. Example: core JS → you, `narrative/` → narrative designers, `data/` → researchers.
 - [ ] **Run a 30-minute onboarding session** where everyone runs the game locally and opens a practice PR.
 - [ ] **Decide whether to vendor inkjs** into `js/vendor/` rather than loading it from unpkg. That would remove a third-party dependency for offline play and for schools with filtered networks.
 

@@ -15,9 +15,9 @@ Milestones are in order. A milestone is done when everything in it is merged int
 
 | Task | Owner |
 | --- | --- |
-| Fix offline cache redirect bug in `sw.js` | Lead Developer |
+| ✅ Fix offline cache redirect bug in `sw.js` | Lead Developer |
 | Turn on branch protection for `main` and `develop` (PR + passing CI required) | Lead Developer |
-| Add a pull request template | Lead Developer |
+| ✅ Add a pull request template and CODEOWNERS | Lead Developer |
 | Research plan: list of primary sources to find for each era | Historical Researchers |
 | Story outline: scene list for each era, with the historical anchor for each scene | Narrative Designers |
 | Mechanic design notes: one page per mechanic covering goals, feedback, accessibility | Mechanics Developers |
