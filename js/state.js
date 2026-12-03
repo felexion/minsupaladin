@@ -138,15 +138,20 @@ export function saveGame(slot, inkStateJson) {
 }
 
 /**
- * Loads a slot into `game` and returns the ink state JSON to restore, or null.
+ * Reads a slot without changing the current game. Call `applySave()` once the
+ * ink state has been restored successfully.
  * @param {string} slot
- * @returns {{ ink: string, savedAt: string } | null}
+ * @returns {{ ink: string, savedAt: string, game: object } | null}
  */
-export function loadGame(slot) {
+export function readSave(slot) {
   const payload = migrate(readJson(SAVE_PREFIX + slot));
   if (!payload) return null;
-  Object.assign(game, createGameState(), payload.game);
-  return { ink: payload.ink, savedAt: payload.savedAt };
+  return { ink: payload.ink, savedAt: payload.savedAt, game: payload.game };
+}
+
+/** Replaces the current game state with a save's game state. */
+export function applySave(save) {
+  Object.assign(game, createGameState(), structuredClone(save.game));
 }
 
 export function hasSave(slot) {
