@@ -1,0 +1,3 @@
+# Vendored files must stay byte-for-byte identical so their SHA-256 hash matches
+# (no line-ending conversion on Windows checkouts).
+js/vendor/*.js -text

@@ -32,6 +32,10 @@ jobs:
           fi
           test -s narrative/main.ink.json || { echo "::error::narrative/main.ink.json was not produced"; exit 1; }
 
+      - name: Verify vendored inkjs is unmodified
+        working-directory: js/vendor
+        run: sha256sum -c ink-full.js.sha256
+
       - name: Check JavaScript syntax
         run: |
           mkdir -p .ci-check

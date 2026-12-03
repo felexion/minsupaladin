@@ -13,9 +13,9 @@ The player is a volunteer at a community archive. They listen to family records 
 | Concern | Choice |
 | --- | --- |
 | Markup / style / logic | Plain HTML5, CSS3, ES6+ modules (no build step) |
-| Narrative | [ink](https://www.inklestudios.com/ink/) run with [inkjs](https://github.com/y-lohse/inkjs) 2.4.0 |
+| Narrative | [ink](https://www.inklestudios.com/ink/) run with [inkjs](https://github.com/y-lohse/inkjs) 2.4.0, vendored in `js/vendor/` |
 | Save / load | `localStorage` (autosave + manual slot, versioned payloads) |
-| Offline | Service Worker (`sw.js`) precaching the app shell, story, data, and map |
+| Offline | Service Worker (`sw.js`) precaching the app shell, inkjs, story, data, and map. No requests to outside servers. |
 | Targets | Current desktop and mobile browsers |
 
 ## Running locally
@@ -54,6 +54,7 @@ js/
   main.js                  Entry point: boot, story loop, rendering, menus
   state.js                 Game state + localStorage save/load/settings
   inkBridge.js             Loads/compiles ink, steps the story, parses tags
+  vendor/ink-full.js       inkjs 2.4.0 (do not edit; see js/vendor/README.md)
   mechanics/
     decreeAnalyzer.js      Tag decree clauses by what they do → decree_insight
     archivalBridge.js      Link documents across eras → archive_links

@@ -39,7 +39,7 @@
 - [x] **Add `.github/pull_request_template.md`** with the checklist from [getting started](../getting-started.md#7-before-you-open-a-pr).
 - [x] **Add `CODEOWNERS`** so the right reviewers are requested automatically. Example: core JS → you, `narrative/` → narrative designers, `data/` → researchers.
 - [ ] **Run a 30-minute onboarding session** where everyone runs the game locally and opens a practice PR.
-- [ ] **Decide whether to vendor inkjs** into `js/vendor/` rather than loading it from unpkg. That would remove a third-party dependency for offline play and for schools with filtered networks.
+- [x] **Vendor inkjs** into `js/vendor/` rather than loading it from unpkg. Done: version 2.4.0, hash checked by CI. See `js/vendor/README.md`.
 
 ## Definition of done (for your PRs)
 
