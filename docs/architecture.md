@@ -6,7 +6,7 @@ MINSUPaladin is a static web app with no server and no build step. The browser l
 
 ```text
                  ┌──────────────────────────── index.html ────────────────────────────┐
-                 │  loads css/*.css, inkjs (CDN), js/main.js                            │
+                 │  loads css/*.css, js/vendor/ink-full.js, js/main.js                  │
                  └──────────────────────────────────────────────────────────────────────┘
                                                 │
                                            js/main.js  ── boot, story loop, rendering, menus
@@ -123,7 +123,7 @@ CI fails if a tag, link, or bridge points to an id that doesn't exist.
 
 ## Offline
 
-`sw.js` precaches the files listed in `PRECACHE_URLS`, and caches the inkjs script from unpkg the first time it loads.
+`sw.js` precaches the files listed in `PRECACHE_URLS`, including the vendored inkjs (`js/vendor/ink-full.js`). The game makes no requests to other servers, so it works on filtered networks and fully offline after the first visit. To update inkjs, follow `js/vendor/README.md`.
 
 - **When you add a file the game needs:** add it to `PRECACHE_URLS`. CI checks that every listed file exists.
 - **When any cached file changes, for a release:** bump `CACHE_VERSION`.

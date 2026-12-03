@@ -8,9 +8,6 @@ narrative/*.ink.json
 dist/
 build/
 
-# Local vendored copies (optional offline dev)
-js/vendor/
-
 # Editors & OS
 .vscode/
 .idea/

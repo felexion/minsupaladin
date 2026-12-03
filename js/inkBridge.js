@@ -51,7 +51,7 @@ export class InkBridge {
 
   get ink() {
     const ink = globalThis.inkjs;
-    if (!ink) throw new Error('inkjs failed to load. Check the network connection or the vendored script.');
+    if (!ink) throw new Error('inkjs failed to load. Check that js/vendor/ink-full.js exists and is served.');
     return ink;
   }
 

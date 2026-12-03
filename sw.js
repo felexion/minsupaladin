@@ -1,7 +1,7 @@
 /* MINSUPaladin Service Worker — offline asset caching.
  * Bump CACHE_VERSION whenever any precached file changes so clients pick up the update.
  */
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const CACHE_NAME = `minsupaladin-${CACHE_VERSION}`;
 
 /* The app shell is cached as './' only. Do not add './index.html': many static
@@ -12,6 +12,7 @@ const PRECACHE_URLS = [
   './css/tokens.css',
   './css/layout.css',
   './css/components.css',
+  './js/vendor/ink-full.js',
   './js/main.js',
   './js/state.js',
   './js/inkBridge.js',
@@ -26,9 +27,6 @@ const PRECACHE_URLS = [
   './data/dossiers.json',
   './assets/maps/mindanao.svg',
 ];
-
-/* Third-party runtime dependencies cached on first use. */
-const RUNTIME_HOSTS = ['unpkg.com'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -65,14 +63,9 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Same-origin assets: cache first, then network (and store the result).
+  // Everything the game needs is same-origin; other requests pass through untouched.
   if (url.origin === self.location.origin) {
     event.respondWith(cacheFirst(request));
-    return;
-  }
-
-  // Allow-listed CDN assets (inkjs): stale-while-revalidate.
-  if (RUNTIME_HOSTS.includes(url.hostname)) {
-    event.respondWith(staleWhileRevalidate(request));
   }
 });
 
@@ -85,16 +78,4 @@ async function cacheFirst(request) {
     cache.put(request, response.clone());
   }
   return response;
-}
-
-async function staleWhileRevalidate(request) {
-  const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(request);
-  const network = fetch(request)
-    .then((response) => {
-      if (response.ok || response.type === 'opaque') cache.put(request, response.clone());
-      return response;
-    })
-    .catch(() => cached);
-  return cached || network;
 }
