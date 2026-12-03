@@ -18,9 +18,15 @@
 - [ ] Map / assets
 - [ ] Docs (`docs/`)
 
+## AI assistance
+
+- [ ] No AI coding agent was used.
+- [ ] An AI coding agent helped. I reviewed every changed line in GitHub Desktop, tested the result myself, and the agent ran no Git or GitHub commands ([AI agent rules](../docs/ai-agents.md)).
+
 ## Checklist
 
 - [ ] This PR targets `develop`, not `main`.
+- [ ] This branch was created from the latest `develop` for this task only, and is named `<type>/<short-description>` ([branching rules](../docs/branching.md)).
 - [ ] The game loads with no console errors.
 - [ ] I played through the part I changed.
 - [ ] **Ink changed:** `npx --package=inkjs@2.4.0 inkjs-compiler narrative/main.ink` succeeds.

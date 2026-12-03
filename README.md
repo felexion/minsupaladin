@@ -108,9 +108,11 @@ Add an entry to `data/dossiers.json`. Depending on its use it needs `clauses` (D
 
 ## Contributing
 
-1. Branch from `develop` (`feature/…`, `fix/…`, `docs/…`).
+1. **Use GitHub Desktop for all Git work.** Create **one new branch per task** from the latest `develop`, named `<type>/<short-description>` (see [`docs/branching.md`](docs/branching.md)).
 2. Open a pull request into `develop`. CI must pass.
 3. `develop` is merged into `main` for releases.
+
+AI coding agents may edit files but must **never** run Git or GitHub commands. See [`docs/ai-agents.md`](docs/ai-agents.md) and [`AGENTS.md`](AGENTS.md).
 
 Team roles are listed in [`collaborators/`](collaborators/).
 

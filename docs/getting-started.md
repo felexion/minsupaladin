@@ -4,18 +4,19 @@ Everyone, including writers and researchers, should be able to run the game loca
 
 ## 1. Install
 
-- [Git](https://git-scm.com/)
+- [GitHub Desktop](https://desktop.github.com/). **Required.** All Git work goes through it ([branching rules](branching.md)). It also installs the Git it needs.
 - [Node.js](https://nodejs.org/) 20 or newer (only used to serve files and compile ink; the game itself has no build step)
 - A code editor. [VS Code](https://code.visualstudio.com/) with the **ink** extension is recommended for writers.
 - Writers can also install [Inky](https://github.com/inkle/inky/releases), the official ink editor. It previews and plays scenes as you type.
 
 ## 2. Get the code
 
-```bash
-git clone https://github.com/felexion/minsupaladin.git
-cd minsupaladin
-git checkout develop
-```
+In GitHub Desktop:
+
+1. **File → Clone repository → GitHub.com** → `felexion/minsupaladin` → **Clone**.
+2. **Current Branch** → select `develop`.
+3. **Repository → Open in Visual Studio Code** (or your editor) to start working.
+4. **Repository → Open in Command Prompt** gives you a terminal in the right folder for the commands below.
 
 ## 3. Run the game
 
@@ -41,49 +42,23 @@ npx --package=inkjs@2.4.0 inkjs-compiler narrative/main.ink
 
 No output means success. It writes `narrative/main.ink.json`; delete that file afterwards (see above). CI runs the same check on every pull request.
 
-## 5. Branch and commit
+## 5. Branches and commits
 
-We use two long-lived branches:
+**Read the [branching rules](branching.md) before your first commit.** In short:
 
-| Branch | Purpose |
-| --- | --- |
-| `main` | Releases only. Never commit here directly. |
-| `develop` | Integration branch. All pull requests go here. |
+- We have two long-lived branches: `main` (releases only) and `develop` (finished work). Never commit to either directly.
+- **One new branch per task**, created in GitHub Desktop from the latest `develop`, and named after the work: `feature/decree-analyzer-hints`, `content/era1-1903-scene`. Personal branches like `clark-dev` aren't allowed.
+- When the PR is merged, delete the branch and create a new one for your next task.
 
-For each task:
-
-```bash
-git checkout develop
-git pull
-git checkout -b feature/decree-analyzer-hints   # or fix/…, docs/…, content/…, research/…
-# …make changes…
-git add <files>
-git commit -m "Add hint button to Decree Analyzer"
-git push -u origin feature/decree-analyzer-hints
-```
-
-Then open a pull request on GitHub **into `develop`**.
-
-### Branch prefixes
-
-| Prefix | Use for |
-| --- | --- |
-| `feature/` | New code or mechanics |
-| `fix/` | Bug fixes |
-| `content/` | Ink scenes and narrative |
-| `research/` | Dossiers, sources, research notes |
-| `docs/` | Documentation |
-
-### Commit messages
-
-Write the subject line as an instruction, in the present tense, under about 70 characters: `Add sanctuary site tooltips`, not `added stuff`.
+If you use an AI coding agent, it must not do anything with Git. You do all Git work yourself in GitHub Desktop ([AI agent rules](ai-agents.md)).
 
 ## 6. Pull requests
 
 - Keep each PR to one task. Small PRs get reviewed faster.
-- In the description, say **what** changed, **why**, and **how you tested it**.
+- **Target `develop`.** Check the base branch on GitHub before you click "Create pull request".
+- In the description, say **what** changed, **why**, and **how you tested it**. The PR template guides you.
 - **CI must pass.** Click "Details" on a failed check to see the error.
-- **Who reviews:**
+- **Who reviews:** GitHub requests reviewers automatically from `.github/CODEOWNERS`.
   - Anything touching core files: the Lead Developer.
   - Historical content: a Historical Researcher.
   - Ink: the other Narrative Designer.
@@ -91,8 +66,10 @@ Write the subject line as an instruction, in the present tense, under about 70 c
 
 ## 7. Before you open a PR
 
+- [ ] Your branch was created from the latest `develop` for this task only.
 - [ ] The game loads with no console errors.
 - [ ] You played through the part you changed.
 - [ ] Story compiles (step 4), if you touched `.ink` files.
 - [ ] Checked on a narrow screen (DevTools → **Ctrl+Shift+M**), if you touched UI.
 - [ ] Followed the [content guidelines](content-guidelines.md), if you touched story or dossier text.
+- [ ] If an AI agent helped, you reviewed every changed line in GitHub Desktop before committing.

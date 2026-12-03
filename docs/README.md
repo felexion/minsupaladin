@@ -4,10 +4,12 @@ Start here. This folder explains how the project fits together and what each rol
 
 ## Read these first (everyone)
 
-1. [Getting started](getting-started.md): run the game locally, branch, open a pull request.
-2. [Architecture](architecture.md): how the story, data, mechanics, and UI connect. Read at least the "Contracts" section.
-3. [Content guidelines](content-guidelines.md): rules for historical accuracy and cultural respect. **Required for everyone**, not just writers and researchers.
-4. [Roadmap](roadmap.md): milestones and what we're building next.
+1. [Getting started](getting-started.md): install the tools, run the game locally.
+2. [Branching and GitHub Desktop rules](branching.md): **one new branch per task, all Git work in GitHub Desktop.** Required before your first commit.
+3. [AI coding agent rules](ai-agents.md): what AI agents may and may not do. **They never touch Git.** Required if you use any AI tool.
+4. [Architecture](architecture.md): how the story, data, mechanics, and UI connect. Read at least the "Contracts" section.
+5. [Content guidelines](content-guidelines.md): rules for historical accuracy and cultural respect. **Required for everyone**, not just writers and researchers.
+6. [Roadmap](roadmap.md): milestones and what we're building next.
 
 ## Roles
 

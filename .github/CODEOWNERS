@@ -22,6 +22,14 @@
 /js/inkBridge.js                    @felexion
 /sw.js                              @felexion
 /.github/                           @felexion
+/js/vendor/                         @felexion
+
+# AI agent rules and settings
+/AGENTS.md                          @felexion
+/CLAUDE.md                          @felexion
+/.claude/                           @felexion
+/docs/ai-agents.md                  @felexion
+/docs/branching.md                  @felexion
 
 # Narrative: the other writer reviews, a researcher checks the history
 /narrative/                         @marekjohnbalabat-oss @moj3o @sambotoi @Edriannie

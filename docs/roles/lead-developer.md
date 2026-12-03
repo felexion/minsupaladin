@@ -38,7 +38,9 @@
 - [ ] **Turn on branch protection** for `main` and `develop`: require a PR, one approval, and the CI check.
 - [x] **Add `.github/pull_request_template.md`** with the checklist from [getting started](../getting-started.md#7-before-you-open-a-pr).
 - [x] **Add `CODEOWNERS`** so the right reviewers are requested automatically. Example: core JS → you, `narrative/` → narrative designers, `data/` → researchers.
-- [ ] **Run a 30-minute onboarding session** where everyone runs the game locally and opens a practice PR.
+- [ ] **Change the repository's default branch to `develop`** (GitHub → Settings → General → Default branch). GitHub Desktop and new PRs then target `develop` automatically, instead of `main`.
+- [ ] **Run a 30-minute onboarding session.** Everyone installs GitHub Desktop, clones the repo, runs the game, and opens a practice PR from a properly named branch ([branching rules](../branching.md)). Go through the [AI agent rules](../ai-agents.md) together.
+- [ ] **Enforce the branching rules** in reviews. Ask for a fresh branch when a PR comes from a reused, personal, or badly named branch.
 - [x] **Vendor inkjs** into `js/vendor/` rather than loading it from unpkg. Done: version 2.4.0, hash checked by CI. See `js/vendor/README.md`.
 
 ## Definition of done (for your PRs)

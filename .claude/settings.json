@@ -1,0 +1,14 @@
+{
+  "includeGitInstructions": false,
+  "permissions": {
+    "deny": [
+      "Bash(git *)",
+      "Bash(gh *)",
+      "PowerShell(git *)",
+      "PowerShell(gh *)",
+      "EnterWorktree",
+      "Read(.git/**)",
+      "Edit(.git/**)"
+    ]
+  }
+}
