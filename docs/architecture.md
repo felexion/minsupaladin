@@ -1,0 +1,129 @@
+# Architecture
+
+MINSUPaladin is a static web app with no server and no build step. The browser loads HTML, CSS, and ES modules directly.
+
+## The big picture
+
+```text
+                 ┌──────────────────────────── index.html ────────────────────────────┐
+                 │  loads css/*.css, inkjs (CDN), js/main.js                            │
+                 └──────────────────────────────────────────────────────────────────────┘
+                                                │
+                                           js/main.js  ── boot, story loop, rendering, menus
+                     ┌──────────────────────────┼──────────────────────────┐
+                     ▼                          ▼                          ▼
+              js/inkBridge.js              js/state.js            js/mechanics/*.js
+         loads/compiles narrative/     game state + saves        decree / archive / sanctuary
+         steps the story, parses tags     (localStorage)          (read data/dossiers.json)
+                     │                                                      │
+              narrative/*.ink                                   assets/maps/mindanao.svg
+
+  sw.js caches all of the above so the game works offline.
+```
+
+## The story loop
+
+1. `main.js` calls `ink.step()`, which runs the story until it reaches choices, a mechanic tag, or the end.
+2. `main.js` renders the lines and handles their tags:
+   - `# era` changes the theme.
+   - `# dossier` unlocks a dossier.
+   - `# speaker`, `# heading`, `# note`, and `# divider` change how the line is displayed.
+3. **If a line has a `# mechanic` tag:**
+   1. The story pauses.
+   2. The mechanic opens in a dialog.
+   3. When the player finishes, its result is written into an ink variable.
+   4. The story continues, so the next lines can react to the result.
+4. **Otherwise:** choices are rendered. The game autosaves, and the player chooses.
+
+## Contracts
+
+These are the agreements between roles. **Changing any of them affects other people.** Discuss the change first and update this page in the same pull request.
+
+### Ink tags
+
+| Tag | Example | Handled in |
+| --- | --- | --- |
+| `# heading` | `1903 — The province on paper # heading` | `main.js` `renderLines()` |
+| `# note` | `Placeholder text. # note` | `main.js` |
+| `# divider` | `# divider` | `main.js` |
+| `# speaker: Name` | `"…" # speaker: Norhaya` | `main.js` |
+| `# dossier: <id>` | `# dossier: act_787_1903` | `main.js` `unlock()` |
+| `# mechanic: <name> <dossier_id>` | `# mechanic: decree act_787_1903` | `main.js` `MECHANICS` |
+
+### Shared ink variables
+
+Declared in `narrative/main.ink`. JavaScript reads and writes them by name, so **renaming one breaks the game**.
+
+| Variable | Type | Written by | Meaning |
+| --- | --- | --- | --- |
+| `current_era` | string | ink | `prologue`, `american`, `bridge`, `japanese`, or `epilogue`. Drives the header label and colors. |
+| `lens` | string | ink | `moro` or `manobo`: whose memories the player follows first |
+| `understanding` | int | ink | Goes up when the player listens rather than assumes |
+| `decree_insight` | int | Decree Analyzer | Clauses the player read the same way as the archive |
+| `archive_links` | int | Archival Bridge | Links supported by the archive |
+| `sanctuary_choice` | string | Sanctuary Map | Chosen site id |
+
+### Mechanic interface
+
+Every mechanic module exports one function:
+
+```js
+export async function run(ctx) { /* build UI inside ctx.container */ return result; }
+```
+
+- `ctx.container` is the dialog body. Build all UI inside it and nowhere else.
+- `ctx` also receives what the mechanic needs, such as `dossier`, `dossiers`, or `categories`.
+- Return a Promise that resolves **once**, when the player clicks Continue.
+- No fail states. Mechanics measure understanding; they never block progress.
+
+Each mechanic is registered in `MECHANICS` in `js/main.js`:
+
+```js
+decree: {
+  title: 'Decree Analyzer',
+  run: (id) => runDecreeAnalyzer({ container: ui.mechanicBody, dossier: requireDossier(id), categories }),
+  apply: (r) => ink.setVar('decree_insight', Number(ink.getVar('decree_insight')) + r.score),
+},
+```
+
+### Dossier schema (`data/dossiers.json`)
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `id` | yes | `snake_case`, unique. Referenced from ink and other dossiers. |
+| `title`, `summary` | yes | Shown to players |
+| `era` | yes | Same values as `current_era` |
+| `year` | yes | Number |
+| `type` | yes | `decree`, `bridge`, `map`, `oral_history`, `photo`, `letter`… |
+| `verified` | yes | `false` until a researcher signs off ([content guidelines](content-guidelines.md)) |
+| `sources` | yes | `[{ citation, note }]` |
+| `clauses` | for decree | `[{ id, text, category, note }]`. `category` must be one of `categories`. |
+| `links` | optional | Ids of related dossiers (used by the Archival Bridge) |
+| `bridge` | for bridge | `{ prompt, fromLabel, toLabel, from: [ids], to: [ids] }` |
+| `sites` | for map | `[{ id, name, x, y, summary, factors: { label: value } }]`. `x`/`y` use the SVG's `viewBox` coordinates. |
+
+CI fails if a tag, link, or bridge points to an id that doesn't exist.
+
+### CSS classes used by JavaScript
+
+`main.js` and the mechanics create elements with these classes. Restyle them freely, but don't rename them without updating the JS:
+
+`story__line`, `story__speaker`, `story__heading`, `story__note`, `story__divider`, `choice`, `panel`, `dossier-card*`, `badge`, `badge--draft`, `mechanic__intro`, `mechanic__actions`, `mechanic__feedback`, `clause*`, `bridge*`, `sanctuary*`.
+
+### Element ids used by JavaScript
+
+`#story`, `#choices`, `#status`, `#era-label`, `#screen-title`, `#screen-story`, `#mechanic-dialog`, `#mechanic-title`, `#mechanic-body`, `#dossier-dialog`, `#dossier-body`, `#settings-dialog`, `#settings-form`. Buttons are wired by `data-action` attributes.
+
+## Saves
+
+- **Where:** `localStorage`, under keys `minsupaladin:save:auto`, `minsupaladin:save:manual`, and `minsupaladin:settings`.
+- **What:** each save stores the ink state, unlocked dossiers, mechanic results, a mechanic that was open (so it reopens after loading), and the last 30 lines of text.
+- **When the shape changes:** bump `SAVE_VERSION` in `js/state.js` and add a step to `migrate()`.
+- **When the story changes:** old saves may not load. The game says so instead of crashing.
+
+## Offline
+
+`sw.js` precaches the files listed in `PRECACHE_URLS`, and caches the inkjs script from unpkg the first time it loads.
+
+- **When you add a file the game needs:** add it to `PRECACHE_URLS`. CI checks that every listed file exists.
+- **When any cached file changes, for a release:** bump `CACHE_VERSION`.

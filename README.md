@@ -6,6 +6,8 @@ The player is a volunteer at a community archive. They listen to family records 
 
 > ⚠️ **Draft content.** All narrative and dossier text is placeholder material for prototyping. Every historical claim must be verified against primary sources. Every portrayal of Maguindanaon and Manobo life must be reviewed with community cultural consultants before release. Dossiers carry a `"verified": false` flag until that review is done.
 
+**New to the team? Start with [`docs/`](docs/README.md).** It covers setup, architecture, content rules, and a guide for each role.
+
 ## Tech stack
 
 | Concern | Choice |
