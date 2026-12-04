@@ -8,7 +8,9 @@ This note describes what the Decree Analyzer does now and what we plan to add in
 
 After using the analyzer, the player should be able to read an official document clause by clause and ask three questions: **Who gains power? Who carries the burden? What rights are given or left out?**
 
-For Act No. 787 (1903), the player should notice that every office in the new province is appointed, and none is chosen by the people it governs. This supports the content guideline that documents are not neutral and should be read critically, beside community memory.
+For Act No. 787 (1903), the player should notice who holds each office and how they got it. TODO(research): confirm from the full text whether any provincial or district office was elective.
+
+This supports the content guideline that documents are not neutral and should be read critically, beside community memory.
 
 ## 2. Interaction
 
@@ -24,20 +26,20 @@ The story opens the analyzer with the ink tag `# mechanic: decree <dossier_id>`.
 
 **Planned (Milestone 2)**
 
-- **Hint button** on each clause. It shows the four category hints (for example "Who governs, who appoints, who decides") as visible text under the choices. Using a hint never lowers the score.
+- **"What do the categories mean?" toggle**, once, above the clauses. It shows the four category hints (for example "Who governs, who appoints, who decides") as visible text. The hints belong to the categories, not the clauses, so one toggle avoids repeating the same four hints on every clause. Opening it never lowers the score.
 - **Show original wording** toggle on each clause, shown only when a verified original text exists (see **Proposed** field in section 4).
 - **Summary screen** after comparing, before Continue (see section 3).
-- **Unanswered clauses** are allowed. The player can compare with some clauses blank. Those clauses show "Not answered" with the archive reading, instead of looking like a mistake.
+- **Unanswered clauses:** comparing with blanks already works (answers are `null`). Planned: show "Not answered" with the archive reading, and a neutral border, instead of the miss style.
 
 There are **no fail states**. The player can always compare and continue.
 
 ## 3. Feedback
 
-- **While choosing:** the selected choice is highlighted and its label turns bold. Nothing says right or wrong before comparing.
+- **While choosing:** the selected choice's label turns bold and changes color. Nothing says right or wrong before comparing.
 - **After comparing, per clause:** "Same reading as the archive." or "Archive reading: *label*.", followed by the clause's `note`, which explains why. The card border also changes color, but the text always carries the meaning.
 - **At the end:** "You matched *X* of *Y* archive readings."
 - **Tone:** never "wrong", "fail" or "incorrect". A different answer is a different reading, and the note explains the archive's reading.
-- **Planned summary screen:** for each category, how many clauses the archive put there and how many the player matched. Categories with zero clauses are shown too (for example, "Grants or recognizes rights: 0 clauses"), so the player notices what the law leaves out. This connects to Norhaya's line that the silences in a law matter. The summary uses only existing data.
+- **Planned summary screen:** for each category, how many clauses the archive put there and how many the player matched. Categories with zero clauses are shown too, labelled "of the clauses shown" (for example, "Grants or recognizes rights: 0 of the clauses shown"), so the player notices what is absent without the game overstating it. Dropping that qualifier needs a Historical Researcher's sign-off on the full text. The summary uses only existing data.
 
 ## 4. Data
 
@@ -47,7 +49,7 @@ Fields the analyzer reads from `data/dossiers.json`:
 | --- | --- |
 | `categories[].id` | Value of each choice; compared with the clause's `category` |
 | `categories[].label` | Text on each choice, and in "Archive reading: …" |
-| `categories[].hint` | Hint text (now only a mouse tooltip; planned for the hint button) |
+| `categories[].hint` | Hint text (now only a mouse tooltip; planned for the categories toggle) |
 | `dossier.title` | Intro line |
 | `clauses[].id` | Groups the four choices for one clause; key in `answers` |
 | `clauses[].text` | Clause shown to the player. Must start with "Paraphrase:" unless checked word for word |
@@ -69,7 +71,7 @@ The analyzer does not read `summary`, `sources`, `era`, `year`, `links` or `veri
 // answers: { clauseId: chosenCategoryId }  (null if the clause was left blank)
 ```
 
-`main.js` then adds the score to the ink variable: `decree_insight = decree_insight + score`. The hint button, original wording and summary screen don't change this result.
+`main.js` then adds the score to the ink variable: `decree_insight = decree_insight + score`. The categories toggle, original wording and summary screen don't change this result.
 
 **How ink uses it now:** after Act No. 787 (4 clauses), `era1_american.ink` checks `decree_insight >= 3`.
 
@@ -82,15 +84,16 @@ The analyzer does not read `summary`, `sources`, `era`, `year`, `links` or `veri
 
 **Already working**
 
-- Each clause is a real `<fieldset>` labelled by the clause text, with real radio buttons inside `<label>`s. Tab moves between clauses and buttons, and the arrow keys move between choices within a clause.
+- Each clause's choices are in a real `<fieldset>`, named by the clause text through `aria-labelledby` pointing to a `<p>` (there is no `<legend>`). The radio buttons are real, inside `<label>`s. Tab moves between clauses and buttons, and the arrow keys move between choices within a clause.
 - Feedback is written in text, not shown by color alone.
 - After comparing, focus moves to the Continue button.
 
 **To fix in Milestone 2**
 
-- **Results are not announced.** Add an `aria-live="polite"` region for the "You matched…" line and the summary.
-- **Hints are only in a `title` tooltip,** which keyboard, touch and most screen reader users can't reach. The hint button fixes this: a real `<button>` with `aria-expanded` and `aria-controls`.
-- **Touch targets are too small.** The choice labels are `min-height: 2rem` (about 32 px), and the requirement is at least 44 × 44 px. Update the Decree Analyzer section of `css/components.css`, or ask the Frontend Developer.
+- **Results are not announced.** Add an `aria-live="polite"` region for the "You matched…" line and the summary. The live region is rendered empty with the form and filled on compare. (The current code creates the results paragraph at the moment of comparing, and a live region added that way often isn't announced.)
+- **Use a real `<legend>`** for the clause text, instead of `aria-labelledby` pointing to a `<p>`.
+- **Hints are only in a `title` tooltip,** which keyboard, touch and most screen reader users can't reach. The categories toggle fixes this: a real `<button>` with `aria-expanded` and `aria-controls`.
+- **Touch targets are too small.** The choice labels are `min-height: 2rem` (about 32 px). Change them to `min-height: var(--tap-target)`. That token is already 44 px in `css/tokens.css`, and `.btn` already uses it. Don't hard-code 44 px.
 - **Original wording toggle:** a real `<button>` with `aria-expanded`. Opening it doesn't move focus.
 
 **How we'll test:** keyboard only, a 360 px-wide screen, and a screen reader (NVDA on Windows), using the `sandbox.html` setup from the mechanics developer guide.
