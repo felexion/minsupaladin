@@ -70,9 +70,9 @@ Still to do:
 - [ ] If the map fails to load, show the sites as a plain list of buttons so the story can continue. (Dawn: logic; Rizza: layout)
 - [ ] Touch targets of at least 44×44 px; current markers have `r="12"`. (Rizza)
 
-## Ownership Split (PROPOSED: waiting for Rizza's confirmation)
+## Ownership Split
 
-Based on `docs/roles/mechanics-developer.md` and `docs/roles/map-developer.md`. The Lead Developer confirms the split.
+Based on `docs/roles/mechanics-developer.md` and `docs/roles/map-developer.md`. Agreed with Rizza (December 2026). The Lead Developer confirms the split.
 
 | Part | Owner |
 | --- | --- |
