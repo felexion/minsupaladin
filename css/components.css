@@ -265,6 +265,7 @@
 }
 .clause__text {
   margin: 0 0 var(--space-2);
+  padding: 0; /* it's a <legend>; drop the browser's default padding */
 }
 .clause__tags {
   display: flex;
@@ -278,7 +279,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  min-height: 2rem;
+  min-height: var(--tap-target);
   padding: 0 var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: 999px;
@@ -291,6 +292,8 @@
 }
 .clause[data-result="match"] { border-color: var(--color-primary); }
 .clause[data-result="miss"]  { border-color: var(--color-accent); }
+.clause[data-result="unanswered"] { border-color: var(--color-border); }
+.clause__status > .mechanic__feedback { margin: var(--space-4) 0 0; }
 
 /* Mechanic: Archival Bridge */
 .bridge {
