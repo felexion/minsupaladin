@@ -11,7 +11,8 @@
  * @param {HTMLElement} ctx.container
  * @param {object} ctx.dossier       Dossier with a `clauses` array.
  * @param {{id: string, label: string, hint?: string}[]} ctx.categories
- * @returns {Promise<{ score: number, total: number, answers: Record<string, string> }>}
+ * @returns {Promise<{ score: number, total: number, answers: Record<string, string | null> }>}
+ *   `answers` is null for a clause the player left blank.
  */
 export function run({ container, dossier, categories }) {
   return new Promise((resolve) => {
@@ -25,14 +26,15 @@ export function run({ container, dossier, categories }) {
 
     const form = h('form', { class: 'decree', novalidate: '' });
     clauses.forEach((clause, i) => {
-      const legendId = `clause-${clause.id}-legend`;
       form.append(
         h('section', { class: 'clause', 'data-clause': clause.id },
-          h('p', { class: 'clause__text', id: legendId }, `${i + 1}. ${clause.text}`),
-          h('fieldset', { class: 'clause__tags', 'aria-labelledby': legendId },
+          // The clause text is the fieldset's <legend>, so screen readers name the group with it.
+          // No `required` on the radios: leaving a clause blank is allowed (no fail states).
+          h('fieldset', { class: 'clause__tags' },
+            h('legend', { class: 'clause__text' }, `${i + 1}. ${clause.text}`),
             ...categories.map((cat) =>
               h('label', { title: cat.hint ?? '' },
-                h('input', { type: 'radio', name: clause.id, value: cat.id, required: '' }),
+                h('input', { type: 'radio', name: clause.id, value: cat.id }),
                 h('span', {}, cat.label),
               ),
             ),
@@ -42,8 +44,11 @@ export function run({ container, dossier, categories }) {
       );
     });
 
+    // Live region for the result. It is rendered empty with the form and filled on compare,
+    // because a live region created at the moment of the change is often not announced.
+    const status = h('div', { class: 'clause__status', 'aria-live': 'polite' });
     const submit = h('button', { type: 'submit', class: 'btn btn--primary' }, 'Compare with the archive');
-    form.append(h('div', { class: 'mechanic__actions' }, submit));
+    form.append(status, h('div', { class: 'mechanic__actions' }, submit));
     container.append(form);
 
     form.addEventListener('submit', (event) => {
@@ -53,26 +58,30 @@ export function run({ container, dossier, categories }) {
       let score = 0;
 
       for (const clause of clauses) {
-        const answer = data.get(clause.id);
+        const answer = data.get(clause.id); // null when the clause was left blank
         answers[clause.id] = answer;
         const section = form.querySelector(`[data-clause="${clause.id}"]`);
         const match = answer === clause.category;
         if (match) score += 1;
-        section.dataset.result = match ? 'match' : 'miss';
+        section.dataset.result = answer === null ? 'unanswered' : match ? 'match' : 'miss';
 
         const expected = categories.find((c) => c.id === clause.category)?.label ?? clause.category;
+        let reading;
+        if (answer === null) reading = `Not answered. Archive reading: ${expected}.`;
+        else if (match) reading = 'Same reading as the archive.';
+        else reading = `Archive reading: ${expected}.`;
         const feedback = section.querySelector('.mechanic__feedback');
         feedback.hidden = false;
-        feedback.textContent = `${match ? 'Same reading as the archive.' : `Archive reading: ${expected}.`} ${clause.note ?? ''}`.trim();
+        feedback.textContent = `${reading} ${clause.note ?? ''}`.trim();
         section.querySelectorAll('input').forEach((input) => { input.disabled = true; });
       }
 
       submit.remove();
       const done = h('button', { type: 'button', class: 'btn btn--primary' }, 'Continue');
-      form.querySelector('.mechanic__actions').append(
+      status.append(
         h('p', { class: 'mechanic__feedback' }, `You matched ${score} of ${clauses.length} archive readings.`),
-        done,
       );
+      form.querySelector('.mechanic__actions').append(done);
       done.focus();
       done.addEventListener('click', () => resolve({ score, total: clauses.length, answers }), { once: true });
     });
