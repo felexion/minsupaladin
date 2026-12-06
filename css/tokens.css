@@ -78,6 +78,13 @@
     --color-danger: #e07272;
     --color-focus: #7ab8f0;
     --color-overlay: rgb(0 0 0 / 0.7);
+
+    /* Era tints, lightened for the dark background (WCAG AA for speaker names) */
+    --era-prologue: #9c9184;
+    --era-american: #c88454;
+    --era-bridge: #af912d;
+    --era-japanese: #d07b7b;
+    --era-epilogue: #4fa380;
   }
 }
 
