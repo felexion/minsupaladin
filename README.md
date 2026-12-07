@@ -1,12 +1,15 @@
-# MINSUPaladin
+<!-- Temporary logo. Replace assets/misc/minsupaladin_logo_temp.png when the final logo is ready. -->
+<h1 align="center">
+  <img src="assets/misc/minsupaladin_logo_temp.png" alt="MINSUPaladin" width="100%">
+</h1>
 
-A non-combat, story-driven historical web game about **Moro (Maguindanaon)** and **Cotabato Manobo** communities in Mindanao from **1899 to 1945**. It includes a **1938–1941 cross-era bridge** and a **present-day epilogue**.
+MINSUPaladin is a non-combat, story-driven web game set among Moro (Maguindanaon) and Cotabato Manobo communities in Mindanao from 1899 to 1945. A bridge section covers 1938 to 1941, and an epilogue takes place in the present day.
 
-The player is a volunteer at a community archive. They listen to family records and recorded interviews and read colonial and Commonwealth documents against the lived memory of the people those documents described.
+The player is a volunteer at a community archive. They listen to family records and recorded interviews, then read colonial and Commonwealth documents and compare them with what the people in those documents remember.
 
-> ⚠️ **Draft content.** All narrative and dossier text is placeholder material for prototyping. Every historical claim must be verified against primary sources. Every portrayal of Maguindanaon and Manobo life must be reviewed with community cultural consultants before release. Dossiers carry a `"verified": false` flag until that review is done.
+> **Draft content.** All narrative and dossier text is placeholder material for prototyping. Every historical claim must be checked against primary sources, and every portrayal of Maguindanaon and Manobo life must be reviewed with community cultural consultants before release. Each dossier has `"verified": false` until that review is done.
 
-**New to the team? Start with [`docs/`](docs/README.md).** It covers setup, architecture, content rules, and a guide for each role.
+If you are new to the team, start with [`docs/`](docs/README.md). It covers setup, architecture, content rules, and a guide for each role.
 
 ## Tech stack
 
@@ -20,7 +23,7 @@ The player is a volunteer at a community archive. They listen to family records 
 
 ## Running locally
 
-Service Workers and `fetch()` need HTTP, so opening `index.html` from disk (`file://`) **will not work**. Serve the folder instead:
+Service Workers and `fetch()` need HTTP, so opening `index.html` from disk (`file://`) does not work. Serve the folder over HTTP instead:
 
 ```bash
 # any one of these, from the repository root
@@ -30,9 +33,9 @@ python -m http.server 8080
 
 Then open the printed URL (for example `http://localhost:8080`).
 
-During development, the browser compiles the `.ink` sources at load time using the compiler bundled in `ink-full.js`. Your browser console shows a 404 for `narrative/main.ink.json`. That is expected: it means no precompiled story exists, so the game falls back to compiling the sources.
+During development, the browser compiles the `.ink` sources at load time using the compiler bundled in `ink-full.js`. Your browser console shows a 404 for `narrative/main.ink.json`. This is expected. No precompiled story exists yet, so the game compiles the sources itself.
 
-To precompile (faster startup, same output CI produces):
+To precompile the story, which makes startup faster and matches what CI builds:
 
 ```bash
 npx --package=inkjs@2.4.0 inkjs-compiler narrative/main.ink   # writes narrative/main.ink.json
@@ -67,6 +70,7 @@ narrative/
   epilogue.ink             Present day
 data/dossiers.json         Documents, decree clauses, bridge puzzles, map sites
 assets/maps/mindanao.svg   Schematic map (placeholder art)
+assets/misc/               Temporary logo
 assets/audio/              Ambient audio and narration (empty for now)
 ```
 
@@ -108,11 +112,11 @@ Add an entry to `data/dossiers.json`. Depending on its use it needs `clauses` (D
 
 ## Contributing
 
-1. **Use GitHub Desktop for all Git work.** Create **one new branch per task** from the latest `develop`, named `<type>/<short-description>` (see [`docs/branching.md`](docs/branching.md)).
+1. Use GitHub Desktop for all Git work. Create one branch per task from the latest `develop`, named `<type>/<short-description>` (see [`docs/branching.md`](docs/branching.md)).
 2. Open a pull request into `develop`. CI must pass.
 3. `develop` is merged into `main` for releases.
 
-AI coding agents may edit files, run Git and GitHub CLI commands, and review pull requests, but must **never** commit, open pull requests, or approve or merge them. See [`docs/ai-agents.md`](docs/ai-agents.md) and [`AGENTS.md`](AGENTS.md).
+AI coding agents may edit files, run Git and GitHub CLI commands, and review pull requests, but they must not commit, open pull requests, or approve or merge them. See [`docs/ai-agents.md`](docs/ai-agents.md) and [`AGENTS.md`](AGENTS.md).
 
 Team roles are listed in [`collaborators/`](collaborators/).
 
