@@ -6,6 +6,7 @@ import * as State from './state.js';
 import { run as runDecreeAnalyzer } from './mechanics/decreeAnalyzer.js';
 import { run as runArchivalBridge } from './mechanics/archivalBridge.js';
 import { run as runSanctuaryMap } from './mechanics/sanctuaryMap.js';
+import { Overworld } from './overworld/world.js';
 
 const ERA_LABELS = {
   prologue: 'Prologue',
@@ -33,6 +34,7 @@ const ui = {
   dossierBody: $('#dossier-body'),
   settingsDialog: $('#settings-dialog'),
   settingsForm: $('#settings-form'),
+  overworld: $('#overworld'),
 };
 
 const ink = new InkBridge();
@@ -40,6 +42,23 @@ const ink = new InkBridge();
 let dossiers = new Map();
 let categories = [];
 let settings = State.loadSettings();
+
+/* ---------- Explore mode (pixel overworld) ----------
+ * The overworld presents the same ink story: lines play in its dialogue box,
+ * and the player walks to a station to open each mechanic.
+ */
+/** @type {Overworld | null} */
+let world = null;
+/** Play mode of the running game. Settings changes apply at the next Begin / Load. */
+let playMode = 'read';
+const exploring = () => playMode === 'explore' && world !== null;
+
+/** Where the player walks to open each mechanic (targets in js/overworld/maps.js). */
+const MECHANIC_STATIONS = {
+  decree: { target: 'desk', hint: 'Take the document to the reading desk.' },
+  archive: { target: 'table', hint: 'Spread the documents out on the long table.' },
+  sanctuary: { target: 'maptable', hint: 'Unfold the map on the map table.' },
+};
 
 /* ---------- Mechanics registry ----------
  * Each mechanic: title, run(id) → result, apply(result) writes back to ink.
@@ -72,6 +91,13 @@ function requireDossier(id) {
 /* ---------- Boot ---------- */
 
 async function boot() {
+  try {
+    world = new Overworld(ui.overworld);
+  } catch (err) {
+    // Without canvas support the game still works in Read mode.
+    console.error('[overworld] could not start; using Read mode.', err);
+    world = null;
+  }
   applySettings(settings);
   registerServiceWorker();
   bindUi();
@@ -109,16 +135,61 @@ function registerServiceWorker() {
 
 async function advance() {
   const { lines, choices, mechanic, ended } = ink.step();
-  renderLines(lines);
+  const entries = renderLines(lines);
+
+  if (exploring()) {
+    // Kept in the save, so a game saved mid-scene replays the unread lines.
+    State.game.overworldQueue = entries;
+    await playQueue();
+  }
 
   if (mechanic) {
-    await openMechanic(mechanic);
+    await runMechanic(mechanic);
     return advance();
+  }
+
+  if (exploring()) {
+    if (settings.autosave) saveSlot(State.SLOTS.AUTO);
+    if (ended) {
+      await world.pick([{ index: -1, text: 'Return to title' }]);
+      showTitle();
+      return;
+    }
+    choose(await world.pick(choices));
+    return;
   }
 
   renderChoices(choices);
   if (ended) renderEnd();
-  if (settings.autosave) State.saveGame(State.SLOTS.AUTO, ink.saveState());
+  if (settings.autosave) saveSlot(State.SLOTS.AUTO);
+}
+
+/** Plays queued story lines in the overworld dialogue box, one at a time. */
+async function playQueue() {
+  const queue = State.game.overworldQueue ?? [];
+  while (queue.length) {
+    const entry = queue[0];
+    await world.present(entry);
+    if (entry.dossier) world.toast(`New dossier: ${dossiers.get(entry.dossier)?.title ?? entry.dossier}`);
+    queue.shift();
+  }
+}
+
+/** In Explore mode the player walks to the mechanic's station first. */
+async function runMechanic(mechanic) {
+  // Mark it pending before walking, so a save made on the way still reopens it.
+  State.game.pendingMechanic = mechanic;
+  if (exploring()) {
+    const station = MECHANIC_STATIONS[mechanic.name];
+    if (station) await world.goTo(station.target, station.hint);
+  }
+  await openMechanic(mechanic);
+}
+
+/** Saves the game, including the player's place in the overworld. */
+function saveSlot(slot) {
+  if (exploring()) State.game.overworld = world.snapshot();
+  return State.saveGame(slot, ink.saveState());
 }
 
 function choose(choice) {
@@ -137,7 +208,7 @@ async function openMechanic({ name, id }) {
     return;
   }
   State.game.pendingMechanic = { name, id };
-  if (settings.autosave) State.saveGame(State.SLOTS.AUTO, ink.saveState());
+  if (settings.autosave) saveSlot(State.SLOTS.AUTO);
 
   ui.mechanicTitle.textContent = mechanic.title;
   ui.mechanicDialog.showModal();
@@ -152,29 +223,39 @@ async function openMechanic({ name, id }) {
     State.game.pendingMechanic = null;
     ui.mechanicDialog.close();
     ui.mechanicBody.replaceChildren();
-    ui.story.focus();
+    focusStory();
   }
+}
+
+function focusStory() {
+  if (exploring()) world.focus();
+  else ui.story.focus();
 }
 
 /* ---------- Rendering ---------- */
 
+/** Renders story lines into the text log. Returns the entries for the overworld to play. */
 function renderLines(lines) {
   const entries = [];
   for (const { text, tags } of lines) {
     const entry = { text, kind: 'line' };
+    let walk = null;
+    let newDossier = null;
     for (const { key, value } of tags) {
       if (key === 'era') setEra(value);
-      else if (key === 'dossier') unlock(value);
+      else if (key === 'dossier') newDossier = unlock(value) ? value : null;
       else if (key === 'speaker') entry.speaker = value;
       else if (key === 'heading') entry.kind = 'heading';
       else if (key === 'note') entry.kind = 'note';
       else if (key === 'divider') entry.kind = 'divider';
+      else if (key === 'walk' && typeof value === 'string') walk = value;
     }
     if (!text && entry.kind !== 'divider') continue;
     appendLine(entry);
-    entries.push(entry);
+    entries.push({ ...entry, walk, dossier: newDossier });
+    State.appendTranscript([entry]);
   }
-  State.appendTranscript(entries);
+  return entries;
 }
 
 function appendLine({ text, kind, speaker }) {
@@ -233,13 +314,15 @@ function setEra(era) {
   State.game.era = era;
   ui.eraLabel.textContent = ERA_LABELS[era] ?? era;
   ui.story.dataset.era = era;
+  world?.setEra(era);
 }
 
+/** @returns {boolean} true if the dossier was newly unlocked */
 function unlock(id) {
-  if (State.unlockDossier(id)) {
-    const dossier = dossiers.get(id);
-    setStatus(`New dossier: ${dossier?.title ?? id}`);
-  }
+  if (!State.unlockDossier(id)) return false;
+  // In Explore mode the overworld announces it when the line is shown.
+  if (!exploring()) setStatus(`New dossier: ${dossiers.get(id)?.title ?? id}`);
+  return true;
 }
 
 function setStatus(message) {
@@ -253,12 +336,22 @@ function reportError(err) {
 
 /* ---------- Screens ---------- */
 
+/** Shows the story screen in the play mode chosen in Settings. */
 function showStory() {
+  playMode = settings.playMode === 'read' || !world ? 'read' : 'explore';
+  ui.storyScreen.dataset.mode = playMode;
   ui.titleScreen.hidden = true;
   ui.storyScreen.hidden = false;
+  if (exploring()) {
+    world.setEra(State.game.era);
+    world.start(State.game.overworld);
+  } else {
+    world?.stop();
+  }
 }
 
 function showTitle() {
+  world?.stop();
   ui.storyScreen.hidden = true;
   ui.titleScreen.hidden = false;
   ui.continueBtn.hidden = !(State.hasSave(State.SLOTS.AUTO) || State.hasSave(State.SLOTS.MANUAL));
@@ -308,8 +401,16 @@ function loadLatest() {
   showStory();
   setStatus(`Loaded save from ${new Date(save.savedAt).toLocaleString()}.`);
 
+  resumeLoaded().catch(reportError);
+}
+
+/** Picks up a loaded game where it stopped: unread lines, then an unfinished mechanic, then the story. */
+async function resumeLoaded() {
+  if (exploring()) await playQueue();
+  else State.game.overworldQueue = [];
   const pending = State.game.pendingMechanic;
-  (pending ? openMechanic(pending).then(advance) : advance()).catch(reportError);
+  if (pending) await runMechanic(pending);
+  await advance();
 }
 
 function saveManual() {
@@ -317,7 +418,7 @@ function saveManual() {
     setStatus('Start or continue a game before saving.');
     return;
   }
-  const persisted = State.saveGame(State.SLOTS.MANUAL, ink.saveState());
+  const persisted = saveSlot(State.SLOTS.MANUAL);
   setStatus(persisted ? 'Game saved.' : 'Saved for this session only (browser storage is unavailable).');
 }
 
@@ -364,11 +465,13 @@ function openDossiers() {
 function applySettings(s) {
   ui.root.style.setProperty('--text-scale', String(s.textScale));
   ui.root.dataset.reduceMotion = String(Boolean(s.reduceMotion));
+  world?.setReduceMotion(s.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
 
 function openSettings() {
   const form = ui.settingsForm;
   form.elements.textScale.value = String(settings.textScale);
+  form.elements.playMode.value = settings.playMode === 'read' ? 'read' : 'explore';
   form.elements.reduceMotion.checked = settings.reduceMotion;
   form.elements.autosave.checked = settings.autosave;
   ui.settingsDialog.showModal();
@@ -407,6 +510,7 @@ function bindUi() {
       textScale: Number(form.elements.textScale.value),
       reduceMotion: form.elements.reduceMotion.checked,
       autosave: form.elements.autosave.checked,
+      playMode: form.elements.playMode.value,
     };
     applySettings(settings);
     State.saveSettings(settings);

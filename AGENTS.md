@@ -42,7 +42,8 @@ When you finish a change, list the files you changed so the human can review the
 ## Rule 3: Respect the contracts
 
 These are defined in `docs/architecture.md`. JavaScript depends on them:
-- ink tags: `# heading`, `# note`, `# divider`, `# speaker:`, `# dossier:`, `# mechanic:`
+- ink tags: `# heading`, `# note`, `# divider`, `# speaker:`, `# dossier:`, `# mechanic:`, `# walk:`, and the choice tag `# at:` (written inside the choice's brackets)
+- overworld target names in `js/overworld/maps.js` (`norhaya`, `table`, `desk`…), which `# walk:` and `# at:` refer to
 - shared ink variables in `narrative/main.ink`
 - the mechanic interface: `export async function run(ctx)`, which resolves once and builds UI only in `ctx.container`
 - the dossier schema
