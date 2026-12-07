@@ -25,6 +25,15 @@
   --era-japanese: #7a2e2e;
   --era-epilogue: #2f5d4a;
 
+  /* Map (assets/maps/mindanao.svg). Labels (--color-text) and attribution
+   * (--color-text-muted) pass 4.5:1 on land and sea, and --color-focus passes
+   * 3:1 on both. Water and upland pass 3:1 against land. Land and sea differ
+   * by hue, so the coastline stroke carries the edge. */
+  --color-map-land: #faf4e6;
+  --color-map-sea: #b8d1d8;
+  --color-map-water: #3d7c82;
+  --color-map-upland: #5f6f45;
+
   /* Typography */
   --text-scale: 1;
   --font-body: "Georgia", "Iowan Old Style", "Times New Roman", serif;
@@ -85,6 +94,12 @@
     --era-bridge: #af912d;
     --era-japanese: #d07b7b;
     --era-epilogue: #4fa380;
+
+    /* Map, dark (same contrast rules as the light values) */
+    --color-map-land: #3a342b;
+    --color-map-sea: #0f171b;
+    --color-map-water: #58a29e;
+    --color-map-upland: #a0b080;
   }
 }
 
