@@ -141,3 +141,39 @@ Each review record committed to `docs/research/reviews/` must include the follow
 - **Consent recorded:** Explicit `Yes / No / Pending` confirmation for (1) permission to apply feedback in MINSUPaladin, (2) permission to credit the consultant by name, and (3) permission and exact scope for any specific language terms, place names, or oral history, plus who privately archived the raw proof of consent and the date received.
 - **Feedback and required changes:** A bulleted list of every correction, concern, or condition raised by the consultant (or, for an outreach status log, a summary of outreach attempts and safeguards applied).
 - **Resolution and Gate 3 status:** The Pull Request number where edits were applied, whether Gate 3 is `Complete` or `Pending (Safe Scope-Down applied)`, and the exact list of dossier IDs eligible for `"verified": true` once Gate 2 source checks are also complete.
+
+---
+
+## Appendix A: Draft first-contact letter for cultural consultants
+
+**Status:** Draft only. **Do not send this letter to any professor, office, organization, or community member until the Lead Developer approves both the outreach plan and the contact list.**
+
+**Subject:** Request for brief cultural review: GEC110 student educational project on Cotabato history (MINSUPaladin)
+
+Dear [Title and Name of Recipient],
+
+Good day. My name is [Edrian T. Yata / Sam Vincent N. Crisostomo], and I am writing on behalf of our student team in GEC110 at [University Name]. We are building an educational, non-combat interactive history game called MINSUPaladin that introduces students to Maguindanaon and Manobo history in Cotabato from the American colonial period (1899-1941) through the Japanese occupation (1942-1945) to the present day.
+
+Before we finalize any cultural details in our story, we want to make sure Maguindanaon and Manobo communities are represented accurately and respectfully. We are writing to ask if you might spare 10 to 15 minutes to review a short 1-page written checklist (or, if you prefer, a brief 20 to 30 minute conversation at your convenience). We will send only plain-English scene excerpts and specific questions, never raw game files.
+
+Specifically, we are hoping for guidance on five questions:
+
+1. Preferred community self-names and framing across our two eras (in particular, whether our upland Cotabato/Kidapawan storyline should use Manobo or Obo Monuvu, alongside respectful framing of Maguindanaon history).
+2. Whether our Era 2 portrayal of a Maguindanaon family's brass betel box (keeping family letters inside it and possibly trading it during wartime food shortages) is culturally plausible and respectful.
+3. What staple seed crops an upland farming household in the Cotabato/Kidapawan area would realistically prioritize saving during wartime shortages.
+4. Whether keeping wartime refuge options on our map at the level of general terrain types (forest, marsh, upland, town) without naming real refuge sites is the most respectful approach.
+5. Any wording, terminology, or stereotype concerns you notice in our short scene summaries.
+
+Participation is completely voluntary. You are welcome to skip any question, decline this request if your schedule is full, or ask to remain anonymous in our project credits. We also follow strict consent boundaries: no Maguindanaon or Manobo language terms, oral histories, sacred or restricted practices, or real refuge place names will appear in the game without documented permission.
+
+If you are open to helping, or if you know a colleague or community organization who might be better suited, please reply to this email and we will send over the 1-page review packet. I have also copied our team's Lead Developer, Luis Philip Denis D. Bentoso, for transparency.
+
+Thank you very much for your time and consideration.
+
+Respectfully,
+
+[Edrian T. Yata / Sam Vincent N. Crisostomo]
+Historical Researcher, MINSUPaladin Team (GEC110)
+[University Name]
+[Official University Email]
+Cc: Luis Philip Denis D. Bentoso (Grand Leader Developer)
