@@ -89,3 +89,30 @@ All historical text, hints, and explanations come from `dossiers.json` (never ha
 - **Screen Reader Support:** Uses semantic HTML (`<button>`, `<fieldset>`, `<legend>`, and an ordered `<ol>` for the Timeline View), descriptive `aria-label`s containing era/date/title, and an `aria-live="polite"` region so validation feedback and hints are announced automatically.
 - **Visual Clarity & Color Independence:** Meets WCAG 2.1 AA contrast (`>= 4.5:1` for text, `>= 3:1` for UI graphics). Era tags and bridge states use **color + icon/line style + text label** so nothing depends on color alone. Timeline View stacks vertically on narrow screens or at 200% zoom.
 - **Reduced Motion & Cognitive Comfort:** Honors `prefers-reduced-motion: reduce` (no animated line sweeps), avoids timers or fail states, and visually separates primary-source excerpts from plain-language UI controls.
+
+---
+
+## Link audit
+
+Audited every document link in `data/dossiers.json` against `docs/research/sources-needed.md` (with Edrian T. Yata).
+
+- **Audit rule:** No link is marked `confirmed` or treated as historically real until a primary source is verified and recorded in `docs/research/bibliography.md`.
+- **Current state:** All four statute dossiers in `data/dossiers.json` currently have `"verified": false` and open `TODO(research)` entries in `docs/research/sources-needed.md`, so all links remain `unconfirmed` pending primary-source verification.
+
+### Links in `data/dossiers.json`
+
+| Pair (Documents Joined) | Direction in `dossiers.json` | Claimed Connection | Status | Source / Verification Notes |
+| --- | --- | --- | --- | --- |
+| `act_926_1903` (*Act No. 926: Public Land Act*, 1903) ↔ `ca_141_1936` (*Commonwealth Act No. 141: Public Land Act*, 1936) | Listed in both `act_926_1903.links` and `ca_141_1936.links`; active cross-era pair in `bridge_land_1903_1939` (`from` → `to`) | Claims CA No. 141 (1936) continued, replaced, and built on Act No. 926's (1903) framework for classifying and disposing of public land (`bridge_land_1903_1939` prompt and `ca_141_1936.summary`). | `unconfirmed` | `TODO(research)` — Both dossiers have `"verified": false` and open entries in `docs/research/sources-needed.md`. Verify primary texts of Act No. 926 and CA No. 141 (and check any intervening public land statute in the repeal/continuation chain) in `docs/research/bibliography.md` before confirming. |
+| `act_926_1903` (*Act No. 926: Public Land Act*, 1903) ↔ `ca_441_1939` (*Commonwealth Act No. 441: National Land Settlement Administration*, 1939) | Listed in both `act_926_1903.links` and `ca_441_1939.links`; active cross-era pair in `bridge_land_1903_1939` (`from` → `to`) | Claims CA No. 441 (1939) continues Act No. 926 (1903) under `bridge_land_1903_1939`'s prompt ("Link each earlier law to the later laws that continue it"), though `ca_441_1939.summary` does not explicitly state how it relates to Act No. 926. | `unconfirmed` | `TODO(research)` — Verify primary text of CA No. 441 to check whether it directly references or continues Act No. 926, or whether the direct 1903 → 1939 link should be reconsidered (`doubtful`) in favor of linking CA No. 441 through CA No. 141. |
+| `ca_441_1939` (*Commonwealth Act No. 441: National Land Settlement Administration*, 1939) → `ca_141_1936` (*Commonwealth Act No. 141: Public Land Act*, 1936) | Listed **one-way** in `ca_441_1939.links` only (not listed in `ca_141_1936.links`); both sit in `bridge_land_1903_1939.bridge.to` (Commonwealth era) | Lists a link from CA No. 441 (1939) to CA No. 141 (1936), implying the 1939 settlement agency operates within or builds on the 1936 Public Land Act, though `data/dossiers.json` provides no explicit connection description. | `unconfirmed` | `TODO(research)` — Verify in primary texts whether CA No. 441 cites or operates under CA No. 141. Also flag two data/design issues to resolve after research: (1) `ca_141_1936.links` does not reciprocate `ca_441_1939`, and (2) both documents are in the `to` column of `bridge_land_1903_1939`, so this link is not currently playable as a `from` → `to` match. |
+
+### Unlinked Document in `bridge_land_1903_1939`
+
+| Document | Entry in `dossiers.json` | Claimed Connection | Status | Source / Verification Notes |
+| --- | --- | --- | --- | --- |
+| `act_787_1903` (*Act No. 787: Organizing the Moro Province*, 1903) | `links: []`; listed in `bridge_land_1903_1939.bridge.from` | Intentionally unlinked ("Not every document has a match" in `bridge_land_1903_1939.bridge.prompt`); treated as a governance decree with no match among the 1936–1939 land/settlement laws. | `unconfirmed` | `TODO(research)` — Confirm with Researchers after checking Act No. 787's full text that it contains no land/settlement continuation link to `ca_141_1936` or `ca_441_1939`. |
+
+### Open Questions for Edrian (and Sam)
+1. Should `act_926_1903` ↔ `ca_441_1939` stay `unconfirmed` (`TODO(research)`) until CA No. 441's full text is checked, or be marked `doubtful` if CA No. 441 only builds on CA No. 141 rather than Act No. 926 directly?
+2. Should `ca_441_1939` → `ca_141_1936` be made reciprocal in `ca_141_1936.links` (if confirmed) or removed from `data/dossiers.json` if `bridge_land_1903_1939` only evaluates `from` (1903) → `to` (1936–1939) links?

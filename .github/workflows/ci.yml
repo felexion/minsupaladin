@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate story, data, and code
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Compile ink story
+        run: |
+          npx --yes --package=inkjs@2.4.0 inkjs-compiler narrative/main.ink 2> ink-errors.log || true
+          cat ink-errors.log
+          if grep -qi "error" ink-errors.log; then
+            echo "::error::Ink compilation reported errors"
+            exit 1
+          fi
+          test -s narrative/main.ink.json || { echo "::error::narrative/main.ink.json was not produced"; exit 1; }
+
+      - name: Verify vendored inkjs is unmodified
+        working-directory: js/vendor
+        run: sha256sum -c ink-full.js.sha256
+
+      - name: Check JavaScript syntax
+        run: |
+          mkdir -p .ci-check
+          for f in js/*.js js/mechanics/*.js; do
+            out=".ci-check/$(echo "$f" | tr '/' '_' | sed 's/\.js$/.mjs/')"
+            cp "$f" "$out"
+            node --check "$out" || { echo "::error file=$f::Syntax error"; exit 1; }
+          done
+          node --check sw.js
+
+      - name: Check SVG is well-formed
+        run: python3 -c "import xml.etree.ElementTree as ET; ET.parse('assets/maps/mindanao.svg')"
+
+      - name: Check data and cross-references
+        run: |
+          node --input-type=module <<'EOF'
+          import { readFileSync, existsSync } from 'node:fs';
+
+          const errors = [];
+          const fail = (msg) => errors.push(msg);
+
+          // dossiers.json parses and ids are unique
+          const data = JSON.parse(readFileSync('data/dossiers.json', 'utf8'));
+          const ids = new Set();
+          for (const d of data.dossiers) {
+            if (ids.has(d.id)) fail(`Duplicate dossier id: ${d.id}`);
+            ids.add(d.id);
+          }
+          const categoryIds = new Set(data.categories.map((c) => c.id));
+
+          for (const d of data.dossiers) {
+            for (const link of d.links ?? []) if (!ids.has(link)) fail(`${d.id}: unknown link "${link}"`);
+            for (const c of d.clauses ?? []) if (!categoryIds.has(c.category)) fail(`${d.id}/${c.id}: unknown category "${c.category}"`);
+            if (d.bridge) for (const ref of [...d.bridge.from, ...d.bridge.to]) if (!ids.has(ref)) fail(`${d.id}: bridge references unknown "${ref}"`);
+          }
+
+          // Every dossier / mechanic tag in the ink points at a real dossier
+          const inkFiles = ['main', 'era1_american', 'bridge_1938', 'era2_japanese', 'epilogue'];
+          const mechanics = new Set(['decree', 'archive', 'sanctuary']);
+          for (const name of inkFiles) {
+            const file = `narrative/${name}.ink`;
+            readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
+              if (line.trim().startsWith('//')) return;
+              const where = `${file}:${i + 1}`;
+              for (const m of line.matchAll(/#\s*dossier:\s*(\S+)/g)) if (!ids.has(m[1])) fail(`${where}: unknown dossier "${m[1]}"`);
+              for (const m of line.matchAll(/#\s*mechanic:\s*(\S+)\s+(\S+)/g)) {
+                if (!mechanics.has(m[1])) fail(`${where}: unknown mechanic "${m[1]}"`);
+                if (!ids.has(m[2])) fail(`${where}: unknown dossier "${m[2]}"`);
+              }
+            });
+          }
+
+          // Every file the service worker precaches exists
+          const sw = readFileSync('sw.js', 'utf8');
+          const list = sw.match(/PRECACHE_URLS = \[([\s\S]*?)\];/)[1];
+          for (const [, url] of list.matchAll(/'([^']+)'/g)) {
+            const path = url === './' ? 'index.html' : url.replace(/^\.\//, '');
+            if (!existsSync(path)) fail(`sw.js precaches missing file: ${url}`);
+          }
+
+          if (errors.length) {
+            errors.forEach((e) => console.log(`::error::${e}`));
+            process.exit(1);
+          }
+          console.log(`OK: ${ids.size} dossiers, ${inkFiles.length} ink files, service worker precache list verified.`);
+          EOF
+
+      - name: Upload compiled story
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiled-story
+          path: narrative/main.ink.json

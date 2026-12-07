@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="MINSUPaladin — a non-combat, story-driven historical game about Moro and Cotabato Manobo communities, 1899–1945.">
+  <meta name="theme-color" content="#1e2b25">
+  <title>MINSUPaladin</title>
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/overworld.css">
+
+  <!-- inkjs 2.4.0 runtime + compiler, vendored (see js/vendor/README.md). -->
+  <script src="js/vendor/ink-full.js" defer></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#story">Skip to story</a>
+
+  <header class="app-header">
+    <h1 class="app-title">MINSUPaladin</h1>
+    <p class="app-era" id="era-label" aria-live="polite">—</p>
+    <nav class="app-menu" aria-label="Game menu">
+      <button type="button" class="btn btn--ghost" data-action="save">Save</button>
+      <button type="button" class="btn btn--ghost" data-action="load">Load</button>
+      <button type="button" class="btn btn--ghost" data-action="dossiers">Dossiers</button>
+      <button type="button" class="btn btn--ghost" data-action="settings">Settings</button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <!-- Title screen -->
+    <section class="screen screen--title" id="screen-title" aria-labelledby="title-heading">
+      <h2 id="title-heading" class="title-heading">Voices from the Pulangi and the Uplands</h2>
+      <p class="title-lede">Mindanao, 1899–1945. A story of listening, not fighting.</p>
+      <div class="title-actions">
+        <button type="button" class="btn btn--primary" data-action="new-game">Begin</button>
+        <button type="button" class="btn" data-action="continue" hidden>Continue</button>
+      </div>
+      <p class="title-notice">Early prototype. All historical content is draft and pending review by historians and community cultural consultants.</p>
+    </section>
+
+    <!-- Story screen -->
+    <section class="screen screen--story" id="screen-story" hidden aria-label="Story">
+      <!-- Explore mode: the pixel overworld, built by js/overworld/world.js -->
+      <div id="overworld" hidden aria-label="Archive overworld"></div>
+      <article class="story" id="story" tabindex="-1" aria-live="polite"></article>
+      <ul class="choices" id="choices" aria-label="Choices"></ul>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p id="status" role="status" class="status"></p>
+  </footer>
+
+  <!-- Mechanic overlay (Decree Analyzer, Archival Bridge, Sanctuary Map) -->
+  <dialog class="panel" id="mechanic-dialog" aria-labelledby="mechanic-title">
+    <header class="panel__header">
+      <h2 class="panel__title" id="mechanic-title">—</h2>
+    </header>
+    <div class="panel__body" id="mechanic-body"></div>
+  </dialog>
+
+  <!-- Dossier browser -->
+  <dialog class="panel" id="dossier-dialog" aria-labelledby="dossier-title">
+    <header class="panel__header">
+      <h2 class="panel__title" id="dossier-title">Dossiers</h2>
+      <button type="button" class="btn btn--ghost" data-close>Close</button>
+    </header>
+    <div class="panel__body" id="dossier-body"></div>
+  </dialog>
+
+  <!-- Settings -->
+  <dialog class="panel" id="settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog" class="settings" id="settings-form">
+      <header class="panel__header">
+        <h2 class="panel__title" id="settings-title">Settings</h2>
+      </header>
+      <div class="panel__body">
+        <label class="field">
+          <span class="field__label">Text size</span>
+          <select name="textScale">
+            <option value="0.9">Small</option>
+            <option value="1">Default</option>
+            <option value="1.15">Large</option>
+            <option value="1.3">Extra large</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field__label">Play mode (applies when you begin or load a game)</span>
+          <select name="playMode">
+            <option value="explore">Explore: walk around a pixel archive</option>
+            <option value="read">Read: text only</option>
+          </select>
+        </label>
+        <label class="field field--inline">
+          <input type="checkbox" name="reduceMotion">
+          <span class="field__label">Reduce motion</span>
+        </label>
+        <label class="field field--inline">
+          <input type="checkbox" name="autosave">
+          <span class="field__label">Autosave after each choice</span>
+        </label>
+      </div>
+      <footer class="panel__footer">
+        <button type="button" class="btn btn--danger" data-action="reset">Delete all saves</button>
+        <button type="submit" class="btn btn--primary">Done</button>
+      </footer>
+    </form>
+  </dialog>
+</body>
+</html>

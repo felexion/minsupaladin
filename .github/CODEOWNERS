@@ -1,0 +1,57 @@
+# CODEOWNERS — GitHub requests reviews from these people automatically.
+# The LAST matching pattern wins, so general rules come first.
+# Roles: see docs/README.md.
+#
+#   @felexion                 Luis Philip Denis D. Bentoso — Lead Developer
+#   @marekjohnbalabat-oss     Marek John S. Balabat — Narrative Designer
+#   @moj3o                    Jeorge Elisha Aniel Llovit — Narrative Designer
+#   @sambotoi                 Sam Vincent N. Crisostomo — Historical Researcher
+#   @Edriannie                Edrian T. Yata — Historical Researcher
+#   @changInaMo               Charles Godwin P. Caas — Mechanics Developer
+#   @aernelasagloria05-beep   Aernel Asa E. Gloria — Mechanics Developer
+#   @justineremiscal-hub      Dawn Justine P. Remiscal — Mechanics Developer
+#   @rizzatta                 Rizza Mae Wagas Colis — SVG Map & Spatial UI Developer
+#   @c1arkie                  Clark Vincent D. Mula — Frontend, UI & Layout Developer
+
+# Default: Lead Developer reviews anything not listed below.
+*                                   @felexion
+
+# Core app, offline cache, CI, repo settings
+/js/main.js                         @felexion
+/js/state.js                        @felexion
+/js/inkBridge.js                    @felexion
+/sw.js                              @felexion
+/.github/                           @felexion
+/js/vendor/                         @felexion
+
+# AI agent rules and settings
+/AGENTS.md                          @felexion
+/CLAUDE.md                          @felexion
+/.claude/                           @felexion
+/docs/ai-agents.md                  @felexion
+/docs/branching.md                  @felexion
+
+# Narrative: the other writer reviews, a researcher checks the history
+/narrative/                         @marekjohnbalabat-oss @moj3o @sambotoi @Edriannie
+
+# Dossiers and research
+/data/                              @sambotoi @Edriannie
+/docs/research/                     @sambotoi @Edriannie
+
+# Mechanics (Lead Developer also reviews, since mechanics plug into main.js)
+/js/mechanics/                      @changInaMo @aernelasagloria05-beep @justineremiscal-hub @felexion
+/js/mechanics/sanctuaryMap.js       @justineremiscal-hub @rizzatta @felexion
+/docs/mechanics/                    @changInaMo @aernelasagloria05-beep @justineremiscal-hub
+
+# Map
+/assets/maps/                       @rizzatta @sambotoi @Edriannie
+/docs/map/                          @rizzatta
+
+# Frontend
+/index.html                         @c1arkie @felexion
+/css/                               @c1arkie
+/docs/design/                       @c1arkie
+
+# Shared docs: the Lead Developer keeps the contracts accurate
+/docs/architecture.md               @felexion
+/docs/content-guidelines.md         @felexion @sambotoi @Edriannie
