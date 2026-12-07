@@ -1,0 +1,229 @@
+/* Overworld — the pixel "Explore" play mode (js/overworld/world.js).
+ * Only token values from tokens.css, so dark mode and Text size keep working.
+ */
+
+/* In Explore mode the overworld replaces the text log and choice list. */
+.screen--story[data-mode="explore"] > .story,
+.screen--story[data-mode="explore"] > .choices {
+  display: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ow {
+  --ow-ink: #1b1612;
+  --ow-paper: #fbf6e9;
+  display: grid;
+  gap: var(--space-3);
+  outline: none;
+}
+.ow:focus-visible .ow__frame {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.ow__frame {
+  position: relative;
+  border: 4px solid var(--ow-ink);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--ow-ink);
+  box-shadow: var(--shadow-1);
+}
+
+.ow__canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 256 / 176;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ow__banner,
+.ow__toast {
+  position: absolute;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 3px solid var(--ow-ink);
+  border-radius: var(--radius-sm);
+  background: var(--ow-paper);
+  color: var(--ow-ink);
+  font: 700 var(--font-size-sm) / 1.3 var(--font-ui);
+  box-shadow: 0 3px 0 rgb(0 0 0 / 0.35);
+  animation: ow-drop var(--duration-base) var(--ease) both;
+  pointer-events: none;
+}
+.ow__banner {
+  top: var(--space-2);
+  left: var(--space-2);
+  max-width: calc(100% - 2 * var(--space-2));
+}
+.ow__toast {
+  bottom: var(--space-2);
+  right: var(--space-2);
+  max-width: 70%;
+  background: var(--color-accent-2);
+}
+
+@keyframes ow-drop {
+  from { transform: translateY(-6px); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+
+/* Dialogue box: a thick-bordered panel, like a handheld RPG text box. */
+.ow-box {
+  position: relative;
+  min-height: 6.5em;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 4px solid var(--ow-ink);
+  border-radius: var(--radius-md);
+  background: var(--ow-paper);
+  color: var(--ow-ink);
+  box-shadow: inset 0 0 0 3px #d9cfb6;
+  font: 600 var(--font-size-md) / 1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+.ow-box[data-kind="hint"] {
+  color: #5b5247;
+  font-weight: 400;
+}
+.ow-box[data-kind="heading"] .ow-box__text {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+.ow-box[data-kind="note"] .ow-box__text {
+  font-style: italic;
+  font-weight: 400;
+}
+.ow-box__speaker {
+  margin: 0 0 var(--space-1);
+  font: 700 var(--font-size-sm) / 1.3 var(--font-ui);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7a4b2a;
+}
+.ow-box__text {
+  margin: 0;
+  min-height: 3em;
+  white-space: pre-wrap;
+}
+.ow-box__next {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-1);
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
+  border: 0;
+  background: transparent;
+  color: #c4402c;
+  font-size: var(--font-size-md);
+  cursor: pointer;
+  animation: ow-blink 1s steps(2) infinite;
+}
+:root[data-reduce-motion="true"] .ow-box__next { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ow-box__next { animation: none; } }
+
+@keyframes ow-blink {
+  50% { opacity: 0.25; }
+}
+
+.ow-box__menu {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+.ow-box__choice {
+  width: 100%;
+  min-height: var(--tap-target);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-6);
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+}
+.ow-box__choice:hover,
+.ow-box__choice:focus-visible {
+  border-color: var(--ow-ink);
+  background: #efe6cf;
+  outline: none;
+}
+.ow-box__choice:focus-visible::before,
+.ow-box__choice:hover::before {
+  content: "▶";
+  position: absolute;
+  left: var(--space-2);
+  color: #c4402c;
+}
+
+/* Goal bar: what the story is waiting for, plus buttons that walk there. */
+.ow__hint {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  font: var(--font-size-sm) / 1.4 var(--font-ui);
+}
+.ow__hint-text {
+  margin: 0;
+  flex: 1 1 12rem;
+  font-weight: 600;
+}
+.ow__hint-goals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Touch controls: only on touch screens. */
+.ow__pad {
+  display: none;
+}
+@media (pointer: coarse) {
+  .ow__pad {
+    display: grid;
+    grid-template-columns: repeat(3, 3.25rem) 1fr 4rem;
+    grid-template-rows: repeat(3, 3.25rem);
+    grid-template-areas:
+      ".    up   .     . ."
+      "left .    right . a"
+      ".    down .     . .";
+    gap: var(--space-1);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+}
+.ow__pad-btn {
+  border: 3px solid var(--ow-ink);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font: 700 var(--font-size-md) / 1 var(--font-ui);
+}
+.ow__pad-btn:active { background: var(--color-border); }
+.ow__pad-btn--up { grid-area: up; }
+.ow__pad-btn--down { grid-area: down; }
+.ow__pad-btn--left { grid-area: left; }
+.ow__pad-btn--right { grid-area: right; }
+.ow__pad-btn--a {
+  grid-area: a;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: #fff;
+}

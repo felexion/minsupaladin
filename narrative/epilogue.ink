@@ -7,7 +7,7 @@
 ~ current_era = "epilogue"
 Epilogue # heading
 The rain has stopped. The archive boxes are scanned, labeled, and stacked by the door.
-Norhaya and Ramil read your catalog notes.
+Norhaya and Ramil read your catalog notes. # walk: table
 {
 - understanding >= 5:
     "You listened first," Ramil says. "That is rarer than you think."

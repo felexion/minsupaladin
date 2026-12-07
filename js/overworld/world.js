@@ -1,0 +1,724 @@
+/**
+ * world.js — the explorable pixel overworld ("Explore" play mode).
+ *
+ * The ink story still decides everything. This module only presents it:
+ *   - story lines appear one at a time in a dialogue box under the map;
+ *   - `# walk: <target>` on a line pauses the story until the player walks to
+ *     that target and presses the action key;
+ *   - choices whose tags all carry `# at: <target>` are made by walking to a
+ *     person or object; other choices appear as a menu in the dialogue box;
+ *   - main.js calls goTo() before each mechanic so the player walks to its
+ *     station (reading desk, long table, map table) to open it.
+ *
+ * Controls: arrow keys / WASD to walk, Space / Enter / Z to talk or continue,
+ * click or tap a spot to walk there. The hint bar has a "Go there" button
+ * that walks automatically, so no story beat needs precise movement.
+ *
+ * All UI is built inside the root element passed to the constructor.
+ */
+import { ARCHIVE, TILE, SOLID_TILES, validateMap } from './maps.js';
+import { buildCharacter, drawTile, drawWindowGlass, drawMarker, ERA_LIGHT } from './sprites.js';
+
+const VIEW_W = 16 * TILE; // 256 × 176: a handheld-console sized view
+const VIEW_H = 11 * TILE;
+const STEP_MS = 170; // time to walk one tile
+const TURN_GRACE_MS = 90; // a quick tap turns in place instead of stepping
+const TYPE_MS = 22; // typewriter speed per character
+
+const DIRS = {
+  up: { dx: 0, dy: -1, opposite: 'down' },
+  down: { dx: 0, dy: 1, opposite: 'up' },
+  left: { dx: -1, dy: 0, opposite: 'right' },
+  right: { dx: 1, dy: 0, opposite: 'left' },
+};
+const KEY_DIRS = {
+  ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+  w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right',
+};
+const ACTION_KEYS = new Set([' ', 'Enter', 'z', 'Z']);
+
+const el = (tag, className, attrs = {}) => Object.assign(document.createElement(tag), { className, ...attrs });
+
+export class Overworld {
+  /**
+   * @param {HTMLElement} root  Empty container; the overworld builds its UI inside it.
+   * @param {{ reduceMotion?: boolean }} [options]
+   */
+  constructor(root, { reduceMotion = false } = {}) {
+    this.root = root;
+    this.map = ARCHIVE;
+    Object.assign(this, validateMap(this.map));
+    this.reduceMotion = reduceMotion;
+    this.active = false;
+    this.era = 'prologue';
+    this.time = 0;
+
+    this.player = { x: 0, y: 0, dir: 'down', moving: null, steps: 0, sprites: buildCharacter('player') };
+    this.entities = this.map.entities.map((e) => ({ ...e, home: e.dir, sprites: buildCharacter(e.palette), nextTurn: 0 }));
+    this.held = [];
+    this.tap = null;
+    this.turnedAt = 0;
+    this.path = [];
+    this.afterPath = null;
+
+    this.gate = null; // { ids, resolve }
+    this.worldChoices = null; // { byTarget: Map<target, choice>, resolve }
+    this.box = { mode: 'idle', resolve: null, full: '', shown: 0, timer: null };
+    this.hint = null; // { text, goals: [{ label, target }] }
+    this.examining = false;
+
+    this.#buildDom();
+    this.#buildTargets();
+    this.#bindInput();
+    this.setEra('prologue');
+  }
+
+  /* ---------- Public API (used by main.js) ---------- */
+
+  /** Shows the overworld and places the player. Drops any unfinished prompt from a previous game. */
+  start(saved) {
+    const { start } = this.map;
+    const ok = saved && Number.isInteger(saved.x) && Number.isInteger(saved.y) && this.#walkable(saved.x, saved.y);
+    Object.assign(this.player, ok ? { x: saved.x, y: saved.y, dir: DIRS[saved.dir] ? saved.dir : 'up' } : { ...start });
+    this.player.moving = null;
+    this.entities.forEach((e) => { e.dir = e.home; });
+    this.path = [];
+    this.gate = null;
+    this.worldChoices = null;
+    this.examining = false;
+    this.#setHint(null);
+    this.#closeBox();
+    this.root.hidden = false;
+    if (!this.active) {
+      this.active = true;
+      this.last = performance.now();
+      requestAnimationFrame(this.#frame);
+    }
+    this.root.focus({ preventScroll: true });
+  }
+
+  stop() {
+    this.active = false;
+    this.root.hidden = true;
+    this.#closeBox();
+  }
+
+  focus() {
+    (this.box.mode === 'menu' ? this.ui.menu.querySelector('button') : this.root)?.focus({ preventScroll: true });
+  }
+
+  setEra(era) {
+    this.era = ERA_LIGHT[era] ? era : 'prologue';
+    this.light = ERA_LIGHT[this.era];
+    this.root.dataset.era = this.era;
+    this.#renderTiles();
+  }
+
+  setReduceMotion(value) {
+    this.reduceMotion = Boolean(value);
+  }
+
+  /** Position to store in the save. */
+  snapshot() {
+    return { x: this.player.x, y: this.player.y, dir: this.player.dir };
+  }
+
+  /** Shows a short notice over the map, e.g. "New dossier: …". */
+  toast(text) {
+    const { toast } = this.ui;
+    toast.textContent = text;
+    toast.hidden = false;
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+  }
+
+  /**
+   * Plays one rendered story entry ({ text, kind, speaker, walk }) in the
+   * dialogue box. Resolves when the player has read it and, for `walk`
+   * entries, reached the target.
+   */
+  async present(entry) {
+    if (entry.kind === 'divider') return;
+    if (entry.kind === 'heading') this.#banner(entry.text);
+    await this.#say(entry);
+    if (entry.walk) await this.goTo(entry.walk);
+  }
+
+  /** Waits until the player reaches `target` and presses the action key. */
+  goTo(target, text) {
+    if (!this.targets.has(target)) {
+      console.warn(`[overworld] Unknown walk target "${target}" — skipped.`);
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      this.gate = { ids: [target], resolve };
+      this.#setHint({ text: text ?? `Walk to ${this.#label(target)}.`, goals: [{ label: 'Go there', target }] });
+      this.root.focus({ preventScroll: true });
+    });
+  }
+
+  /**
+   * Lets the player make an ink choice. Resolves with the chosen choice object.
+   * @param {{ index: number, text: string, tags?: { key: string, value: string|true }[] }[]} choices
+   */
+  pick(choices) {
+    const at = (c) => c.tags?.find((t) => t.key === 'at' && typeof t.value === 'string')?.value;
+    const placed = choices.length > 0 && choices.every((c) => this.targets.has(at(c)));
+    if (!placed) return this.#menu(choices.map((c) => ({ text: c.text, value: c })), this.lastSaid);
+
+    return new Promise((resolve) => {
+      const byTarget = new Map(choices.map((c) => [at(c), c]));
+      this.worldChoices = { byTarget, resolve };
+      const names = [...byTarget.keys()].map((t) => this.#label(t));
+      const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : names[0];
+      this.#setHint({
+        text: `Talk to ${list} to choose.`,
+        goals: [...byTarget.keys()].map((target) => ({ label: `Go to ${this.#label(target)}`, target })),
+      });
+      this.root.focus({ preventScroll: true });
+    });
+  }
+
+  /* ---------- DOM ---------- */
+
+  #buildDom() {
+    const root = this.root;
+    root.classList.add('ow');
+    root.tabIndex = -1;
+    root.replaceChildren();
+
+    const frame = el('div', 'ow__frame');
+    const canvas = el('canvas', 'ow__canvas', { width: VIEW_W, height: VIEW_H });
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', 'The community archive, seen from above. Use the arrow keys to walk and Space to talk, or use the Go there buttons.');
+    const banner = el('p', 'ow__banner', { hidden: true });
+    const toast = el('p', 'ow__toast', { hidden: true });
+    toast.setAttribute('role', 'status');
+    frame.append(canvas, banner, toast);
+
+    const hint = el('div', 'ow__hint', { hidden: true });
+    const hintText = el('p', 'ow__hint-text visually-hidden'); // shown in the box; read out here
+    hintText.setAttribute('aria-live', 'polite');
+    const hintGoals = el('div', 'ow__hint-goals');
+    hint.append(hintText, hintGoals);
+
+    const box = el('div', 'ow-box');
+    const speaker = el('p', 'ow-box__speaker', { hidden: true });
+    const text = el('p', 'ow-box__text');
+    text.setAttribute('aria-hidden', 'true'); // the typewriter is visual only…
+    const live = el('p', 'visually-hidden'); // …screen readers get the whole line at once.
+    live.setAttribute('aria-live', 'polite');
+    const next = el('button', 'ow-box__next', { type: 'button', hidden: true, textContent: '▼' });
+    next.setAttribute('aria-label', 'Continue');
+    const menu = el('ul', 'ow-box__menu', { hidden: true });
+    menu.setAttribute('aria-label', 'Choices');
+    box.append(speaker, text, live, next, menu);
+
+    const pad = el('div', 'ow__pad');
+    pad.setAttribute('aria-hidden', 'true'); // touch convenience; keyboard and Go there buttons cover the same actions
+    for (const dir of ['up', 'left', 'right', 'down']) {
+      const b = el('button', `ow__pad-btn ow__pad-btn--${dir}`, { type: 'button', tabIndex: -1, textContent: { up: '▲', down: '▼', left: '◀', right: '▶' }[dir] });
+      const press = (e) => { e.preventDefault(); this.#press(dir); };
+      const release = () => this.#release(dir);
+      b.addEventListener('pointerdown', press);
+      b.addEventListener('pointerup', release);
+      b.addEventListener('pointerleave', release);
+      b.addEventListener('pointercancel', release);
+      pad.append(b);
+    }
+    const act = el('button', 'ow__pad-btn ow__pad-btn--a', { type: 'button', tabIndex: -1, textContent: 'A' });
+    act.addEventListener('pointerdown', (e) => { e.preventDefault(); this.#action(); });
+    pad.append(act);
+
+    root.append(frame, hint, box, pad);
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.ctx.imageSmoothingEnabled = false;
+    this.ui = { banner, toast, hint, hintText, hintGoals, box, speaker, text, live, next, menu };
+
+    next.addEventListener('click', () => this.#action());
+    box.addEventListener('click', (e) => { if (e.target === box || e.target === text) this.#action(); });
+    canvas.addEventListener('click', (e) => this.#clickMap(e));
+  }
+
+  #buildTargets() {
+    /** @type {Map<string, { tiles: [number, number][], entities: object[] }>} */
+    this.targets = new Map();
+    const add = (id) => {
+      if (!this.targets.has(id)) this.targets.set(id, { tiles: [], entities: [] });
+      return this.targets.get(id);
+    };
+    this.map.rows.forEach((row, y) => [...row].forEach((ch, x) => {
+      const id = this.map.tileTargets[ch];
+      if (id) add(id).tiles.push([x, y]);
+    }));
+    for (const e of this.entities) e.targets.forEach((id) => add(id).entities.push(e));
+  }
+
+  /* ---------- Dialogue box ---------- */
+
+  #say({ text, kind, speaker }) {
+    const { ui } = this;
+    return new Promise((resolve) => {
+      this.#clearTyping();
+      ui.menu.hidden = true;
+      ui.box.dataset.kind = kind ?? 'line';
+      ui.speaker.hidden = !(speaker || kind === 'note');
+      ui.speaker.textContent = speaker ?? (kind === 'note' ? 'Note' : '');
+      ui.live.textContent = speaker ? `${speaker}: ${text}` : text;
+      if (!this.examining) this.lastSaid = { text, kind, speaker };
+      Object.assign(this.box, { mode: 'typing', resolve, full: text, shown: 0 });
+      ui.next.hidden = true;
+      if (this.reduceMotion) {
+        this.#finishTyping();
+      } else {
+        ui.text.textContent = '';
+        this.box.timer = setInterval(() => {
+          this.box.shown += 1;
+          ui.text.textContent = text.slice(0, this.box.shown);
+          if (this.box.shown >= text.length) this.#finishTyping();
+        }, TYPE_MS);
+      }
+    });
+  }
+
+  #finishTyping() {
+    this.#clearTyping();
+    this.ui.text.textContent = this.box.full;
+    this.box.mode = 'waiting';
+    this.ui.next.hidden = false;
+  }
+
+  #clearTyping() {
+    clearInterval(this.box.timer);
+    this.box.timer = null;
+  }
+
+  /**
+   * Shows a list of options in the box, under a prompt (usually the line just read).
+   * Resolves with the picked option's value.
+   */
+  #menu(options, prompt) {
+    const { ui } = this;
+    this.#clearTyping();
+    ui.next.hidden = true;
+    ui.box.dataset.kind = prompt?.kind ?? 'line';
+    ui.speaker.hidden = !prompt?.speaker;
+    ui.speaker.textContent = prompt?.speaker ?? '';
+    ui.text.textContent = prompt?.text ?? '';
+    return new Promise((resolve) => {
+      this.box.mode = 'menu';
+      ui.menu.replaceChildren(...options.map((opt) => {
+        const li = el('li');
+        const b = el('button', 'ow-box__choice', { type: 'button', textContent: opt.text });
+        b.addEventListener('click', () => {
+          ui.menu.hidden = true;
+          ui.menu.replaceChildren();
+          this.box.mode = 'idle';
+          this.#showHintInBox();
+          resolve(opt.value);
+        }, { once: true });
+        li.append(b);
+        return li;
+      }));
+      ui.menu.hidden = false;
+      ui.menu.querySelector('button')?.focus({ preventScroll: true });
+    });
+  }
+
+  #closeBox() {
+    this.#clearTyping();
+    Object.assign(this.box, { mode: 'idle', resolve: null });
+    this.ui.menu.hidden = true;
+    this.ui.menu.replaceChildren();
+    this.#showHintInBox();
+  }
+
+  /** While nothing is being said, the box repeats the current goal. */
+  #showHintInBox() {
+    const { ui } = this;
+    ui.next.hidden = true;
+    ui.speaker.hidden = true;
+    ui.box.dataset.kind = 'hint';
+    ui.text.textContent = this.hint?.text ?? '';
+  }
+
+  #setHint(hint) {
+    this.hint = hint;
+    const { ui } = this;
+    ui.hint.hidden = !hint;
+    ui.hintText.textContent = hint?.text ?? '';
+    ui.hintGoals.replaceChildren(...(hint?.goals ?? []).map(({ label, target }) => {
+      const b = el('button', 'btn ow__go', { type: 'button', textContent: label });
+      b.addEventListener('click', () => {
+        this.#walkToTarget(target);
+        this.root.focus({ preventScroll: true });
+      });
+      return b;
+    }));
+    if (this.box.mode === 'idle') this.#showHintInBox();
+  }
+
+  #banner(text) {
+    const { banner } = this.ui;
+    banner.textContent = text;
+    banner.hidden = false;
+    clearTimeout(this.bannerTimer);
+    this.bannerTimer = setTimeout(() => { banner.hidden = true; }, 3500);
+  }
+
+  #label(target) {
+    return this.map.labels[target] ?? target;
+  }
+
+  /* ---------- Input ---------- */
+
+  #bindInput() {
+    window.addEventListener('keydown', (e) => {
+      if (!this.active || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (document.querySelector('dialog[open]')) return;
+      const t = e.target;
+      if (t.closest?.('input, select, textarea')) return;
+      const inMenu = t.closest?.('.ow-box__menu');
+      if (inMenu) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 's' || e.key === 'w') {
+          e.preventDefault();
+          const buttons = [...this.ui.menu.querySelectorAll('button')];
+          const i = buttons.indexOf(document.activeElement);
+          const step = e.key === 'ArrowDown' || e.key === 's' ? 1 : -1;
+          buttons[(i + step + buttons.length) % buttons.length]?.focus();
+        }
+        return; // Enter / Space click the focused choice natively.
+      }
+      // Leave buttons and links outside the overworld (header menu, Go there) to the browser.
+      if (t.closest?.('button, a') && !t.closest('.ow__pad')) return;
+
+      const dir = KEY_DIRS[e.key];
+      if (dir) {
+        e.preventDefault();
+        if (!e.repeat) this.#press(dir);
+      } else if (ACTION_KEYS.has(e.key)) {
+        e.preventDefault();
+        if (!e.repeat) this.#action();
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      const dir = KEY_DIRS[e.key];
+      if (dir) this.#release(dir);
+    });
+    window.addEventListener('blur', () => { this.held = []; });
+  }
+
+  #press(dir) {
+    this.path = [];
+    this.afterPath = null;
+    this.held = [...this.held.filter((d) => d !== dir), dir];
+    this.tap = dir;
+  }
+
+  #release(dir) {
+    this.held = this.held.filter((d) => d !== dir);
+  }
+
+  #action() {
+    if (!this.active) return;
+    if (this.box.mode === 'typing') return this.#finishTyping();
+    if (this.box.mode === 'waiting') {
+      const { resolve } = this.box;
+      Object.assign(this.box, { mode: 'idle', resolve: null });
+      this.#showHintInBox();
+      return resolve?.();
+    }
+    if (this.box.mode === 'idle' && !this.player.moving) this.#interact();
+  }
+
+  #clickMap(event) {
+    if (this.box.mode === 'typing' || this.box.mode === 'waiting') return this.#action();
+    if (this.box.mode !== 'idle') return;
+    const r = this.canvas.getBoundingClientRect();
+    const x = Math.floor(((event.clientX - r.left) / r.width * VIEW_W + this.camX) / TILE);
+    const y = Math.floor(((event.clientY - r.top) / r.height * VIEW_H) / TILE);
+    if (this.#idsAt(x, y).length) {
+      this.#walkTo([[x, y]], true);
+    } else if (this.#walkable(x, y)) {
+      this.#walkTo([[x, y]], false);
+    }
+  }
+
+  /* ---------- Interaction ---------- */
+
+  #entityAt(x, y) {
+    return this.entities.find((e) => e.x === x && e.y === y);
+  }
+
+  #idsAt(x, y) {
+    const entity = this.#entityAt(x, y);
+    if (entity) return entity.targets;
+    const id = this.map.tileTargets[this.map.rows[y]?.[x]];
+    return id ? [id] : [];
+  }
+
+  #walkable(x, y) {
+    const ch = this.map.rows[y]?.[x];
+    return ch !== undefined && !SOLID_TILES.has(ch) && !this.#entityAt(x, y);
+  }
+
+  async #interact() {
+    const { x, y, dir } = this.player;
+    const fx = x + DIRS[dir].dx;
+    const fy = y + DIRS[dir].dy;
+    const ids = this.#idsAt(fx, fy);
+    if (!ids.length) return;
+    const entity = this.#entityAt(fx, fy);
+    if (entity) entity.dir = DIRS[dir].opposite;
+
+    if (this.gate && ids.some((id) => this.gate.ids.includes(id))) {
+      const { resolve } = this.gate;
+      this.gate = null;
+      this.#setHint(null);
+      return resolve();
+    }
+
+    if (this.worldChoices) {
+      const target = ids.find((id) => this.worldChoices.byTarget.has(id));
+      if (target) {
+        const choice = this.worldChoices.byTarget.get(target);
+        const picked = await this.#menu(
+          [{ text: choice.text, value: choice }, { text: 'Not yet', value: null }],
+          { text: `Choose this with ${this.#label(target)}?` },
+        );
+        if (picked && this.worldChoices) {
+          const { resolve } = this.worldChoices;
+          this.worldChoices = null;
+          this.#setHint(null);
+          resolve(picked);
+        } else {
+          this.root.focus({ preventScroll: true });
+        }
+        return;
+      }
+    }
+
+    const examine = this.map.examine[ids[0]];
+    if (examine && !this.examining) {
+      this.examining = true;
+      await this.#say({ text: examine.text, speaker: examine.speaker, kind: 'line' });
+      this.examining = false;
+    }
+  }
+
+  /* ---------- Path finding (click to walk, Go there) ---------- */
+
+  #walkToTarget(target) {
+    const t = this.targets.get(target);
+    if (!t) return;
+    this.#walkTo([...t.tiles, ...t.entities.map((e) => [e.x, e.y])], true);
+  }
+
+  /**
+   * Walks to the nearest of `goals`. With `interact`, stops next to the goal
+   * tile, faces it and presses the action key.
+   */
+  #walkTo(goals, interact) {
+    if (this.box.mode !== 'idle') return;
+    const key = (x, y) => `${x},${y}`;
+    const ends = new Map(); // tile to stop on → direction to face afterwards
+    for (const [gx, gy] of goals) {
+      if (!interact) {
+        ends.set(key(gx, gy), null);
+        continue;
+      }
+      for (const [name, d] of Object.entries(DIRS)) {
+        const sx = gx - d.dx;
+        const sy = gy - d.dy;
+        const here = sx === this.player.x && sy === this.player.y;
+        if (here || this.#walkable(sx, sy)) ends.set(key(sx, sy), name);
+      }
+    }
+    // Breadth-first search from the player's tile.
+    const start = key(this.player.x, this.player.y);
+    const prev = new Map([[start, null]]);
+    const queue = [[this.player.x, this.player.y]];
+    let found = null;
+    while (queue.length) {
+      const [cx, cy] = queue.shift();
+      if (ends.has(key(cx, cy))) { found = [cx, cy]; break; }
+      for (const [name, d] of Object.entries(DIRS)) {
+        const nx = cx + d.dx;
+        const ny = cy + d.dy;
+        const k = key(nx, ny);
+        if (prev.has(k) || !this.#walkable(nx, ny)) continue;
+        prev.set(k, { from: key(cx, cy), dir: name });
+        queue.push([nx, ny]);
+      }
+    }
+    if (!found) return;
+    const steps = [];
+    for (let k = key(...found); prev.get(k); k = prev.get(k).from) steps.unshift(prev.get(k).dir);
+    this.held = [];
+    this.tap = null;
+    this.path = steps;
+    const face = ends.get(key(...found));
+    this.afterPath = interact ? () => { if (face) this.player.dir = face; this.#interact(); } : null;
+  }
+
+  /* ---------- Simulation ---------- */
+
+  #frame = (now) => {
+    if (!this.active) return;
+    const dt = Math.min(now - this.last, 100);
+    this.last = now;
+    this.time += dt;
+    this.#update(now, dt);
+    this.#draw();
+    requestAnimationFrame(this.#frame);
+  };
+
+  #update(now, dt) {
+    const p = this.player;
+    if (p.moving) {
+      p.moving.t += dt / STEP_MS;
+      if (p.moving.t >= 1) {
+        p.x = p.moving.tx;
+        p.y = p.moving.ty;
+        p.moving = null;
+        p.steps += 1;
+        p.chain = this.held.at(-1) === p.dir; // keep walking without the turn pause
+      }
+    }
+    const free = this.box.mode === 'idle';
+    if (!p.moving && free) {
+      if (this.path.length) {
+        this.#tryStep(this.path.shift());
+        if (!this.path.length && !p.moving && this.afterPath) this.#runAfterPath();
+      } else if (this.afterPath) {
+        this.#runAfterPath();
+      } else {
+        // A held key keeps walking; a quick tap still counts once.
+        const dir = this.held.at(-1) ?? this.tap;
+        this.tap = null;
+        if (!dir) {
+          p.chain = false;
+        } else if (p.dir !== dir && !p.chain) {
+          p.dir = dir;
+          this.turnedAt = now;
+        } else if (p.chain || now - this.turnedAt >= TURN_GRACE_MS) {
+          this.#tryStep(dir);
+        }
+      }
+    }
+
+    // People glance around now and then.
+    if (!this.reduceMotion && free) {
+      for (const e of this.entities) {
+        if (now < e.nextTurn) continue;
+        e.nextTurn = now + 2500 + Math.random() * 4000;
+        if (Math.random() < 0.6) e.dir = ['down', 'left', 'right', e.home][Math.floor(Math.random() * 4)];
+      }
+    }
+  }
+
+  #runAfterPath() {
+    if (this.player.moving) return;
+    const fn = this.afterPath;
+    this.afterPath = null;
+    fn?.();
+  }
+
+  #tryStep(dir) {
+    const p = this.player;
+    p.dir = dir;
+    const tx = p.x + DIRS[dir].dx;
+    const ty = p.y + DIRS[dir].dy;
+    if (this.#walkable(tx, ty)) p.moving = { tx, ty, t: 0 };
+    else {
+      this.path = [];
+      this.afterPath = null;
+      p.chain = false;
+    }
+  }
+
+  /* ---------- Rendering ---------- */
+
+  #renderTiles() {
+    const layer = this.tileLayer ?? document.createElement('canvas');
+    layer.width = this.width * TILE;
+    layer.height = this.height * TILE;
+    const ctx = layer.getContext('2d');
+    this.map.rows.forEach((row, y) => [...row].forEach((_, x) => drawTile(ctx, this.map, x, y, x * TILE, y * TILE)));
+    this.tileLayer = layer;
+  }
+
+  #pixelPos(obj) {
+    const m = obj.moving;
+    const x = m ? obj.x + (m.tx - obj.x) * m.t : obj.x;
+    const y = m ? obj.y + (m.ty - obj.y) * m.t : obj.y;
+    return [Math.round(x * TILE), Math.round(y * TILE)];
+  }
+
+  #draw() {
+    const { ctx, player: p } = this;
+    const [ppx] = this.#pixelPos(p);
+    const maxX = this.width * TILE - VIEW_W;
+    this.camX = Math.max(0, Math.min(maxX, ppx + TILE / 2 - VIEW_W / 2));
+    const cam = this.camX;
+
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+    ctx.drawImage(this.tileLayer, -cam, 0);
+
+    // Window weather.
+    this.map.rows.forEach((row, y) => [...row].forEach((ch, x) => {
+      if (ch === 'o') drawWindowGlass(ctx, x * TILE - cam, y * TILE, this.light, this.time, this.reduceMotion);
+    }));
+
+    // People, back to front.
+    const people = [...this.entities, p].sort((a, b) => this.#pixelPos(a)[1] - this.#pixelPos(b)[1]);
+    for (const who of people) {
+      const [x, y] = this.#pixelPos(who);
+      const frame = who.moving ? (who.moving.t < 0.5 ? 0 : 1 + (who.steps % 2)) : 0;
+      ctx.fillStyle = 'rgb(0 0 0 / 0.22)';
+      ctx.fillRect(x - cam + 3, y + 13, 10, 3);
+      ctx.drawImage(who.sprites[who.dir][frame], x - cam, y - 3);
+    }
+
+    // Era light: one tint over the whole scene.
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = this.light.tint;
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    if (this.light.lamps) {
+      ctx.globalCompositeOperation = 'lighter';
+      for (const [lx, ly] of [[2.5, 7.3], [6, 4.8], [18.5, 8.6]]) {
+        const cx = lx * TILE - cam;
+        const cy = ly * TILE;
+        const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 34);
+        g.addColorStop(0, 'rgb(255 196 110 / 0.35)');
+        g.addColorStop(1, 'rgb(255 196 110 / 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(cx - 34, cy - 34, 68, 68);
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
+    // "!" over whatever the story is waiting for.
+    const bob = this.reduceMotion ? 0 : Math.round(Math.sin(this.time / 180) * 1.5);
+    for (const target of this.#markedTargets()) {
+      const t = this.targets.get(target);
+      if (!t) continue;
+      const spots = t.tiles.length ? [this.#topCentre(t.tiles)] : t.entities.map((e) => [e.x, e.y - 1]);
+      for (const [mx, my] of spots) drawMarker(ctx, Math.round(mx * TILE + TILE / 2 - cam), Math.round(my * TILE - 2 + bob));
+    }
+  }
+
+  #markedTargets() {
+    if (this.gate) return this.gate.ids;
+    if (this.worldChoices) return [...this.worldChoices.byTarget.keys()];
+    return [];
+  }
+
+  #topCentre(tiles) {
+    const top = Math.min(...tiles.map(([, y]) => y));
+    const row = tiles.filter(([, y]) => y === top).map(([x]) => x);
+    return [(Math.min(...row) + Math.max(...row)) / 2, top + 0.15];
+  }
+}
