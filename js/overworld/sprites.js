@@ -205,10 +205,19 @@ function windowFrame(ctx, px, py) {
   rect(ctx, '#e8e2d2', px + 2, py + 12, 12, 1);
 }
 
-/** The glass is redrawn every frame so the weather can move. */
-export function drawWindowGlass(ctx, px, py, light, time, reduceMotion) {
-  rect(ctx, light.sky, px + 3, py + 3, 10, 8);
-  if (light.sun) rect(ctx, '#fff4c2', px + 9, py + 4, 2, 2);
+/**
+ * The glass is redrawn every frame so the weather can move.
+ * Draws a window pane: the view outside, rain on the glass, then the frame bars.
+ * `drawView(x, y, w, h)` paints the view outside (effects.js uses it for the
+ * parallax scenery). Without it, the pane shows a flat sky.
+ */
+export function drawWindowGlass(ctx, px, py, light, time, reduceMotion, drawView) {
+  if (drawView) {
+    drawView(px + 3, py + 3, 10, 8);
+  } else {
+    rect(ctx, light.sky, px + 3, py + 3, 10, 8);
+    if (light.sun) rect(ctx, '#fff4c2', px + 9, py + 4, 2, 2);
+  }
   if (light.rain) {
     ctx.fillStyle = 'rgb(220 230 245 / 0.75)';
     const offset = reduceMotion ? 0 : Math.floor(time / 70);

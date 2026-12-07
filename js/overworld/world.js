@@ -18,6 +18,7 @@
  */
 import { ARCHIVE, TILE, SOLID_TILES, validateMap } from './maps.js';
 import { buildCharacter, drawTile, drawWindowGlass, drawMarker, ERA_LIGHT } from './sprites.js';
+import { OverworldEffects } from './effects.js';
 
 const VIEW_W = 16 * TILE; // 256 × 176: a handheld-console sized view
 const VIEW_H = 11 * TILE;
@@ -48,6 +49,7 @@ export class Overworld {
     this.root = root;
     this.map = ARCHIVE;
     Object.assign(this, validateMap(this.map));
+    this.fx = new OverworldEffects(this.map, this.width, this.height);
     this.reduceMotion = reduceMotion;
     this.active = false;
     this.era = 'prologue';
@@ -112,6 +114,7 @@ export class Overworld {
     this.light = ERA_LIGHT[this.era];
     this.root.dataset.era = this.era;
     this.#renderTiles();
+    this.fx.setEra(this.era, this.light);
   }
 
   setReduceMotion(value) {
@@ -232,7 +235,8 @@ export class Overworld {
 
     root.append(frame, hint, box, pad);
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    // Post-processing reads the frame back every frame (effects.js applyPost).
+    this.ctx = canvas.getContext('2d', { willReadFrequently: true });
     this.ctx.imageSmoothingEnabled = false;
     this.ui = { banner, toast, hint, hintText, hintGoals, box, speaker, text, live, next, menu };
 
@@ -570,6 +574,8 @@ export class Overworld {
     this.last = now;
     this.time += dt;
     this.#update(now, dt);
+    const [px, py] = this.#pixelPos(this.player);
+    this.fx.update(dt, this.time, { x: px + TILE / 2, y: py + TILE / 2, tx: this.player.x, ty: this.player.y, steps: this.player.steps }, this.reduceMotion);
     this.#draw();
     requestAnimationFrame(this.#frame);
   };
@@ -667,38 +673,34 @@ export class Overworld {
     ctx.clearRect(0, 0, VIEW_W, VIEW_H);
     ctx.drawImage(this.tileLayer, -cam, 0);
 
-    // Window weather.
+    // Windows: the view outside (parallax scenery from effects.js), then the weather.
+    const playerX = ppx + TILE / 2;
     this.map.rows.forEach((row, y) => [...row].forEach((ch, x) => {
-      if (ch === 'o') drawWindowGlass(ctx, x * TILE - cam, y * TILE, this.light, this.time, this.reduceMotion);
+      if (ch !== 'o') return;
+      const view = (vx, vy, w, h) => this.fx.drawWindowView(ctx, vx, vy, w, h, x * TILE + 3, playerX, this.time, this.reduceMotion);
+      drawWindowGlass(ctx, x * TILE - cam, y * TILE, this.light, this.time, this.reduceMotion, view);
     }));
+
+    this.fx.drawFlecks(ctx, cam);
 
     // People, back to front.
     const people = [...this.entities, p].sort((a, b) => this.#pixelPos(a)[1] - this.#pixelPos(b)[1]);
+    const drawn = [];
     for (const who of people) {
       const [x, y] = this.#pixelPos(who);
       const frame = who.moving ? (who.moving.t < 0.5 ? 0 : 1 + (who.steps % 2)) : 0;
+      const sprite = who.sprites[who.dir][frame];
       ctx.fillStyle = 'rgb(0 0 0 / 0.22)';
       ctx.fillRect(x - cam + 3, y + 13, 10, 3);
-      ctx.drawImage(who.sprites[who.dir][frame], x - cam, y - 3);
+      ctx.drawImage(sprite, x - cam, y - 3);
+      drawn.push({ sprite, x, y: y - 3 });
     }
 
-    // Era light: one tint over the whole scene.
-    ctx.globalCompositeOperation = 'multiply';
-    ctx.fillStyle = this.light.tint;
-    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-    if (this.light.lamps) {
-      ctx.globalCompositeOperation = 'lighter';
-      for (const [lx, ly] of [[2.5, 7.3], [6, 4.8], [18.5, 8.6]]) {
-        const cx = lx * TILE - cam;
-        const cy = ly * TILE;
-        const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 34);
-        g.addColorStop(0, 'rgb(255 196 110 / 0.35)');
-        g.addColorStop(1, 'rgb(255 196 110 / 0)');
-        ctx.fillStyle = g;
-        ctx.fillRect(cx - 34, cy - 34, 68, 68);
-      }
-    }
-    ctx.globalCompositeOperation = 'source-over';
+    // Era light (light map, contact shadows, lamps), rim light, dust, then post-processing.
+    this.fx.drawLighting(ctx, cam, this.time, this.reduceMotion);
+    this.fx.drawRims(ctx, drawn, cam);
+    this.fx.drawMotes(ctx, cam);
+    this.fx.applyPost(ctx);
 
     // "!" over whatever the story is waiting for.
     const bob = this.reduceMotion ? 0 : Math.round(Math.sin(this.time / 180) * 1.5);
