@@ -2,7 +2,7 @@
 
 You may use AI coding agents (Claude Code, GitHub Copilot, Cursor, Codex, ChatGPT, Gemini, and others) on this project. These rules apply to all of them.
 
-**The short version:** the AI may help you read, write, and test files on your computer. **It must never do anything with Git or GitHub.** You do all of that yourself in GitHub Desktop, after reviewing what the AI changed.
+**The short version:** the AI may help you read, write, and test files on your computer, may run Git and GitHub CLI (`gh`) commands, and may review pull requests. **It must never make a commit, open a pull request, or approve or merge one.** You do those yourself in GitHub Desktop and GitHub, after reviewing what the AI changed.
 
 ## You are responsible, not the AI
 
@@ -15,23 +15,26 @@ You may use AI coding agents (Claude Code, GitHub Copilot, Cursor, Codex, ChatGP
 
 - Read and explain code, ink, data, and docs in this repository.
 - Create and edit files **within your current task and your role's files** (see your [role guide](README.md#roles)).
-- Run local commands that don't touch Git, such as:
+- Run local commands, such as:
   - `npx serve .` (run the game)
   - `npx --package=inkjs@2.4.0 inkjs-compiler narrative/main.ink` (compile the story)
   - `node --check <file>` (syntax check)
-- Suggest a branch name, a commit summary, and a PR description **as text, for you to type or paste** in GitHub Desktop or GitHub.
+- Run Git commands that don't create commits, such as `status`, `log`, `diff`, `show`, `blame`, `fetch`, `pull --ff-only`, `push`, `branch`, `switch`, `checkout`, `restore`, `stash`, and `worktree`. Branch names follow the [branching rules](branching.md).
+- Use the GitHub CLI (`gh`), the GitHub API, and GitHub MCP/connector tools, for example to read PRs, issues, and CI results (`gh pr view`, `gh pr diff`, `gh pr checks`) and to work with issues.
+- Review pull requests **when you ask it to**: check out the PR (`gh pr checkout`), read the diff, and post review comments or a "request changes" review. Read what it plans to post first; it posts under your GitHub account.
+- Suggest a commit summary and a PR description **as text, for you to type or paste** in GitHub Desktop or GitHub.
 - Review code you paste or point it at, and suggest fixes.
 - Draft research notes, outlines, or scene text **for a human to check** (see the limits below).
 
 ## What AI agents must NOT do
 
-### Git and GitHub: nothing at all
+### Git and GitHub: no commits, no opening, approving, or merging PRs
 
-- **No `git` commands of any kind:** `status`, `log`, `diff`, `add`, `commit`, `push`, `pull`, `fetch`, `checkout`, `switch`, `branch`, `merge`, `rebase`, `reset`, `restore`, `stash`, `tag`, `clone`, `worktree`, `config`, and every other one. Read-only commands are included.
-- **No GitHub CLI (`gh`)**, GitHub API calls, or GitHub MCP/connector tools.
-- **No creating, commenting on, approving, or merging** pull requests or issues.
-- **No changing repository settings,** branch protection, or GitHub Actions secrets.
-- **No editing anything inside `.git/`**, and no running Git through scripts, editor integrations, or browser automation.
+- **No commits:** no `git commit` (including `--amend`), and no command that creates or rewrites commits: `merge`, `rebase`, `cherry-pick`, `revert`, `am`, `commit-tree`, or `pull` without `--ff-only`.
+- **No force-pushing**, and no pushing to `main` or `develop`.
+- **No opening, approving, merging, or closing** pull requests, and no turning on auto-merge, by any route (`gh pr create`, `gh pr review --approve`, `gh pr merge`, `gh pr close`, the API, or a browser). Approval and merging stay with humans, so every PR gets a real human review.
+- **No changing repository settings,** branch protection, rulesets, collaborators, or GitHub Actions secrets, no manually triggering workflows, and no deleting anything on GitHub.
+- **No editing anything inside `.git/` directly**, and no changing Git config, hooks, or remotes.
 - **No "commit for me" or "sync" features.** Many tools offer auto-commit or "generate commit and push" buttons. Turn them off or don't use them.
 
 ### Files
@@ -57,16 +60,16 @@ You may use AI coding agents (Claude Code, GitHub Copilot, Cursor, Codex, ChatGP
 
 | Tool | How the rules reach it |
 | --- | --- |
-| **Claude Code** | Reads `CLAUDE.md` → `AGENTS.md`. **`.claude/settings.json` blocks `git` and `gh` commands outright.** |
+| **Claude Code** | Reads `CLAUDE.md` → `AGENTS.md`. **`.claude/settings.json` blocks commit-creating `git` commands, force-pushes, and the `gh` commands that open, approve, merge, or close PRs or change settings.** |
 | **Codex, Cursor, Gemini CLI, and most other agents** | Read `AGENTS.md` at the repo root |
 | **GitHub Copilot** | Reads `.github/copilot-instructions.md` |
 | **Chat tools** (ChatGPT, Claude.ai, Gemini web) | Don't read repo files. Paste the short version above into your chat. |
 
-Instruction files guide the agent, but they don't fully prevent anything (only Claude Code's settings file actually blocks commands). **You** are the final check: if an agent tries to run Git, refuse the command and do it yourself in GitHub Desktop.
+Instruction files guide the agent, but they don't fully prevent anything (only Claude Code's settings file actually blocks commands). **You** are the final check: if an agent tries to commit, open a PR, or approve or merge one, refuse the command and do it yourself in GitHub Desktop.
 
 ## If an agent breaks a rule
 
 1. Don't commit anything yet.
-2. If it ran a Git command, check GitHub Desktop for unexpected branches, commits, or a changed current branch. Ask the Lead Developer before trying to fix it.
+2. If it committed, merged, rebased, or force-pushed, or approved or merged a PR, check GitHub Desktop and GitHub for unexpected branches, commits, or a changed current branch. Ask the Lead Developer before trying to fix it.
 3. If it edited files it shouldn't have, use GitHub Desktop to review them, and right-click → **Discard changes** on those files only, once you're sure.
 4. Tell the Lead Developer, so the instruction files can be improved.

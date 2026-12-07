@@ -112,7 +112,7 @@ Add an entry to `data/dossiers.json`. Depending on its use it needs `clauses` (D
 2. Open a pull request into `develop`. CI must pass.
 3. `develop` is merged into `main` for releases.
 
-AI coding agents may edit files but must **never** run Git or GitHub commands. See [`docs/ai-agents.md`](docs/ai-agents.md) and [`AGENTS.md`](AGENTS.md).
+AI coding agents may edit files, run Git and GitHub CLI commands, and review pull requests, but must **never** commit, open pull requests, or approve or merge them. See [`docs/ai-agents.md`](docs/ai-agents.md) and [`AGENTS.md`](AGENTS.md).
 
 Team roles are listed in [`collaborators/`](collaborators/).
 

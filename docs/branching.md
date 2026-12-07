@@ -1,8 +1,8 @@
 # Branching and GitHub Desktop Rules
 
-**Everyone uses [GitHub Desktop](https://desktop.github.com/) for all Git work.** That covers cloning, switching branches, committing, pushing, pulling, and merging `develop` into your branch. Don't use Git on the command line, the Git panel in your editor, or an AI agent for it. One tool means everyone sees the same screens, and the lead developer can help anyone quickly.
+**Everyone uses [GitHub Desktop](https://desktop.github.com/) for all Git work.** That covers cloning, switching branches, committing, pushing, pulling, and merging `develop` into your branch. Don't use Git on the command line or the Git panel in your editor for it. One tool means everyone sees the same screens, and the lead developer can help anyone quickly.
 
-AI coding agents must never touch Git at all. See [AI coding agent rules](ai-agents.md).
+AI coding agents may run Git and `gh` commands and review PRs, but must never make commits, open PRs, or approve or merge them. See [AI coding agent rules](ai-agents.md).
 
 ## The rules
 
