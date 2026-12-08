@@ -161,6 +161,52 @@ Full citations for every source the team uses: author, title, publisher or archi
 - **Note:** This is an official local history with no author or date. Use it only for leads on the tribal wards around Kidapawan and on the first municipal district officials. It cites the 1913 Moro Province report map (`moro_ar_1913`) and a "Cornejo Commonwealth Directory" (1935). Check every claim against those sources.
 - **Source check:** `TODO(research)`
 
+### GEC110 course module readings (all eras)
+
+The project lead received these course readings on 2026-12-08. They are reproductions of secondary sources, with typing errors. Use them for leads and context. Before any fact goes into a dossier as checked, confirm it in the original publication or in a primary source. Page numbers are the module's printed page numbers. The story check is in [`verification-gec110-2026-12-08.md`](verification-gec110-2026-12-08.md).
+
+- `TODO(research)`: Find the module's full citation (course title, university, compiler, year).
+
+#### `gec110_gowing_relations`
+- **Citation:** Gowing, Peter Gordon. "Muslim–American Relations in the Philippines, 1899–1920." GEC110 course module, pp. 83–92.
+- **Module's stated source:** `gowing_1977`.
+- **Use for:** Bates Agreement (August 1899); the three stages of American rule (1899–1903, 1903–1913, 1914–1920); Moro Province taxes (cedula, road tax, fees, duties); tribal wards (Cotabato had 18); compulsory schools and pensionados; the Cotabato agricultural colonies; the Sultan of Sulu's abdication (March 22, 1915); the Department of Mindanao and Sulu abolished (May 1920).
+- **Source check:** `TODO(research)`: Match the claims to page numbers in `gowing_1977`.
+
+#### `gec110_rodil_pagtutol`
+- **Citation:** Rodil, Rudy. "Kabuuang Larawan ng Pagtutol sa Mindanaw at Sulu, 1903–1935." GEC110 course module, pp. 93–102. In Filipino.
+- **Original publication:** `TODO(research)`. The module does not say where it comes from.
+- **Use for:** Resistance by Lumad communities, 1903–1935; the Moro Province districts and tribal wards; the events in Cotabato in 1926–1927 (pp. 101–102). Rodil says this is the only case in his survey with an Indigenous account.
+- **Rodil's main source:** Elarth, Harold H. *The Story of the Philippine Constabulary, 1904–1935.* `TODO(research)`: Find the publisher and year.
+- **Caution:** The Cotabato account rests on the testimony of a named Manobo witness, and it describes religious beliefs and practices. Under the content guidelines, it needs consultant review (Gate 3) before any of those details, or the names, go into the game.
+- **Source check:** `TODO(research)`
+
+#### `gec110_gowing_jones`
+- **Citation:** Gowing, Peter Gordon. "Moroland between the Jones Law and the Tydings-McDuffie Act." GEC110 course module, pp. 103–105.
+- **Conflict:** The module gives `gowing_1977` as the source. That book ends in 1920, and this reading covers 1916–1935. `TODO(research)`: Find the real source. It may be *Muslim Filipinos: Heritage and Horizon* (see `gec110_gowing_japanese`).
+- **Use for:** Jones Law (August 1916) and Filipinization; Bacon Bill (1926); Gumbay Piang's 1926 speech (quoted second-hand, so paraphrase only); Moro petitions to stay under U.S. rule; Tugaya, Lanao (1923); Parang, Cotabato (1923–24); Datu Tahil, Sulu (1927); Tydings-McDuffie Act (May 1934); Commonwealth inaugurated November 1935.
+- **Source check:** `TODO(research)`
+
+#### `gec110_gowing_commonwealth`
+- **Citation:** Gowing, Peter Gordon. "Moros under the Commonwealth Government." GEC110 course module, pp. 106–110.
+- **Conflict:** Same as `gec110_gowing_jones`: the module says the source is `gowing_1977`.
+- **Use for:** Delegate election of July 1934 (Cotabato: Datu Minandang Piang, Datu Blah Sinsuat); Maranao letter of July 13, 1934; September 1935 Assembly vote; Quezon's speeches (June 6 and June 16, 1936); repeal of the Administrative Code for Mindanao and Sulu; the Bureau of Non-Christian Tribes abolished by January 1937; Quezon's memo on datus (September 1938); migration and land registration troubles in Lanao and Cotabato.
+- **Secondary source it relies on:** Thomas, Ralph. "Muslim But Filipino: The Integration of Philippine Muslims, 1917–1946." PhD diss., 1971. `TODO(research)`: Find the university and confirm the title.
+- **Source check:** `TODO(research)`
+
+#### `gec110_gowing_japanese`
+- **Citation:** Gowing, Peter Gordon. "The Japanese Occupation and Its After-Effects." GEC110 course module, pp. 115–117.
+- **Module's stated source:** Gowing, Peter. *Muslim Filipinos: Heritage and Horizon.* Quezon City, 1980. `TODO(research)`: Check the publisher and year against a catalog.
+- **Use for:** The Japanese held Cotabato town and the Koronadal and Allah Valley colonies; mixed Muslim–Christian guerrilla forces under Datu Salipada Pendatun and Datu Udtog Matalam held the interior; Moro leaders who cooperated to protect their people; postwar appointments, back pay, and the Hajj.
+- **Error:** p. 115 says Cotabato and Lanao were invaded "in April 1941". That should be 1942 (see `sources-needed.md`, Scene 2.1).
+- **Source check:** `TODO(research)`
+
+#### `gec110_jamboy_lanao`
+- **Citation:** Jamboy, Evelyn M. "The Resistance Movement and Unification." GEC110 course module, pp. 118–119.
+- **Module's stated source:** Jamboy, Evelyn M. "The Resistance Movement in Lanao, 1942–1945." In Luis Q. Lacar and Gabino T. Puno, eds. OVCRE, MSU-IIT, 1985. `TODO(research)`: Find the book title.
+- **Use for:** Lanao only (the Free Lanao government, December 1942; the Basak rice area). Little of it applies to Cotabato.
+- **Source check:** `TODO(research)`
+
 ### To check (found but not yet confirmed)
 
 - `TODO(research)`: Foreman, John. *The Philippine Islands.* 3rd ed. New York: Charles Scribner's Sons, 1906, pp. 529–530. Cited elsewhere for the Spanish withdrawal from Cotabato in 1899. Publication details and pages not yet checked.
@@ -234,6 +280,8 @@ Full citations for every source the team uses: author, title, publisher or archi
 ## Era 2: Japanese Occupation (1942 – 1945)
 
 **Researcher:** Edrian T. Yata. `TODO(research)`: Edrian to fill.
+
+- The GEC110 readings `gec110_gowing_japanese` and `gec110_jamboy_lanao` cover this era. See Era 1, "GEC110 course module readings".
 
 ## Present-Day Epilogue
 
