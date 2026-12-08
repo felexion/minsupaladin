@@ -1,18 +1,70 @@
 // =============================================================
-// Cross-era bridge — Commonwealth period (1938 – 1941)
+// Cross-era bridge — Commonwealth period (1934 – 1941)
 // Connects American-era land law to Commonwealth settlement
 // policy, and sets up the occupation era.
 // DRAFT: verify all acts and dates.
+//
+// The "ballot" stitch and the extra settler lines are DRAFT scenes from the
+// GEC110 readings (added 2026-12-08). Sources: Gowing, "Moroland between the
+// Jones Law and the Tydings-McDuffie Act" (GEC110 p. 105) and Gowing, "Moros
+// under the Commonwealth Government" (GEC110 pp. 106-110). Checks still open:
+// docs/research/verification-gec110-2026-12-08.md
 // =============================================================
 
 === bridge_1938 ===
 ~ current_era = "bridge"
+-> bridge_1938.ballot
+
+= ballot
+1934 — A first ballot # heading
+In 1934, the United States Congress passed a law for Philippine independence. A Commonwealth government would run the country's own affairs until full independence in 1946. # dossier: tydings_mcduffie_1934
+That July, voters chose delegates to write a constitution. Historians say it was the first time Moros took part in a nationwide vote. Cotabato elected two datus as delegates. # note
+{
+- lens == "moro":
+    Norhaya finds a copy of a letter in her family's papers. More than two hundred leaders in Lanao signed the original. It asks that the new constitution protect their religion and their customs.
+    "Did the convention read it?" you ask.
+    "No," Norhaya says. "It was never read there."
+- else:
+    Ramil holds up an old government form. Under "tribe" someone typed: non-Christian.
+    "That's how the offices saw us," he says. "One word for everyone who was not Christian. In 1937 the office that handled those forms was closed."
+}
+* [Ask what the families hoped the vote would bring]
+    ~ understanding += 1
+    {
+    - lens == "moro":
+        "Some hoped for a real voice," Norhaya says. "Others said the vote only decided which outsiders would govern us. Both were in my family."
+    - else:
+        "I don't know yet," Ramil says. "The elders I have recorded never talk about voting. That is something to ask them." # speaker: Ramil
+    }
+* [Ask how the new government answered]
+    {
+    - lens == "moro":
+        "With speeches about equality," Norhaya says. "Muslims and Christians, one people, one law. It sounded fair. It also meant the special rules that had protected some of our customs were repealed."
+    - else:
+        "Mostly it was busy with other things," Ramil says. "Roads, farms, settlers. We were not at the top of the list."
+    }
+-
+{lens == "moro": -> datu_title | -> settlers}
+
+// Source: Gowing, "Moros under the Commonwealth Government" (GEC110 pp. 109-110):
+// Quezon's September 1938 memorandum, the end of official recognition of datu
+// titles, and Moros who kept showing respect to their traditional leaders.
+= datu_title
+1938 — A title on paper # heading
+Norhaya shows you a government memo copied by hand. # dossier: quezon_memo_1938
+Paraphrase: Officials must deal directly with the common people. They should stop treating the datus as if they were part of the government. # note
+"After this, the papers stopped calling my great-grandfather 'Datu,'" Norhaya says. "Everyone on the river still did."
+-> settlers
+
+= settlers
 1938 — New settlers in the valley # heading
 The Commonwealth government promotes settlement in Mindanao. Trucks and boats bring families from other islands. # dossier: ca_141_1936
+Some come under government plans. Many others come on their own and take up land along the new roads, sometimes before the surveyors arrive.
 A new agency is set up to organize settlement in the valleys of Cotabato. # dossier: ca_441_1939
 {
 - lens == "moro":
     Norhaya reads a letter from her great-grandmother. Strangers are measuring the fields near the river, and nobody asked the datu.
+    Her great-grandfather tried to file papers for the family's fields. The office was far away, the forms were strange, and the answer never came.
 - else:
     Ramil plays another recording. "The surveyors came with chains and poles," the elder says. "They drew lines where we had none."
 }
