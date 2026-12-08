@@ -1,159 +1,209 @@
-# Visual direction (proposal)
+# Visual direction
 
-This is a proposal for the final look of MINSUPaladin, written by the Frontend Developer (Clark Vincent D. Mula) for team review. Nothing in it is built yet. It covers typography, colours, textures, a theme for each era, and dark mode. Parts of it touch work owned by Rizza (map colours) and the Mechanics Developers (dialogs). It should be read alongside [`css/tokens.css`](../../css/tokens.css) and the [content guidelines](../content-guidelines.md).
+This document describes the look of MINSUPaladin. It started as a proposal by the Frontend Developer (Clark Vincent D. Mula) for an "archive and paper" look with the Literata typeface. It should be read alongside [`css/tokens.css`](../../css/tokens.css) and the [content guidelines](../content-guidelines.md). Parts of it touch work owned by Rizza (map colours), the Mechanics Developers (dialogs) and Glennice (assets, see [`asset-requirements-glennice.md`](asset-requirements-glennice.md)).
 
-Every proposed colour pair has been checked against WCAG 2.1 AA in both light and dark mode, and all of them pass (section 7). No cultural motif is used anywhere in this proposal. Motifs the final look might draw on are listed in section 9, each one waiting for consultant review.
+**Status (branch `feature/story-screen-style`).** The interface is now built in an **8-bit, handheld-RPG style** that uses the same palette as the pixel overworld. This was requested explicitly during this branch's work and replaced the proposal's typography (Literata and the system sans) and its light-theme colour values. The proposal's frame, principles, era colour arc, dark-mode approach, motif rules and texture ideas still apply. Sections 3, 4, 5 and 8 now describe what is built, and each one says what changed from the proposal and why. Whether Read mode should go back to Literata is an open decision (section 14, question 1).
+
+No cultural motif is used anywhere in the interface. Motifs the final look might draw on are listed in section 9, each one waiting for consultant review.
 
 ## 1. Summary
 
-The game's story is framed as volunteering in a small community archive, digitizing letters, land surveys and recorded interviews. The proposal takes that frame literally. The interface should feel like the archive's own materials: aged paper, ink-dark text, typed labels, catalog cards and folders. This suits a game that asks players to read documents critically, and it keeps the look grounded instead of fantastical.
+The game's story is framed as volunteering in a small community archive, digitizing letters, land surveys and recorded interviews. The interface presents that archive as a handheld game. Players explore a pixel-art reading room, and the menus, dialogs and story text use the same palette as that room: ink outlines, cartridge paper, wood, cursor red, teal and lamp gold.
 
-Six decisions shape the proposal:
+Six decisions shape the look:
 
-1. **Mood: archive and paper.** Warm paper tones, ink text, and archival details such as typed labels and catalog cards.
-2. **Typography: Literata.** One self-hosted serif for story text and headings. The system sans stays for buttons and menus.
-3. **Era themes: moderate.** Each era gets its own accent colour, a slight shift in paper tone, and at most one subtle texture. Layout and components never change between eras.
-4. **Era colours: a day in the archive.** The colours follow a symbolic day, from lamp-lit amber through overcast, dusk and night to morning green. They deliberately avoid national-flag colours and blood-red tones.
+1. **Mood: an archive, seen through a handheld game.** Ink-outlined windows on paper, hard offset shadows and stepped motion. Archival materials (letters, ledgers, labels) remain the subject; the 8-bit style is the frame.
+2. **Typography: two pixel fonts.** Press Start 2P for short display text, Pixelify Sans for reading and controls (section 3). This replaces the proposed Literata.
+3. **Era themes: moderate.** Each era gets its own accent colour and a slight shift in paper tone. Layout and components never change between eras. Textures are not built yet (section 6).
+4. **Era colours: a day in the archive.** The colours follow a symbolic day, from lamp-lit amber through overcast, dusk and night to morning green. They deliberately avoid national-flag colours and blood-red tones. This arc is unchanged from the proposal.
 5. **Dark mode: the archive at night.** Warm brown-black, like reading under a lamp. Only token values change.
-6. **Textures: drawn in code.** Paper grain, faint ruled lines and label chips, all made with CSS or tiny inline SVG. No image files and nothing to license.
+6. **Everything drawn in code.** Pixel art, frames and decoration are drawn with Canvas, CSS or inline SVG. The only binary assets are the two self-hosted fonts (and the map SVG).
 
 ## 2. Principles
 
-1. **The documents are the setting.** Players handle records, so the interface should feel like handling records.
-2. **Reading comes first.** Story text sits on calm paper at a comfortable width (`--measure`). Nothing decorative goes behind body text except very faint grain.
+1. **The documents are the setting.** Players handle records, so the interface should feel like handling records, even in the 8-bit style.
+2. **Reading comes first.** Story text uses the more readable pixel face (Pixelify Sans) at 20 px, on calm paper at a comfortable width (`--measure`). The wide, dense Press Start 2P is kept to short labels and headings. Nothing decorative goes behind body text.
 3. **Quiet, not decorative.** Restraint suits the subject. The occupation era in particular gets less decoration, not more.
 4. **No borrowed culture.** No community motif, pattern or script appears until consultants have approved it.
-5. **Tokens only.** Every value lives in `tokens.css`, so dark mode, era themes and the Text size setting keep working.
+5. **Tokens only.** Every interface value lives in `tokens.css`, so dark mode, era themes and the Text size setting keep working. The one exception is the Explore window in `css/overworld.css`: its scene colours (`--ow-ink`, `--ow-paper`, `--ow-gold` and a few others) are fixed, because the pixel scene looks the same in both themes.
 
 ## 3. Typography
 
-Story text, headings and the title use **Literata**, a serif designed by Google for long reading on screens. It is a variable font with both weight and optical-size axes, so one file covers every size and weight the game needs. When it isn't available, the stack falls back to `Georgia, "Iowan Old Style", serif`, which is what the game uses today.
+**Built:**
 
-Buttons, menus, dialog titles and form labels keep the system sans (`--font-ui`). It is crisp at small sizes, familiar to players on every device, and costs nothing to download.
+- **Press Start 2P** (`--font-display`) for the game title, the era label, panel titles, story headings and speaker names. It is wide and dense, so it runs at its own smaller sizes: `--font-size-display-sm` (10 px), `--font-size-display-md` (14 px) and `--font-size-display-lg` (20 px).
+- **Pixelify Sans** (`--font-body`, `--font-ui`), a variable font with weights 400–700, for story text, choices, buttons and forms. Sizes use the existing `--font-size-*` tokens (16–40 px).
+- Both are licensed under the SIL Open Font License 1.1. The licence files ship next to the fonts in `assets/fonts/` (`PressStart2P-OFL.txt`, `PixelifySans-OFL.txt`).
+- Both are self-hosted as WOFF2 files split into Latin and Latin Extended, so place names with accented letters display correctly. They load with `font-display: swap`. The fallback stack is the system monospace (`ui-monospace, "SF Mono", Menlo, Consolas, monospace`).
+- All sizes multiply by `--text-scale`, so the Text size setting (Small to Extra large) scales every font, the pixel faces included.
+- Headings get no text shadow. Coloured shadows made the pixel headings hard to read and were removed on request.
 
-Archive labels such as `BOX 3 · 1903 · DECREE` use the system monospace stack (`ui-monospace, "SF Mono", Menlo, Consolas, monospace`) in small capitals with extra letter spacing, so they look typed. This adds no font file.
+**Changed from the proposal.** The proposal used Literata for story text and headings and the system sans for controls. The 8-bit request replaced both with the pixel fonts above, so the whole interface matches the pixel overworld. Literata's font files and licence (`literata-latin-wght.woff2`, `literata-latin-ext-wght.woff2`, `Literata-OFL.txt`) are still in `assets/fonts/` but are not loaded. They should either be used (if section 14, question 1 is answered "yes") or deleted.
 
-A few practical points follow from choosing a self-hosted font:
-
-- Literata is licensed under the SIL Open Font License 1.1 ([licence file](https://github.com/googlefonts/literata/blob/main/OFL.txt)), and the licence file ships with the font.
-- The font should be self-hosted as a WOFF2 subset in `assets/fonts/`, covering Latin and Latin Extended so place names with accented letters display correctly. The file should be kept as small as practical.
-- For offline play, the font file must be added to `PRECACHE_URLS` in `sw.js` and `CACHE_VERSION` bumped. That file is protected, so the Lead Developer makes that change.
-- The font loads with `font-display: swap`, so text appears immediately in Georgia and switches once Literata arrives.
-- Sizes keep using the existing `--font-size-*` tokens, so the Text size setting still works. Headings get their emphasis from weight and size rather than capitals: 700 for the title, 600 for story headings. Dialog titles stay in the UI sans at 600.
+**Offline play.** The four pixel font files are not yet in `PRECACHE_URLS` in `sw.js`, so the first offline visit falls back to the system monospace. `sw.js` is protected; the Lead Developer adds the files and bumps `CACHE_VERSION` (section 13).
 
 ## 4. Palette
 
-The light theme moves today's colours slightly towards aged paper and ink. The dark theme keeps almost all of today's values, because they already work well and passed the contrast check. Most token names already exist in `tokens.css`. Three new tokens are proposed, and each is explained where it appears.
+**Built** (values from `tokens.css`; the dark theme is the `prefers-color-scheme: dark` block):
 
-### Light theme: archive and paper
+| Token | Light | Dark | Used for |
+| --- | --- | --- | --- |
+| `--color-bg` | `#e6d9bc` | `#15110e` | Page ("parchment floor") |
+| `--color-surface` | `#fbf6e9` | `#231c17` | Windows, buttons, dialogs ("cartridge paper") |
+| `--color-surface-2` | `#efe6cf` | `#33291f` | Hover, feedback boxes, badges |
+| `--color-text` | `#1b1612` | `#fbf6e9` | Text ("sprite outline ink") |
+| `--color-text-muted` | `#5a4632` | `#c9b89a` | Notes, metadata, title lede |
+| `--color-border`, `--color-border-strong`, `--color-shadow` | `#1b1612` | `#e6d9bc` (shadow `#000000`) | Every frame and hard shadow |
+| `--color-primary` / `--color-primary-contrast` | `#2a5f73` / `#fbf6e9` | `#7cc4d4` / `#15110e` | Main actions (deep teal) |
+| `--color-accent` | `#a5341b` | `#f0805f` | Choice cursor, "miss" states (cursor red) |
+| `--color-accent-2` / `--color-on-accent-2` | `#c9a35a` / `#1b1612` | `#e2b85a` / `#15110e` | Draft badge, header rule, selection (lamp gold) |
+| `--color-danger` | `#9b2c2c` | `#f07272` | Delete actions |
+| `--color-focus` | `#1d6fb8` | `#7ab8f0` | Focus rings |
+| `--color-header` / `--color-on-header` / `--color-header-muted` | `#1b1612` / `#fbf6e9` / `#c9b89a` | `#0b0907` / `#fbf6e9` / `#c9b89a` | The HUD header, dark in both themes |
 
-The page and its surfaces are paper:
+Shape tokens: one "pixel" is `--pixel: 4px`; borders are 4 px; every radius is 0; shadows are hard offsets (`--shadow-1` 4 px, `--shadow-2` 8 px); motion is stepped (`--ease: steps(4, end)`).
 
-- `--color-bg` becomes `#f4eee1` (was `#f5f0e6`), an aged paper tone for the page.
-- `--color-surface` becomes `#fbf7ee` (was `#fffaf0`), a fresh sheet for dialogs, buttons and cards.
-- `--color-surface-2` becomes `#ebe3d2` (was `#ebe3d3`), used for feedback boxes, hover states and badges.
-
-Text is ink and pencil:
-
-- `--color-text` becomes `#1e1a15` (was `#1f1b16`).
-- `--color-text-muted` becomes `#5d5446` (was `#5b5247`), for notes and metadata.
-
-Lines come in two strengths. `--color-border` becomes `#cdbfa6` (was `#cfc3ad`) and is used only for decorative lines and dividers. A new token, `--color-border-strong` at `#847764`, outlines controls such as buttons, tag pills and inputs. It meets the 3:1 contrast that controls need, which the decorative border does not.
-
-Actions and accents:
-
-- `--color-primary` becomes `#2b4a66` (was `#2f5d4a`), an ink blue for main actions. It moves away from green because green becomes the epilogue's colour. `--color-primary-contrast` stays `#ffffff`.
-- `--color-accent` becomes `#9a4423` (was `#a34a28`), a stamp terracotta for the › marker on choices and the "miss" state in the Decree Analyzer.
-- `--color-accent-2` stays `#c9962c`, an archive-tag gold for the draft badge and the notice bar.
-- A new token, `--color-on-accent-2` at `#1e1a15`, is the text colour on gold. It replaces the colour currently hard-coded in `.badge--draft`.
-- A new token, `--color-map-site` at `#8c5d0e`, colours the Sanctuary Map markers (section 10).
-- `--color-danger` (`#9b2c2c`) and `--color-focus` (`#1d6fb8`) are unchanged.
-
-### Dark theme: the archive at night
-
-The page, surfaces, text, decorative border, accents, danger and focus colours all keep their current dark values: `#15130f` for the page, `#1e1b16` and `#2a261f` for surfaces, `#ece5d8` and `#b2a896` for text, `#3d372d` for decorative lines, `#e08a62` and `#e2b85a` for accents, `#e07272` for danger, and `#7ab8f0` for focus.
-
-Only a few dark values change or are added:
-
-- `--color-primary` becomes `#8fb3d4` (was `#6fae90`), the ink blue lightened for a dark background, with `--color-primary-contrast` at `#0f1720` (was `#0e1a14`).
-- `--color-border-strong` is `#7d725f`.
-- `--color-on-accent-2` is `#1e1a15`.
-- `--color-map-site` is `#e2b85a`.
+**Changed from the proposal.** The proposal moved the existing colours towards aged paper (`--color-bg` `#f4eee1`, `--color-surface` `#fbf7ee`), used an ink-blue primary (`#2b4a66`), a decorative border `#cdbfa6` and a separate control outline `--color-border-strong` `#847764`. The 8-bit look draws every frame in ink instead, so `--color-border` and `--color-border-strong` are both ink and every control outline passes 3:1 by a wide margin (section 7). The primary moved to the overworld's teal rather than ink blue. Green is still kept for the epilogue only, as the proposal intended. `--color-on-accent-2` was adopted as proposed. `--color-map-site` was not added (section 10).
 
 ## 5. Era themes
 
-Each era sets three things: an accent colour, a paper tone, and an optional texture. The accent appears where era colour appears today, in speaker names, the story's left border and the header era label. The paper tone is applied to the story area only, so the header and dialogs stay constant. Paper tones use new tokens named `--era-<name>-paper`.
+The active era comes from the ink `# era` tag. `js/main.js` writes it to `#story[data-era]`, and `js/overworld/world.js` writes it to `.ow[data-era]`. All era styling hangs off those two existing attributes. No other mechanism is used.
 
-The colours follow a symbolic day in the archive. This is a design idea, not a historical claim. The textures describe kinds of paper and say nothing about how records were actually kept in each period.
+Each era sets an accent colour and a paper tone. The colours follow a symbolic day in the archive. This is a design idea, not a historical claim.
 
-1. **Prologue: lamp amber.** The present day, at the archive table. The accent is `#8f520c` in light mode and `#e0a75a` in dark mode, on the base paper (`#f4eee1` light, `#15130f` dark). The only texture is paper grain.
-2. **American colonial era: overcast slate.** The accent is `#4b5964` light and `#a9b6c2` dark, on a slightly cooler paper (`#f0eee9` light, `#131416` dark). Faint ruled lines, like ledger paper, give it texture.
-3. **Commonwealth bridge: dusk ochre.** The accent is `#6c5c14` light and `#c9b25a` dark, on a warmer paper (`#f5ecdb` light, `#17130e` dark), with a faint grid like survey paper.
-4. **Japanese occupation: night indigo.** The accent is `#3d4080` light and `#a9adf0` dark, on a cool, dim paper (`#efedf1` light, `#14131c` dark). This era has no texture at all, by design, in keeping with the principle of restraint.
-5. **Epilogue: morning green.** The present day again, and a note of hope. The accent is `#2d6a4d` light and `#6fbf95` dark, on a fresh paper (`#f0f2e6` light, `#111511` dark), with paper grain only.
+| Era | Idea | Accent, light / dark (`--era-<name>`) | Paper, light / dark (`--era-<name>-paper`) | On the dark HUD (`--era-<name>-on-dark`) | On Explore paper (`--era-<name>-on-paper`) |
+| --- | --- | --- | --- | --- | --- |
+| Prologue | Lamp amber | `#8a4e0b` / `#e0a75a` | `#e6d9bc` / `#15110e` | `#e0a75a` | `#8a4e0b` |
+| American colonial era | Overcast slate | `#465462` / `#a9b6c2` | `#e9dbbd` / `#13110f` | `#a9b6c2` | `#465462` |
+| Commonwealth bridge | Dusk ochre | `#645512` / `#c9b25a` | `#e4dbc3` / `#17130e` | `#c9b25a` | `#645512` |
+| Japanese occupation | Night indigo | `#3d4080` / `#a9adf0` | `#dcd8e3` / `#121220` | `#a9adf0` | `#3d4080` |
+| Epilogue | Morning green | `#2b6549` / `#6fbf95` | `#dde3c9` / `#0f150f` | `#6fbf95` | `#2b6549` |
 
-When the era changes, the paper tone crossfades over `--duration-base`. With Reduce motion on, it changes instantly. The header keeps its text label, so colour is never the only sign of which era the player is in (WCAG 1.4.1).
+Where each era tint appears:
 
-These colours would replace the current era tints, including the dark-mode tints added on `fix/token-contrast`. Those stay in place until this proposal is approved.
+- **Read mode** (`#story[data-era]`): the story's left rule and speaker names use the accent; the story window uses the paper tone.
+- **Header** (`#screen-story:not([hidden]) > #story[data-era]`): the era label uses the on-dark accent while a game is open, in both play modes. It shows the default muted colour on the title screen.
+- **Explore** (`.ow[data-era]`): speaker names and the dialogue box's inner rule use the on-paper accent. The scene itself is lit per era by `js/overworld/effects.js`.
+
+The on-dark and on-paper tokens exist because the header is dark and the Explore box is paper in *both* themes. The theme-switching accents would score only 1.92–2.71:1 there (section 7).
+
+The header keeps its text label, so colour is never the only sign of the era (WCAG 1.4.1). Era changes are instant: the stepped style has no crossfade.
+
+**Changed from the proposal.** The accent arc and the dark values are the proposal's. The light accents and papers were adjusted to the 8-bit palette (for example prologue `#8f520c` → `#8a4e0b`, base paper `#f4eee1` → `#e6d9bc`). The per-era textures (paper grain, ruled lines, survey grid) are not built (section 6).
+
+**Explore layout.** The same on every screen, like a classic handheld RPG: the scene on top and one dialogue window at the bottom. **Both keep one fixed size for the whole story**; nothing resizes them from line to line, menu to menu or era to era. The window's height (`--ow-panel`) fits the longest dialogue and menu in the story, measured by playing it through at 360 px; it scales with Text size and never takes more than 57% of the height (40% on screens 60 rem and wider), and only content beyond that (for example Extra large text on a small phone) scrolls inside it. While walking, the window shows the current goal with the "Go to" buttons (and, on touch screens held upright, the movement pad) inside it; while someone talks, the dialogue uses the whole window and those controls are hidden, because the game only moves the player when no one is talking. On touch screens held sideways the pad sits on both sides of the scene. To keep the scene's area constant, two things outside the overworld behave differently in Explore only: the status line floats over the top of the scene instead of adding a row, and on screens narrower than 75 rem the era label has a line of its own (two rows tall on phones) so a longer era name never adds a header row. A side-by-side layout and a content-sized window were both tried on this branch and dropped on request.
 
 ## 6. Textures
 
-All textures are drawn with CSS or tiny inline SVG, controlled by tokens, and purely decorative. They never carry meaning, and screen readers never encounter them.
+All textures are meant to be drawn with CSS or tiny inline SVG, controlled by tokens, and purely decorative. They never carry meaning, and screen readers never encounter them. **None of them is built yet.** Under the 8-bit direction each one would need a pixel version (hard-edged dither or 4 px steps instead of soft noise); that translation is listed as an open question (section 14) and in the asset handoff.
 
 1. **Paper grain.** SVG noise (`feTurbulence`) as a page background, following the [grainy gradients technique](https://css-tricks.com/grainy-gradients/). It starts at around 3% opacity, and text contrast must be re-checked with the grain switched on.
 2. **Ruled lines.** A `repeating-linear-gradient` in `--color-border`, used only in the American-era story area. The lines must stay faint enough not to interfere with reading.
 3. **Survey grid.** Two crossed gradients, used only in the bridge-era story area, with the same limits as ruled lines.
-4. **Archive label chips.** Monospace text with letter spacing, a 1 px `--color-border-strong` outline and a small radius, for dossier metadata and the era label. The text must still meet 4.5:1.
+4. **Archive label chips.** Monospace text with letter spacing, a 1 px outline and a small radius, for dossier metadata and the era label. The text must still meet 4.5:1. (In the 8-bit style the outline would be 4 px ink and the radius 0.)
 5. **Folder tabs.** A tab shape on the top edge of dossier and mechanic dialogs, provided the layout still fits at 360 px.
 6. **Stamp rings.** An outlined, slightly rotated circle as an optional frame for the "Draft — unverified" badge. The words always stay as real text.
 
-In dark mode the grain uses a lighter noise colour at lower opacity, and lines use the dark `--color-border`.
+In dark mode the grain uses a lighter noise colour at lower opacity, and lines use the dark `--color-border`. The occupation era has no texture at all, by design.
 
 ## 7. Contrast results
 
-Every proposed pair was checked with the WCAG 2.1 contrast formula. Text needs 4.5:1 ([text contrast](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html)). Focus rings, control outlines and other UI shapes need 3:1 ([non-text contrast](https://www.w3.org/WAI/WCAG21/Understanding/non-text-contrast.html)). In total, 130 pairs were checked, and all of them pass in both themes.
+These results were **measured on the rendered page**, not calculated from the token list. A script ran in Chrome (via Playwright, service worker blocked so the current files load) and, in every state below, read the computed text colour of each visible text element and the effective background behind it (every background layer composited from the page down, including transparency and opacity). It did the same for control borders and focus rings. It ran once with the light theme and once with the dark theme, at 1280 × 800 and 360 × 640, on 8 December 2026.
 
-Text pairs, which need 4.5:1 (light first, then dark):
+States covered (42 per theme): title screen; header; settings dialog; Read-mode story in all five eras; Read-mode choices; the credits roll with its Skip button; the Decree Analyzer, Archival Bridge and Sanctuary Map before answering, after answering and on the feedback screen; the dossiers dialog; the status message after saving; Explore at 1280 and 360 px with heading, dialogue, goal buttons and touch controls; and the Explore choice menu with speaker name in all five eras, including its hover state. In total 1,798 measurements per theme, covering 89 distinct element and colour combinations.
 
-- Story text on the page: 14.96:1 and 14.81:1.
-- Muted text on the page, used for notes and the title lede: 6.44:1 and 7.89:1.
-- Text in dialogs: 16.18:1 and 13.70:1.
-- Muted text in dialogs: 6.96:1 and 7.30:1.
-- Text on feedback boxes (`surface-2`): 13.55:1 and 12.01:1.
-- Muted text on `surface-2`: 5.83:1 and 6.40:1.
-- Primary button labels: 9.23:1 and 8.22:1.
-- Primary colour used as text, for selected tags: 8.64:1 and 7.82:1.
-- Accent used as text, for the › marker: 6.09:1 and 6.52:1.
-- The danger button: 7.04:1 and 5.57:1.
-- The draft badge: 6.49:1 and 9.26:1.
+Thresholds: text needs 4.5:1, or 3:1 at 24 px and above ([text contrast](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum.html)). Focus rings, control boundaries and meaningful graphics need 3:1 ([non-text contrast](https://www.w3.org/WAI/WCAG21/Understanding/non-text-contrast.html)). Disabled controls are exempt under WCAG, but are listed. Each figure below is the **lowest** value measured for that element across all states.
 
-Shapes and outlines, which need 3:1:
+### 7.1 Text
 
-- Focus ring on the page: 4.52:1 and 8.78:1. In dialogs: 4.89:1 and 8.13:1.
-- Control outlines with the new `--color-border-strong`: 3.78:1 and 3.93:1 on the page, and 4.09:1 and 3.63:1 in dialogs.
-- Primary button against the page: 7.99:1 and 8.45:1.
-- Map site markers on `surface-2`: 4.46:1 and 8.05:1.
+| Element | Light | Dark | Result |
+| --- | --- | --- | --- |
+| Story text and headings on era paper | 12.80:1 (`#1b1612` on `#dcd8e3`) | 17.13:1 | Pass |
+| Story notes (muted) on era paper | 6.35:1 | 9.51:1 | Pass |
+| Speaker names (era accent on era paper) | 5.20:1 (epilogue, `#2b6549` on `#dde3c9`) | 8.43:1 (epilogue) | Pass |
+| Read-mode choices | 16.63:1 | 15.57:1 | Pass |
+| Title heading / title lede (24 px) | 12.83:1 / 6.37:1 | 17.40:1 / 9.66:1 | Pass |
+| Header: game title | 16.63:1 | 18.42:1 | Pass |
+| Header: era label (on-dark era accents, 10 px) | 8.17:1 (epilogue) | 9.05:1 (epilogue) | Pass |
+| Header menu buttons, including hover | 11.76:1 | 13.88:1 | Pass |
+| Primary button label | 6.52:1 (`#fbf6e9` on `#2a5f73`) | 9.57:1 | Pass |
+| Danger button label | 6.97:1 | 5.88:1 | Pass |
+| Dialog text and panel titles | 16.63:1 | 15.57:1 | Pass |
+| Dialog muted text (mechanic intros, Bridge column headings) | 8.26:1 | 8.65:1 | Pass |
+| Mechanic feedback boxes (`surface-2`) | 14.43:1 | 13.17:1 | Pass |
+| Primary colour used as text (Decree tags) | 6.52:1 | 8.56:1 | Pass |
+| Draft badge (`on-accent-2` on gold) | 7.58:1 | 10.05:1 | Pass |
+| Dossier metadata and sources | 6.37:1 | 9.66:1 | Pass |
+| Sanctuary Map SVG labels | 14.43:1 | 13.17:1 | Pass |
+| Settings selects and labels, status message, Skip button, skip link | 16.63:1 | 15.57:1 | Pass |
+| Explore dialogue text (ink on paper; hint lines `#5b5247`) | 7.10:1 | 7.10:1 | Pass |
+| Explore speaker name (on-paper era accents, 10 px) | 6.13:1 (prologue) | 6.13:1 | Pass |
+| Explore menu option / selected option (paper on ink) | 7.10:1 / 16.63:1 | same | Pass |
+| Explore "▼" continue arrow (`#c4402c` on paper) | 4.73:1 | 4.73:1 | Pass (closest to the limit) |
+| Explore area banner, goal buttons, arrow pad | 16.63:1 | 15.57–16.63:1 | Pass |
+| Explore "A" button (white on `#c4402c`) | 5.10:1 | 5.10:1 | Pass |
+| Text selection (`::selection`) | 7.58:1 | 9.60:1 | Pass |
+| *Disabled* primary button | 2.89:1 | 2.97:1 | Exempt |
+| *Disabled* Bridge documents and Sanctuary places (after answering) | 3.35:1 | 4.85:1 | Exempt |
 
-Era themes. Each era's accent, measured on that era's own paper, scores between 5.37:1 and 8.05:1 in light mode and between 8.39:1 and 8.91:1 in dark mode. In detail: prologue 5.37 and 8.70, American 6.22 and 8.91, bridge 5.63 and 8.80, occupation 8.05 and 8.71, epilogue 5.65 and 8.39. Body text on every era paper stays above 14.7:1, and muted text stays above 6.3:1. Each accent also passes on the base page and on dialog surfaces. Focus rings, control outlines and primary buttons pass 3:1 on every era paper.
+### 7.2 Focus, controls and graphics
 
-Two notes on the results:
+| Element | Light | Dark | Result |
+| --- | --- | --- | --- |
+| Focus ring on the page (title, choices, Skip) | 3.74:1 (`#1d6fb8` on `#e6d9bc`) | 8.89:1 | Pass |
+| Focus ring in dialogs (selects, checkboxes) | 4.84:1 | 7.95:1 | Pass |
+| Focus ring on the dark header and Explore background (goal buttons) | 3.43:1 (`#1d6fb8` on `#1b1612`) | 8.50–9.41:1 | Pass (thin margin in light) |
+| Explore scene focus ring (ink-edged, see 7.4) | 3.43:1 against its ink edge | 8.50:1 | Pass |
+| Control borders: buttons, choices, selects, checkboxes, dialogs, cards, pad | 12.01–16.63:1 | 12.01–13.43:1 | Pass |
+| Decree clause borders | 6.26:1 | 6.37:1 | Pass |
+| Read-mode story rule (era accent) | 4.73:1 (prologue) | 8.43:1 | Pass |
+| Read-mode choice cursor (accent, also on hover fill) | 5.44:1 | 5.39:1 | Pass |
+| Explore menu cursor (gold on ink) | 9.60:1 | 9.60:1 | Pass |
+| Explore box inner rule (on-paper era accent on paper) | 6.13:1 (prologue) | same | Pass |
+| "A" button fill against the pad background | 3.52:1 | 3.52:1 | Pass |
+| Scene "!" marker: red on cream / cream against its ink outline | 4.81:1 / 16.94:1 | same | Pass |
+| Ghost buttons (header menu, dialog close): border vs surroundings | 1:1 | 1:1 | Not required (see 7.3) |
+| Header's gold bottom rule against the page | 1.69:1 | — | Decorative (see 7.3) |
 
-1. The closest pair to the limit is `--color-border-strong` on `surface-2`, at 3.42:1 in light mode and 3.18:1 in dark mode. That token shouldn't be lightened in dark mode.
-2. The map needs its own marker colour because no single gold can do both jobs. A gold light enough for dark badge text (4.5:1) is too light to stand out as a marker on `surface-2` (3:1). So the badge keeps `--color-accent-2` and the map uses `--color-map-site`.
+### 7.3 Lighting, overlays and concerns
 
-Text over the paper grain and the ruled or grid textures isn't covered yet, because the textures don't exist. It should be checked when they are built, by sampling the darkest and lightest grain pixels behind the text.
+- **Era lighting in Explore.** `effects.js` lights and colour-grades the scene inside the canvas only. No CSS filter or overlay sits on top of the dialogue box, the goal buttons or the header. The canvas contains no text. The "!" markers are drawn *after* the grading, with their own ink outline and cream fill, so they keep the same 4.81:1 and 16.94:1 in every era. Loading a save from each of the five eras (light and dark theme) confirmed that characters stay visible under the darkest lighting (the occupation's night scene).
+- **Banner and dossier toast over the scene** have opaque paper or gold fills, so the lighting under them does not change their contrast.
+- **Credits roll.** While a passage rolls, its top and bottom edges fade through a mask. This is a transition: once in the reading area the text is fully opaque, and Reduce motion turns the roll off.
+- **Ghost buttons** have no visible border by design. WCAG 1.4.11 does not require one, because the button's text identifies it. They do get a visible hover fill and the focus ring.
+- **Disabled controls** are exempt, but the disabled primary button (2.89–2.97:1) is hard to read. See 7.5.
+- **Small pixel text.** Speaker names and the era label are 10 px Press Start 2P at default Text size. They pass contrast, but the size is small for a dense face. The Text size setting scales them.
+- **Hover states** were rendered for the header menu and the Explore menu. Other hover fills (`surface-2`) were calculated from tokens: 14.43:1 light and 13.17:1 dark.
+
+### 7.4 Corrections made in this pass
+
+1. **Explore scene focus ring.** It used to be a plain `--color-focus` outline drawn over the pixel art, so its contrast depended on whatever was underneath. It is now a ring edged in ink on both sides (`.ow:focus-visible .ow__frame::after`), so it always has at least 3.43:1 (light) or 8.50:1 (dark) against its edge.
+2. **Era tints on fixed surfaces.** The header and the Explore box look the same in both themes, so the theme-switching era accents would have scored 1.92–2.71:1 on them. Separate `--era-<name>-on-dark` and `--era-<name>-on-paper` tokens were added instead (8.17:1 and 6.13:1 at the lowest).
+3. Earlier on this branch, `--color-accent` was darkened to `#a5341b` because the first 8-bit red scored 4.35:1 on the page.
+
+### 7.5 Remaining decisions
+
+1. **Disabled-state legibility.** Raise disabled controls to at least 3:1 (for example a muted text colour instead of 50% opacity), even though WCAG exempts them?
+2. **Light focus ring on dark surfaces** passes at 3.43:1. A lighter focus colour scoped to the header and the Explore background would give more margin.
+3. **Ghost button borders.** Keep them invisible, or show a 4 px ink border like other buttons?
+4. **Not yet checked:** forced-colours / Windows High Contrast mode, real phones (all testing used Chrome device emulation), and textures (not built).
 
 ## 8. Dark mode
 
-Dark mode works the way it does today: everything happens inside the `prefers-color-scheme: dark` block of `tokens.css`, and no component CSS changes. The proposal adds `color-scheme: light dark` to `:root`, so that dropdowns, checkboxes and radio buttons follow the theme instead of staying bright white (audit Issue 2).
+Dark mode works the way the proposal described: everything happens inside the `prefers-color-scheme: dark` block of `tokens.css`, and no component CSS changes. `:root` sets `color-scheme: light`, and the dark block sets `color-scheme: dark`, so dropdowns, checkboxes and scrollbars follow the theme.
 
-The theme avoids pure black and pure white. A warm near-black page and off-white text reduce glare and keep the lamp-lit feeling. Era themes have dark values of their own (section 5), and every pair is covered by the contrast results. Textures adapt too: the grain uses a lighter noise colour at lower opacity, and lines use the dark border colour. The map follows the theme through its tokens (section 10).
+The theme avoids pure black and pure white. A warm near-black page and off-white text reduce glare and keep the lamp-lit feeling. Era themes have dark values of their own (section 5).
 
-An in-game Light, Dark and System setting would be a possible later addition. It isn't part of this proposal, because it needs a change to `js/main.js` and a Lead Developer decision.
+Two surfaces deliberately look the same in both themes:
+
+- **The header** is a dark HUD bar in both (`#1b1612` light, `#0b0907` dark).
+- **The Explore window** (scene, dialogue box and pad) keeps its pixel palette in both, because the pixel art itself has no dark variant. Its era tints use the fixed on-paper tokens.
+
+An in-game Light, Dark and System setting would be a possible later addition. It needs a change to `js/main.js` and a Lead Developer decision.
 
 ## 9. Cultural motifs (need consultant review)
 
-No cultural motif or pattern is used in this proposal. The items below are things the final look *might* draw on. Each stays out of the game until a community consultant has reviewed it (gate 3 in the [review process](../content-guidelines.md#4-the-review-process)) and the notes are recorded in `docs/research/reviews/`. None of them is named or described here, on purpose. Researchers and consultants decide what, if anything, is appropriate.
+No cultural motif or pattern is used in the interface. The items below are things the final look *might* draw on. Each stays out of the game until a community consultant has reviewed it (gate 3 in the [review process](../content-guidelines.md#4-the-review-process)) and the notes are recorded in `docs/research/reviews/`. None of them is named or described here, on purpose. Researchers and consultants decide what, if anything, is appropriate.
 
 1. **M1: Carved ornament or decorative line work** associated with Maguindanaon communities, possibly for dividers or a title-screen frame. Needs consultant review.
    `TODO(research): ask consultants whether any carved or line-work motif is appropriate to use, which community it belongs to, and how it should be credited.`
@@ -162,65 +212,68 @@ No cultural motif or pattern is used in this proposal. The items below are thing
 3. **M3: Beadwork or embroidery patterns** associated with Manobo communities, possibly for badges or borders. Needs consultant review.
    `TODO(research): same questions as M2 for beadwork and embroidery.`
 4. **M4: Colour meanings**, which affect the era colour arc in section 5. Needs consultant review.
-   `TODO(research): check whether any proposed colour (amber, slate, ochre, indigo, green, terracotta, gold) carries a meaning for Maguindanaon or Manobo communities that would clash with how the game uses it.`
+   `TODO(research): check whether any colour in use (amber, slate, ochre, indigo, green, teal, cursor red, gold) carries a meaning for Maguindanaon or Manobo communities that would clash with how the game uses it.`
 5. **M5: Any writing system or calligraphy other than the Latin alphabet**, possibly for the title or decorative text. Needs consultant review. No text in Maguindanaon or Manobo languages may be used without a fluent speaker's check (content guidelines, rule 3.3).
    `TODO(research): ask whether any historical script should appear at all, and who may check it.`
-6. **M6: Landscape features with cultural or sacred meaning**, such as mountains, rivers or specific places, possibly for title-screen art or map styling. Needs consultant review, given the rule on sacred sites (content guidelines, rule 3.2).
+6. **M6: Landscape features with cultural or sacred meaning**, such as mountains, rivers or specific places, possibly for title-screen art, map styling or the view through the overworld windows. Needs consultant review, given the rule on sacred sites (content guidelines, rule 3.2).
    `TODO(research): ask which places may be shown or named.`
 
-One related clean-up: the comment at the top of `tokens.css` describes the palette as using "woven-textile accents", but no textile motif exists in the CSS. That comment should be reworded when this proposal is implemented, so it doesn't suggest a motif that hasn't been reviewed.
+The earlier `tokens.css` comment about "woven-textile accents" has been removed; nothing in the CSS suggests a motif.
 
 ## 10. Map colours (with Rizza)
 
-The [map structure plan](../map/structure.md) already requires map colours to come from `tokens.css` and work in dark mode. This proposal adds one token for the map and suggests names for the rest.
+The [map structure plan](../map/structure.md) requires map colours to come from `tokens.css` and work in dark mode. The tokens in use are `--color-map-land`, `--color-map-sea`, `--color-map-water` and `--color-map-upland`, with light and dark values in `tokens.css`. Map labels pass 4.5:1 in both themes (section 7.1).
 
-Site markers should use the new `--color-map-site` (`#8c5d0e` in light mode, `#e2b85a` in dark), keeping their current `--color-text` outline. That passes 3:1 on `surface-2` in both themes. A focused site also needs a visible ring in `--color-focus` that looks different from the selected state (audit Issue 6).
-
-For the map itself, `--map-land`, `--map-sea`, `--map-river` and `--map-relief` are suggested names for Rizza to fill in. They should sit in the same warm paper family, so the map looks like one more document in the archive.
-`TODO(rizza): propose values and check labels on them at 4.5:1 in both themes.`
+The proposal's separate site-marker token (`--color-map-site`, `#8c5d0e` light, `#e2b85a` dark) has not been added. A focused site still needs a visible ring in `--color-focus` that looks different from the selected state.
+`TODO(rizza): decide whether site markers need --color-map-site, and check markers at 3:1 on the map in both themes.`
 
 ## 11. Dialogs (with Mechanics Developers)
 
-Dialogs should look like catalog cards or folders: a `--color-surface` sheet with a `--color-border-strong` outline and, if it fits, a folder tab along the top. The dialog header should stay pinned while only the body scrolls (audit Issue 5), which matters most for the Decree Analyzer and the Dossiers list on phones. Mechanic controls such as tag pills, document buttons and the list of places should use `--color-border-strong`, so they read clearly as things you can press. Everything must fit and stay usable at 360 px.
+Dialogs are built as 8-bit windows: a `--color-surface` sheet with a 4 px ink border, an inner double line, a hard 8 px shadow and a dithered backdrop. Mechanic controls (tags, document buttons, places) use the same ink-bordered buttons as the rest of the interface, so they read clearly as things you can press. All three mechanics were played through at 360 px and 1280 px with no horizontal overflow. The folder tab from the proposal is not built.
 
 ## 12. Reference images
 
 These links are for inspiration only, and nothing is copied into the repository. They are design references, not historical sources. No historical photographs of people are included, to avoid reproducing how communities were photographed in the colonial period. Files on Wikimedia Commons have individual licences, which vary from file to file.
 
-Typography:
+Typography in use:
 
-1. [Literata specimen](https://fonts.google.com/specimen/Literata) on Google Fonts shows how the font looks at reading sizes and weights.
-2. [The Literata project](https://github.com/googlefonts/literata) on GitHub holds the font files and the SIL OFL 1.1 licence.
+1. [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) on Google Fonts (SIL OFL 1.1).
+2. [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) on Google Fonts (SIL OFL 1.1).
+
+Typography from the original proposal (only relevant if section 14, question 1 brings Literata back):
+
+3. [Literata specimen](https://fonts.google.com/specimen/Literata) on Google Fonts shows how the font looks at reading sizes and weights.
+4. [The Literata project](https://github.com/googlefonts/literata) on GitHub holds the font files and the SIL OFL 1.1 licence.
 
 Archive materials, all on Wikimedia Commons:
 
-3. [Card catalogs](https://commons.wikimedia.org/wiki/Category:Card_catalogs) shows the layout, typed headings and ruled cards behind the dossier card idea.
-4. [Typewritten documents](https://commons.wikimedia.org/wiki/Category:Typewritten_documents) is a reference for margins, spacing, typed labels and paper tone. It is used for layout only, not content.
-5. [Ledgers](https://commons.wikimedia.org/wiki/Category:Ledgers) informs the ruled-line texture for the American-era paper.
-6. [Archive boxes](https://commons.wikimedia.org/wiki/Category:Archive_boxes) shows box labels and numbering, the model for the `BOX 3 · 1903 · DECREE` chip.
-7. [Rubber stamp imprints](https://commons.wikimedia.org/wiki/Category:Rubber_stamp_imprints) is a reference for the stamp ring around the draft badge. Official seals and emblems should be avoided.
-8. [Paper textures](https://commons.wikimedia.org/wiki/Category:Paper_textures) shows the grain scale and tone to imitate in CSS.
+5. [Card catalogs](https://commons.wikimedia.org/wiki/Category:Card_catalogs) shows the layout, typed headings and ruled cards behind the dossier card idea.
+6. [Typewritten documents](https://commons.wikimedia.org/wiki/Category:Typewritten_documents) is a reference for margins, spacing, typed labels and paper tone. It is used for layout only, not content.
+7. [Ledgers](https://commons.wikimedia.org/wiki/Category:Ledgers) informs the ruled-line texture for the American-era paper.
+8. [Archive boxes](https://commons.wikimedia.org/wiki/Category:Archive_boxes) shows box labels and numbering, the model for the `BOX 3 · 1903 · DECREE` chip.
+9. [Rubber stamp imprints](https://commons.wikimedia.org/wiki/Category:Rubber_stamp_imprints) is a reference for the stamp ring around the draft badge. Official seals and emblems should be avoided.
+10. [Paper textures](https://commons.wikimedia.org/wiki/Category:Paper_textures) shows the grain scale and tone to imitate in CSS.
 
 Games, each linked to its Wikipedia article and used as a reference for interface tone only:
 
-9. [*Her Story* (2015)](https://en.wikipedia.org/wiki/Her_Story_(video_game)) is built entirely around searching an archive.
-10. [*Papers, Please* (2013)](https://en.wikipedia.org/wiki/Papers,_Please) makes documents the main material of play. Only its interface is relevant here, not its themes.
-11. [*Pentiment* (2022)](https://en.wikipedia.org/wiki/Pentiment_(video_game)) is a historical narrative game in which typography carries period and voice.
+11. [*Her Story* (2015)](https://en.wikipedia.org/wiki/Her_Story_(video_game)) is built entirely around searching an archive.
+12. [*Papers, Please* (2013)](https://en.wikipedia.org/wiki/Papers,_Please) makes documents the main material of play. Only its interface is relevant here, not its themes.
+13. [*Pentiment* (2022)](https://en.wikipedia.org/wiki/Pentiment_(video_game)) is a historical narrative game in which typography carries period and voice.
 
 ## 13. Next steps
 
-1. The whole team reviews this proposal.
-2. The Historical Researchers send section 9, including the question about colour meanings, to consultants.
-3. Rizza proposes the map tokens.
-4. The Frontend Developer implements the palette and era tokens in `tokens.css`, on a branch such as `feature/visual-direction`.
-5. The Frontend Developer self-hosts Literata, and the Lead Developer adds it to `PRECACHE_URLS` in `sw.js`.
-6. The Frontend Developer and Mechanics Developers build the textures and dialog styling.
-7. The Frontend Developer re-runs the contrast checks with textures switched on, at 360, 768 and 1280 px, in both themes.
-
-Steps 2, 3 and 4 can start as soon as the proposal is approved. Step 5 follows step 4, and step 7 comes last.
+1. The team answers the open questions in section 14, starting with question 1.
+2. The Lead Developer updates `sw.js`: adds `./js/creditsRoll.js`, `./js/overworld/effects.js` and the four pixel font files in `assets/fonts/` to `PRECACHE_URLS`, and bumps `CACHE_VERSION` (currently `'v4'`). Until then, returning players can be served stale files by the cache-first service worker.
+3. The Historical Researchers send section 9, including the question about colour meanings, to consultants.
+4. Rizza decides on the map site-marker token (section 10).
+5. Glennice reviews the [asset requirements](asset-requirements-glennice.md).
+6. Once question 3 is answered, the Frontend Developer builds the textures and re-runs the contrast checks in section 7 with them switched on, at 360, 768 and 1280 px, in both themes.
 
 ## 14. Open questions for the team
 
-1. Should the primary button move from forest green to ink blue? The proposal makes this change so that green can belong to the epilogue.
-2. Should the paper tone change per era inside dialogs too, or only in the story area? The proposal says the story area only.
-3. Is a folder tab on dialogs worth the extra layout work at 360 px?
+1. **Read-mode typography.** Should Read mode keep the pixel fonts, or switch story text back to Literata (the proposal) while the rest of the interface stays 8-bit? Literata's files are already in `assets/fonts/`.
+2. Should the paper tone change per era inside dialogs too, or only in the story area? Currently it is the story area only.
+3. Should the textures in section 6 be built, and if so as pixel-style versions (hard dither, 4 px steps) to match the 8-bit look?
+4. Is a folder tab on dialogs worth the extra layout work at 360 px?
+5. The decisions in section 7.5: disabled-state legibility, a lighter focus ring on dark surfaces, and ghost-button borders.
+6. The Explore arrow pad uses 36–40 px buttons (smaller on request), below the 44 px `--tap-target`. They pass WCAG 2.5.8 (24 px) and keyboard and "Go to" buttons cover the same actions. Keep, or return to 44 px?
