@@ -1,4 +1,5 @@
-/* Page layout — reset, app shell grid, responsive breakpoints. */
+/* Page layout — reset, app shell grid, responsive breakpoints.
+ * 8-bit direction: a HUD bar on top, game windows below, stepped transitions. */
 *,
 *::before,
 *::after {
@@ -35,7 +36,12 @@ svg {
 
 :focus-visible {
   outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-accent-2);
+  color: var(--color-on-accent-2);
 }
 
 .skip-link {
@@ -43,17 +49,22 @@ svg {
   left: var(--space-2);
   top: -100px;
   padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
-  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-1);
   z-index: 100;
 }
 .skip-link:focus {
   top: var(--space-2);
 }
 
-/* Header */
+/* Header: the HUD bar. Dark in both themes, so the menu buttons get light ink. */
 .app-header {
+  --color-text: var(--color-on-header);
+  --color-text-muted: var(--color-header-muted);
+  --color-border: var(--color-on-header);
+  --color-surface-2: rgb(255 255 255 / 0.12);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -63,22 +74,31 @@ svg {
   gap: var(--space-2) var(--space-4);
   min-height: var(--header-height);
   padding: var(--space-2) var(--space-4);
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  background: var(--color-header);
+  color: var(--color-on-header);
+  border-bottom: var(--border-width) solid var(--color-accent-2);
   font-family: var(--font-ui);
 }
 
 .app-title {
   margin: 0;
-  font-size: var(--font-size-lg);
-  letter-spacing: 0.02em;
+  font: var(--font-size-display-md) / 1.4 var(--font-display);
+  letter-spacing: 0;
 }
 
 .app-era {
   margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
+  font: var(--font-size-display-sm) / 1.4 var(--font-display);
+  text-transform: uppercase;
+  color: var(--color-header-muted);
 }
+/* During a game the era label takes the era's accent. It reads the existing
+ * # era hook (#story[data-era], set by main.js), in both play modes. */
+body:has(#screen-story:not([hidden]) > #story[data-era="prologue"]) .app-era { color: var(--era-prologue-on-dark); }
+body:has(#screen-story:not([hidden]) > #story[data-era="american"]) .app-era { color: var(--era-american-on-dark); }
+body:has(#screen-story:not([hidden]) > #story[data-era="bridge"]) .app-era   { color: var(--era-bridge-on-dark); }
+body:has(#screen-story:not([hidden]) > #story[data-era="japanese"]) .app-era { color: var(--era-japanese-on-dark); }
+body:has(#screen-story:not([hidden]) > #story[data-era="epilogue"]) .app-era { color: var(--era-epilogue-on-dark); }
 
 .app-menu {
   display: flex;
@@ -95,11 +115,24 @@ svg {
   padding: var(--space-5) var(--space-4) var(--space-7);
 }
 
+/* Screens switch like a game: a short stepped fade, not a smooth one. */
+.screen:not([hidden]) {
+  /* backwards, not both: a held animation would make the screen a stacking
+   * context and trap the Read-mode roll's fixed layers inside it. */
+  animation: screen-in calc(var(--duration-base) * 1.5) steps(4, end) backwards;
+}
+@keyframes screen-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Title screen: centred, like a cartridge's start screen. */
 .screen--title {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-4);
+  align-items: center;
+  text-align: center;
+  gap: var(--space-5);
   padding-top: var(--space-7);
 }
 
@@ -109,13 +142,33 @@ svg {
   gap: var(--space-5);
 }
 
-/* Footer */
+/* Read mode: the story sits in a game window tinted for the current era.
+ * font-family is set again because body resolved --font-body first. */
+.screen--story[data-mode="read"] {
+  --era-paper: var(--era-prologue-paper);
+  padding: var(--space-5) var(--space-4);
+  background-color: var(--era-paper);
+  border: var(--border-width) solid var(--color-border);
+  box-shadow:
+    inset 0 0 0 var(--pixel) var(--era-paper),
+    inset 0 0 0 calc(var(--pixel) + 2px) var(--color-border),
+    var(--shadow-2);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+.screen--story[data-mode="read"]:has(> .story[data-era="american"]) { --era-paper: var(--era-american-paper); }
+.screen--story[data-mode="read"]:has(> .story[data-era="bridge"])   { --era-paper: var(--era-bridge-paper); }
+.screen--story[data-mode="read"]:has(> .story[data-era="japanese"]) { --era-paper: var(--era-japanese-paper); }
+.screen--story[data-mode="read"]:has(> .story[data-era="epilogue"]) { --era-paper: var(--era-epilogue-paper); }
+
+/* Footer: the status line shows as a small message box (loading, errors, saves). */
 .app-footer {
-  padding: var(--space-2) var(--space-4);
+  display: flex;
+  justify-content: center;
+  padding: var(--space-2) var(--space-4) var(--space-4);
   font-family: var(--font-ui);
   font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  text-align: center;
+  color: var(--color-text);
 }
 
 /* Small screens: menu moves to its own row and stretches */
@@ -125,11 +178,27 @@ svg {
     margin-left: 0;
     justify-content: space-between;
   }
+  .app-menu {
+    gap: 2px;
+  }
+  /* No letter spacing and thin padding: all four fit on one row down to 320px. */
   .app-menu .btn {
     flex: 1;
+    padding-inline: 2px;
+    letter-spacing: 0;
   }
   .screen--title {
     padding-top: var(--space-5);
+  }
+  /* The story window runs edge to edge on phones so the text keeps its width. */
+  .screen--story[data-mode="read"] {
+    margin-inline: calc(-1 * var(--space-4));
+    border-inline: 0;
+    box-shadow:
+      inset 0 var(--pixel) 0 0 var(--era-paper),
+      inset 0 calc(-1 * var(--pixel)) 0 0 var(--era-paper),
+      inset 0 calc(var(--pixel) + 2px) 0 0 var(--color-border),
+      inset 0 calc(-1 * (var(--pixel) + 2px)) 0 0 var(--color-border);
   }
 }
 
