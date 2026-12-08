@@ -5,7 +5,7 @@ This is the plan for the SVG's `<g>` layers and their ids, written before the ma
 - Owner: Rizza Mae Wagas Colis (SVG Map & Spatial UI Developer)
 - Branch: `docs/map-tokens-and-extent` (first version: `docs/map-sources-and-layers`, merged)
 - Status: Draft. Items marked `TODO(...)` are waiting on the person named.
-- Last updated: 2026-12-07
+- Last updated: 2026-12-08
 
 ---
 
@@ -43,28 +43,35 @@ These come from how `sanctuaryMap.js` loads the file and from `docs/architecture
 
 The CSS that applies these tokens (rule 10) is not part of this card.
 
-Contrast was computed with the WCAG 2.x relative-luminance formula, from the values in `css/tokens.css` as of 2026-12-07. Thresholds: text ≥ 4.5:1 (SC 1.4.3); boundaries, markers and other meaningful graphics ≥ 3:1 against what is behind them (SC 1.4.11). Inactive (locked, non-chosen) markers are exempt under SC 1.4.11.
+Tokens: `css/tokens.css` on `develop` as of 2026-12-08, after Clark's map tokens (commit `f728851`, 2026-12-07) and the 8-bit restyle (commit `49c046d`, 2026-12-08). Contrast was computed with the WCAG 2.x relative-luminance formula. Thresholds: text ≥ 4.5:1 (SC 1.4.3); boundaries, markers and other meaningful graphics ≥ 3:1 against what is behind them (SC 1.4.11). Inactive (locked, non-chosen) markers are exempt under SC 1.4.11.
 
 `TODO(rizza): spot-check at least three ratios in a contrast checker (for example WebAIM) before the PR.`
 
+**Highlight (lead dev, 2026-12-08):** the Pulangi and the uplands are highlighted, as in the sample map: the Pulangi as a wider water line, the uplands as a caret pattern on land. Both therefore count as meaningful graphics (≥ 3:1).
+
+**Map backgrounds are not only land and sea.** Markers, labels, routes and the Pulangi also sit on the uplands pattern and on water. In the current file, `upland_forest` (340, 290) is inside `#uplands`, `marsh` (285, 352) is on `#marsh`, and `town_kin` (228, 342) is at the Pulangi's mouth. Measured against the upland and water colors, several pairs fail (rows below), so those elements get a halo or casing in `--color-map-land`.
+
 | Layer / id | Token | Light | Dark | Contrast (light / dark) | Status |
 | --- | --- | --- | --- | --- | --- |
-| Sea: `map_sea`, `#sea` | `--color-surface-2` (interim) | `#ebe3d3` | `#2a261f` | Background layer: nothing to measure. Matches the `.sanctuary__map` background | **Requested from Clark:** a sea color (for example `--color-map-sea`). The interim value is neutral, not water |
-| Land fill: `map_land_*`, `#mindanao` | `--color-surface` (interim) | `#fffaf0` | `#1e1b16` | vs sea: 1.23 / 1.14 (**too low to tell land from sea by fill**) | **Requested from Clark:** a land color (for example `--color-map-land`) |
-| Coastline stroke (on `map_land_*`) | `--color-text-muted` | `#5b5247` | `#b2a896` | vs land: 7.36 / 7.30; vs sea: 6.00 / 6.40 | Passes. Until Clark's colors exist, the coastline is what separates land from sea |
-| Water: `#pulangi`, `#marsh`, rivers and lakes in `map_rivers` | none | — | — | — | **Requested from Clark:** a water color (for example `--color-map-water`), ≥ 3:1 against land in both themes. No interim: `--color-focus` is the only blue and is reserved for focus |
-| Uplands / hills pattern: `#uplands`, `#hills` | `--color-border` (interim) | `#cfc3ad` | `#3d372d` | vs land: 1.67 / 1.46 | Passes **only if the pattern is decorative**. `TODO(rizza): confirm.` If it marks where upland shelters can be, it needs ≥ 3:1: **requested from Clark** (for example `--color-map-upland`). `--color-text-muted` passes (7.36 / 7.30) but is too heavy for a fill pattern |
-| Region boundaries: `map_regions`, `era_*_regions` | `--color-text-muted` (dashed) | `#5b5247` | `#b2a896` | vs land: 7.36 / 7.30; vs sea: 6.00 / 6.40 | Passes |
-| Era routes and shelters: `era_<era>_routes`, `era_<era>_shelters` | `--era-<current_era>` (e.g. `--era-japanese`) | japanese `#7a2e2e` | japanese `#d07b7b` | vs land, japanese: 8.94 / 5.56. All five era tints: ≥ 5.75 light, ≥ 5.56 dark | Passes. Open / strained / closed must differ by more than color (solid, dashed, crossed), like the marker |
-| Labels: `map_labels`, `era_*_labels` | `--color-text` | `#1f1b16` | `#ece5d8` | vs land: 16.46 / 13.70; vs sea: 13.42 / 12.01 | Passes. Add a halo (`paint-order: stroke`, stroke `--color-surface`) so labels stay readable where they cross boundaries or routes |
-| Attribution (OSM, COD-AB credit) | `--color-text-muted` | `#5b5247` | `#b2a896` | vs sea: 6.00 / 6.40; vs land: 7.36 / 7.30 | Passes |
-| Site marker, default: fill | `--color-accent-2` | `#c9962c` | `#e2b85a` | vs land: 2.56 / 9.18; vs sea: 2.09 / 8.05 | Passes **because of the outline** in light mode (fill alone fails 3:1) |
-| Site marker, default: outline | `--color-text` | `#1f1b16` | `#ece5d8` | vs land: 16.46 / 13.70 | Passes |
-| Site marker, focused: separate ring | `--color-focus` | `#1d6fb8` | `#7ab8f0` | vs land: 5.02 / 8.13; vs sea: 4.10 / 7.12 | Passes **only with a gap** between ring and marker. Against the marker fill it is 1.96 / 1.13 (accent-2) and 1.13 / 1.25 (accent) |
-| Site marker, selected: fill | `--color-accent` | `#a34a28` | `#e08a62` | vs land: 5.66 / 6.52; vs sea: 4.61 / 5.72 | Passes. Also shown by larger radius, thick ring, check mark and bold label (not color alone) |
-| Site marker, selected: thick ring | `--color-text` | `#1f1b16` | `#ece5d8` | vs land: 16.46 / 13.70 | Passes |
-| Site marker, selected: check mark | `--color-surface` | `#fffaf0` | `#1e1b16` | vs accent fill: 5.66 / 6.52 | Passes. Don't use `--color-text` for the check: 2.91 / 2.10 on accent fails |
+| Sea: `map_sea`, `#sea` | `--color-map-sea` | `#b8d1d8` | `#0f171b` | Background layer | Done (Clark) |
+| Land fill: `map_land_*`, `#mindanao` | `--color-map-land` | `#faf4e6` | `#3a342b` | vs sea: 1.46 / 1.47. Land and sea differ by hue, so the coastline carries the edge | Done (Clark) |
+| Coastline stroke (on `map_land_*`) | `--color-text-muted` | `#5a4632` | `#c9b89a` | vs land: 8.12 / 6.33; vs sea: 5.58 / 9.33 | Passes |
+| Water: `#pulangi`, rivers and lakes in `map_rivers` | `--color-map-water` | `#3d7c82` | `#58a29e` | vs land: 4.35 / 4.15. **vs upland: 1.14 / 1.27** | Passes on land. **The Pulangi is highlighted:** wider than other rivers, drawn above the uplands, with a 1–2 unit casing in `--color-map-land` so it stays visible where it crosses the upland pattern |
+| Marsh: `#marsh` | none yet | — | — | — | `TODO(rizza): decide.` Either the water token as a hatch on land (no new token), or ask Clark for a marsh token. The sample map uses a green fill (`#9fb98f`), which is not a token |
+| Uplands pattern: `#uplands`, `#hills` | `--color-map-upland` | `#5f6f45` | `#a0b080` | vs land: 4.98 / 5.29 | Passes. **Meaningful, not decorative** (lead dev, 2026-12-08). Keep it a caret pattern on land, as in the sample, not a solid fill, so land stays the main background behind markers and labels |
+| Region boundaries: `map_regions`, `era_*_regions` | `--color-text-muted` (dashed) | `#5a4632` | `#c9b89a` | vs land: 8.12 / 6.33; vs sea: 5.58 / 9.33 | Passes |
+| Era routes and shelters: `era_<era>_routes`, `era_<era>_shelters` | `--era-<current_era>` (e.g. `--era-japanese`) | japanese `#3d4080` | japanese `#a9adf0` | vs land: all five era colors ≥ 6.03 light, ≥ 5.61 dark. **vs upland (japanese): 1.71 / 1.10** | Passes on land. Where a route crosses the uplands, add a `--color-map-land` casing. Open / strained / closed must differ by more than color (solid, dashed, crossed) |
+| Labels: `map_labels`, `era_*_labels` | `--color-text` | `#1b1612` | `#fbf6e9` | vs land: 16.36 / 11.41; vs sea: 11.24 / 16.80. **vs upland: 3.29 / 2.16; vs water: 3.76 / 2.75** | Passes on land and sea. Labels inside the uplands or on water (e.g. "Uplands", "Pulangi") get a halo: `paint-order: stroke`, stroke `--color-map-land` |
+| Attribution (OSM, COD-AB credit) | `--color-text-muted` | `#5a4632` | `#c9b89a` | vs sea: 5.58 / 9.33; vs land: 8.12 / 6.33 | Passes |
+| Site marker, default: fill | `--color-accent-2` | `#c9a35a` | `#e2b85a` | vs land: 2.16 / 6.59; vs sea: 1.48 / 9.70; vs upland: 2.31 / 1.25 | Fill alone fails in light mode; the rings below carry the marker |
+| Site marker, default: two-tone ring | inner `--color-text`, outer `--color-map-land` | `#1b1612` / `#faf4e6` | `#fbf6e9` / `#3a342b` | Inner ring vs land 16.36 / 11.41, vs sea 11.24 / 16.80. Outer ring vs upland 4.98 / 5.29 | Passes on every map background: at least one ring is ≥ 3:1 against whatever is behind it. The inner ring alone fails on uplands in dark mode (2.16) |
+| Decision: `--color-map-site` | not needed | — | — | The proposed `#8c5d0e` / `#e2b85a` reaches 5.19 / 6.59 on land but **1.04 / 1.25 on uplands**, where `upland_forest` sits | Answers the open map-site question in `docs/design/visual-direction.md` §10: no new token; markers use the two-tone ring. Clark to update §10 |
+| Site marker, focused: separate ring | `--color-focus`, edged in `--color-map-land` | `#1d6fb8` | `#7ab8f0` | vs land: 4.77 / 5.83; vs sea: 3.27 / 8.58. **vs upland: 1.04 / 1.10**; vs marker fills: 1.29–2.21 | Passes only with a `--color-map-land` edge between ring, marker and background, the same idea as the ink-edged Explore focus ring (`visual-direction.md` §7.4, item 1) |
+| Site marker, selected: fill | `--color-accent` | `#a5341b` | `#f0805f` | vs land: 6.16 / 4.66; vs sea: 4.23 / 6.87; vs upland: 1.24 / 1.13 | Passes on land and sea. Also shown by larger radius, thick ring, check mark and bold label, not color alone |
+| Site marker, selected: check mark | `--color-surface` | `#fbf6e9` | `#231c17` | vs accent fill: 6.26 / 6.37 | Passes. Don't use `--color-text` for the check: 2.66 / 2.45 on accent fails |
 | Site marker, locked (after **Shelter here**) | chosen: selected tokens + lock icon in `--color-surface`; others: unchanged, reduced emphasis | — | — | Chosen: as selected. Others: exempt (inactive) | Passes. Styled by `[aria-disabled="true"]`, which `finish()` already sets: no JS change |
+
+**SVG fallback colors.** The current file's hex values (`#bcd3d8` sea, `#d9cfae` land, `#4f7f99` Pulangi, `#6b7f5a` hills) predate Clark's tokens. In the redraw, each fallback hex is the token's light value.
 
 ---
 
@@ -155,7 +162,7 @@ Order matters: in SVG, later elements draw on top.
 ## 6. Showing the right era
 
 - **Today:** `sanctuaryMap.js` shows the whole SVG and hides nothing. The only map dossier is in the `japanese` era. So the file ships with `era_japanese` visible and every other era group set to `display="none"`. This works with **no JS change**.
-- **Later:** the mechanic already receives the map dossier as `ctx.dossier`, and every dossier has an `era` field (Dossier schema). So `sanctuaryMap.js` can show `#era_${dossier.era}` and hide the other era groups, with **no change to `js/main.js` or the mechanic interface**. The map-rendering part of `sanctuaryMap.js` is shared between Rizza and the Mechanics Developer (role guide, "You own"). `TODO(rizza + dawn): agree before implementing.` Status 2026-12-07: era switching isn't covered in `docs/mechanics/sanctuary-map.md` yet. Raise it with Dawn once her current `sanctuaryMap.js` work is merged.
+- **Later:** the mechanic already receives the map dossier as `ctx.dossier`, and every dossier has an `era` field (Dossier schema). So `sanctuaryMap.js` can show `#era_${dossier.era}` and hide the other era groups, with **no change to `js/main.js` or the mechanic interface**. The map-rendering part of `sanctuaryMap.js` is shared between Rizza and the Mechanics Developer (role guide, "You own"). `TODO(rizza + dawn): agree before implementing.` Status 2026-12-08: era switching isn't covered in `docs/mechanics/sanctuary-map.md` yet. Dawn's `sanctuaryMap.js` work is done (last change 2026-12-05, commit `9cc8aa9`), so raise it with her now.
 
 ---
 
@@ -189,7 +196,7 @@ WCAG 2.2 SC 2.5.8 (Target Size, Minimum) requires pointer targets of at least 24
   - Rizza owns the layout and styles of `.sanctuary__list` and `.sanctuary__option`. `.sanctuary__option` has no `[aria-pressed="true"]` style yet. `TODO(rizza): add one in a later card; not part of this one.`
 - **Still to do (Rizza):** arrow-key movement between markers, as expected for a radio group (`docs/mechanics/sanctuary-map.md` §6). Not part of this card.
 - **Marker states:** default, focused, selected, and **locked** after **Shelter here** (the design note locks the map and list). Selected and locked must each be shown by more than color (role guide). They are prototyped in `sandbox.html` (not committed); screenshots are in the PR. Colors: §2.1.
-- **Proposed marker markup (needs Dawn's agreement):** a `<g class="sanctuary__site" role="radio" …>` placed with `transform="translate(x y)"`, holding the circle, an icon (`aria-hidden="true"`) and a visible `<text>` label, instead of a bare `<circle>`. This lets the label and icon share the marker's states and click target. `TODO(rizza + dawn): agree after Dawn's current sanctuaryMap.js work is merged.`
+- **Proposed marker markup (needs Dawn's agreement):** a `<g class="sanctuary__site" role="radio" …>` placed with `transform="translate(x y)"`, holding the circle, an icon (`aria-hidden="true"`) and a visible `<text>` label, instead of a bare `<circle>`. This lets the label and icon share the marker's states and click target. Dawn's work in `sanctuaryMap.js` is done (2026-12-08 task card: ask before editing it). `TODO(rizza + dawn): agree on the proposal, prototyped in sandbox.html.`
 
 ---
 
