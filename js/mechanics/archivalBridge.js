@@ -9,12 +9,14 @@
  *
  * @param {object} ctx
  * @param {HTMLElement} ctx.container
- * @param {object} ctx.config        { from: string[], to: string[], prompt?: string } (dossier `bridge` field)
+ * @param {object} ctx.config        { from: string[], to: string[], prompt?: string, fromLabel?: string, toLabel?: string } (dossier `bridge` field)
  * @param {Map<string, object>} ctx.dossiers
  * @returns {Promise<{ supported: number, unsupported: number, links: [string, string][] }>}
  */
 export function run({ container, config, dossiers }) {
   return new Promise((resolve) => {
+    const fromLabel = config.fromLabel ?? 'Earlier record';
+    const toLabel = config.toLabel ?? 'Later record';
     const fromDocs = config.from.map((id) => dossiers.get(id)).filter(Boolean);
     const toDocs = config.to.map((id) => dossiers.get(id)).filter(Boolean);
     /** @type {Map<string, [string, string]>} key "a|b" → pair */
@@ -29,45 +31,102 @@ export function run({ container, config, dossiers }) {
     );
 
     const column = (title, docs, side) =>
-      h('div', { class: 'bridge__column' },
-        h('h3', {}, title),
+      h('fieldset', { class: 'bridge__column' },
+        h('legend', {}, title),
         ...docs.map((doc) => {
-          const btn = h('button', { type: 'button', class: 'btn bridge__doc', 'aria-pressed': 'false', 'data-id': doc.id, 'data-side': side },
-            `${doc.year} — ${doc.title}`);
+          const btn = h('button', {
+            type: 'button',
+            class: 'btn bridge__doc',
+            'aria-pressed': 'false',
+            'data-id': doc.id,
+            'data-side': side,
+          }, `${doc.year} — ${doc.title}`);
           btn.addEventListener('click', () => select(side, doc.id));
           return btn;
         }),
       );
 
     const grid = h('div', { class: 'bridge' },
-      column(config.fromLabel ?? 'Earlier record', fromDocs, 'from'),
-      column(config.toLabel ?? 'Later record', toDocs, 'to'),
+      column(fromLabel, fromDocs, 'from'),
+      column(toLabel, toDocs, 'to'),
     );
-    const list = h('ul', { class: 'bridge__links', 'aria-label': 'Your links', 'aria-live': 'polite' });
+    const list = h('ul', { class: 'bridge__links', 'aria-label': 'Your links' });
+    // Live region rendered empty with the bridge and filled on updates/submit,
+    // because a live region created at the moment of change is often not announced.
+    const status = h('div', { class: 'bridge__status', 'aria-live': 'polite' });
     const done = h('button', { type: 'button', class: 'btn btn--primary' }, 'Submit links');
-    container.append(grid, list, h('div', { class: 'mechanic__actions' }, done));
+    const actions = h('div', { class: 'mechanic__actions' }, done);
+    container.append(grid, list, status, actions);
+
+    function setHint(message) {
+      status.replaceChildren(
+        message ? h('p', { class: 'bridge__hint' }, message) : '',
+      );
+    }
 
     function select(side, id) {
       if (side === 'from') selectedFrom = selectedFrom === id ? null : id;
       else selectedTo = selectedTo === id ? null : id;
+
       grid.querySelectorAll('.bridge__doc').forEach((btn) => {
         const chosen = btn.dataset.side === 'from' ? selectedFrom : selectedTo;
         btn.setAttribute('aria-pressed', String(btn.dataset.id === chosen));
       });
+
       if (selectedFrom && selectedTo) {
-        links.set(`${selectedFrom}|${selectedTo}`, [selectedFrom, selectedTo]);
+        const key = `${selectedFrom}|${selectedTo}`;
+        const docA = dossiers.get(selectedFrom);
+        const docB = dossiers.get(selectedTo);
+        const alreadyLinked = links.has(key);
+        if (!alreadyLinked) {
+          links.set(key, [selectedFrom, selectedTo]);
+        }
         selectedFrom = selectedTo = null;
         grid.querySelectorAll('.bridge__doc').forEach((btn) => btn.setAttribute('aria-pressed', 'false'));
         renderLinks();
+        setHint(
+          alreadyLinked
+            ? `${docA?.title ?? key} and ${docB?.title ?? ''} are already linked.`
+            : `Linked ${docA?.title ?? ''} and ${docB?.title ?? ''}. ${links.size} link(s) ready.`,
+        );
+        return;
+      }
+
+      const activeId = selectedFrom ?? selectedTo;
+      if (activeId) {
+        const doc = dossiers.get(activeId);
+        const otherColumn = selectedFrom ? toLabel : fromLabel;
+        setHint(`Selected ${doc?.year ?? ''} — ${doc?.title ?? activeId}. Now choose a document from ${otherColumn}.`);
+      } else {
+        setHint('Selection cleared.');
       }
     }
 
     function renderLinks() {
       list.replaceChildren(
         ...[...links].map(([key, [a, b]]) => {
-          const remove = h('button', { type: 'button', class: 'btn btn--ghost', 'aria-label': `Remove link ${dossiers.get(a).title} to ${dossiers.get(b).title}` }, 'Remove');
-          remove.addEventListener('click', () => { links.delete(key); renderLinks(); });
-          return h('li', {}, h('span', {}, `${dossiers.get(a).title} ↔ ${dossiers.get(b).title}`), remove);
+          const docA = dossiers.get(a);
+          const docB = dossiers.get(b);
+          const titleA = docA?.title ?? a;
+          const titleB = docB?.title ?? b;
+          const remove = h('button', {
+            type: 'button',
+            class: 'btn btn--ghost',
+            'aria-label': `Remove link ${titleA} to ${titleB}`,
+          }, 'Remove');
+          remove.addEventListener('click', () => {
+            links.delete(key);
+            renderLinks();
+            setHint(`Removed link between ${titleA} and ${titleB}.`);
+            const nextFocus = list.querySelector('button') ?? done;
+            nextFocus.focus();
+          });
+          return h('li', {},
+            h('div', { class: 'bridge__link-row' },
+              h('span', {}, `${titleA} ↔ ${titleB}`),
+              remove,
+            ),
+          );
         }),
       );
     }
@@ -81,22 +140,41 @@ export function run({ container, config, dossiers }) {
       const unsupported = pairs.length - supported.length;
 
       grid.querySelectorAll('button').forEach((btn) => { btn.disabled = true; });
-      list.querySelectorAll('button').forEach((btn) => btn.remove());
-      list.querySelectorAll('li').forEach((li, i) => {
-        const [a, b] = pairs[i];
-        li.append(h('span', { class: 'badge' }, isSupported(a, b) ? 'Supported by the archive' : 'Needs more evidence'));
-      });
+      list.replaceChildren(
+        ...pairs.map(([a, b]) => {
+          const docA = dossiers.get(a);
+          const docB = dossiers.get(b);
+          const titleA = docA?.title ?? a;
+          const titleB = docB?.title ?? b;
+          const match = isSupported(a, b);
+          const row = h('div', { class: 'bridge__link-row' },
+            h('span', {}, `${titleA} ↔ ${titleB}`),
+            h('span', { class: 'badge' }, match ? 'Supported by the archive' : 'Needs more evidence'),
+          );
+          const item = h('li', { 'data-result': match ? 'supported' : 'unsupported' }, row);
+
+          if (match && (docA?.summary || docB?.summary)) {
+            const why = h('div', { class: 'bridge__why' },
+              h('p', { class: 'bridge__why-label' }, 'Why they connect (from the archive):'),
+              ...(docA?.summary ? [h('p', {}, h('strong', {}, `${docA.year} — ${titleA}: `), docA.summary)] : []),
+              ...(docB?.summary ? [h('p', {}, h('strong', {}, `${docB.year} — ${titleB}: `), docB.summary)] : []),
+            );
+            item.append(why);
+          }
+          return item;
+        }),
+      );
 
       done.remove();
       const cont = h('button', { type: 'button', class: 'btn btn--primary' }, 'Continue');
-      container.querySelector('.mechanic__actions').append(
+      status.replaceChildren(
         h('p', { class: 'mechanic__feedback' },
           `${supported.length} link(s) supported by the archive, ${unsupported} still need evidence.`),
-        cont,
       );
+      actions.append(cont);
       cont.focus();
       cont.addEventListener('click', () => resolve({ supported: supported.length, unsupported, links: pairs }), { once: true });
-    });
+    }, { once: true });
   });
 }
 

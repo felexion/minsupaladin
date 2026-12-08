@@ -78,6 +78,49 @@ Still to do:
 - **Decision:** always show it. Agreed with Rizza (December 2026). Rizza proposed this in `docs/map/structure.md` §8: on a phone the map dots are about 14 px wide, and `town_kin` and `marsh` are too close for 44×44 px targets. WCAG SC 2.5.5 accepts an equivalent control on the same page that meets the size, so the dots can stay small.
 - **In the code:** `ALWAYS_SHOW_LIST = true` at the top of `js/mechanics/sanctuaryMap.js`. If we decide the list is only a fallback, set it to `false`. Nothing else changes.
 
+## Ramil's path (Scene 2.1)
+
+- **Question (outline, Notes for review):** on Ramil's path the family stays home and takes in others, so "where will this family shelter" doesn't fit. Option (a): the map asks where the arriving families should stay. Option (b): skip the map in 2.1 and use it in 2.3b, when the family moves deeper into the forest.
+- **Decision:** option (a). Agreed with Jeorge (December 2026); he records it in his outline. The new dossier, site ids and `confirmLabel` below are still **Proposed**.
+- **What it means for the map:**
+  - Same mechanic, same code path. Only a new dossier is needed: `upland_hosting_1942` (**Proposed**, type `"map"`), with its own `sites` and `factors` (for example Space, Food nearby, Cover, Distance, from mechanic-ideas.md idea 1).
+  - The learning goal still holds: the player weighs trade-offs, and "who would take them in" (section 1) is now seen from the hosts' side.
+  - Site ids must not reuse `upland_forest`, `marsh` or `town_kin`, so ink can tell the two maps apart. Example: `host_near_home`, `host_far_field` (**Proposed**, names for Jeorge to choose).
+  - Rizza places the new markers (`x`/`y`). Sites stay general. TODO(research): sources for how upland families housed evacuees, and consultant review before any site is named (mechanic-ideas.md).
+  - The confirm button needs different wording, for example "Take them in here" (see the proposed `confirmLabel` below).
+  - In ink, the `# mechanic:` line moves inside the lens check, so each path opens its own dossier. That is a Narrative Designer change in `era2_japanese.ink`.
+
+## How `sanctuary_choice` carries forward (proposal)
+
+Everything in this section is **Proposed**. It changes no code or ink yet.
+
+**Which later scenes could read it** (from `docs/narrative/outline-era2-epilogue.md`):
+
+| Scene | Path | What could change |
+| --- | --- | --- |
+| `= refuge` in `era2_japanese.ink` (exists) | Norhaya | One scene per hiding place. Already reads it. |
+| 2.2a Refuge | Norhaya | The hiding place's hardship before the rice request (forest: little food, smoke hidden; town: market, patrols; marsh: boat, fish, rising water). The outline lists it as "Reads: sanctuary_choice". |
+| 2.3a Sending word | Norhaya | How far and how risky the path to the next valley is from that place. The outline lists it as "Reads: sanctuary_choice". |
+| 2.2b Guests in the uplands | Ramil, if option (a) | Where the guests stay changes what happens, for example near the home strains the family's food, far away leaves the guests exposed. |
+| Epilogue | both | Optional: one line remembering where the family hid or where the guests stayed. Not in the outline yet. |
+
+**What has to change for this to work:**
+
+1. **Ink checks the lens before the site id.** Norhaya's sites and Ramil's sites have different ids, but the `else` branch in `= refuge` would catch Ramil's ids. Scenes that read `sanctuary_choice` should check `lens` first.
+2. **One value per playthrough.** Each path opens one map, so `sanctuary_choice` is written once. If a path ever opens a second map (for example option (b) in addition to (a)), the second choice overwrites the first. Then the team needs a second variable. Adding a shared ink variable needs the Lead Developer and an update to `docs/architecture.md`.
+3. **Site ids stay stable.** Saves store `sanctuary_choice`, so renaming a site id later breaks old saves.
+
+**Per-dossier button label (Proposed field):**
+
+| Field | Type | Required | Used for |
+| --- | --- | --- | --- |
+| `confirmLabel` | string | no | Text of the confirm button. If missing, the button says "Shelter here" (today's text). |
+
+- Example: `"confirmLabel": "Take them in here"` in `upland_hosting_1942`.
+- Code change: one line in `js/mechanics/sanctuaryMap.js` (`dossier.confirmLabel ?? 'Shelter here'`). Dawn's part.
+- Contract change: it adds a field to the Dossier schema, so it needs Lead Developer approval and an update to `docs/architecture.md`. No code until then.
+- The other built-in texts still fit hosting: the map's screen reader label "Possible places of refuge", the list label "Places of refuge", and "You chose: …".
+
 ## Ownership Split
 
 Based on `docs/roles/mechanics-developer.md` and `docs/roles/map-developer.md`. Agreed with Rizza (December 2026). The Lead Developer confirms the split.

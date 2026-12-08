@@ -152,6 +152,7 @@ Main source for this path: K. A. G. David, Silliman Journal vol. 60 no. 2 (2019)
 - Ramil's path is planned in Scenes 2.2b and 2.3b, named like Marek's 1.0a and 1.0b. Each path looks back differently in the epilogue: Norhaya's path finds objects (letters, the box), Ramil's path hears a voice (the recording).
 - For the consultant: the main source calls the Kidapawan community "Obo Monuvu", not "Manobo". The team should ask which name the game should use. Also check any hospitality details and place names on Ramil's path.
 - Flow problem on Ramil's path: in Scene 2.1 the Sanctuary Map asks where "this family will shelter", but on Ramil's path the family stays home and takes in others. Ramil's line "Where would you have gone?" has the same problem on his own path. As written, the player picks a hiding place and then the next scene ignores it. Options: (a) on Ramil's path the map asks where the arriving families should stay, or (b) Ramil's path skips the map in 2.1 and uses it in Scene 2.3b, when the family moves deeper into the forest. Recommended: (a). If (a) is chosen, Ramil's path needs its own map dossier (the current sites are seen from the lowland family's side), and Scene 2.2b must read sanctuary_choice so the guests' location changes what happens. To decide with Philip and the Mechanics Developers.
+- Decision (8 Dec, with Dawn): option (a). Ramil's path uses the Sanctuary Map in Scene 2.1 with a new dossier, upland_hosting_1942, and a "confirmLabel" field for "Take them in here". Both are proposed only and need the Lead Developer's approval (see docs/mechanics/sanctuary-map.md). Until they exist, the ink draft has no map on Ramil's path.
 - Where Ramil's community lives should stay the same across eras. Era 1's uplands scene and the Era 2 source (Kidapawan, North Cotabato) may describe different groups. To decide with Marek, Edrian, and the consultant.
 - For the writing stage: the outline sums up each consequence in one line. When the scenes are written in Ink, show them through a few lines of dialogue and detail, for example the neighbors' reaction when the family keeps the rice, the mother's response, and what the family leaves behind.
 - This outline adds two fields to Marek's format: What happens (including the hiding place hardships) and a section on who the player is.
@@ -159,4 +160,4 @@ Main source for this path: K. A. G. David, Silliman Journal vol. 60 no. 2 (2019)
 ## Mechanic ideas
 
 - Letter-writing in Scene 2.3a: the player helps the mother decide what the note says.
-- More ideas are listed in docs/narrative/mechanic-ideas.md (separate PR).
+- More ideas are listed in docs/narrative/mechanic-ideas.md.

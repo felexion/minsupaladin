@@ -92,20 +92,90 @@ All historical text, hints, and explanations come from `dossiers.json` (never ha
 
 ---
 
+## Proposed schema
+
+> **Proposal only — requires Lead Developer approval.** Do **not** add these fields to `data/dossiers.json`, update `js/mechanics/archivalBridge.js` to read them, create `act_2874_1919` or `ra_8371_1997` in `data/dossiers.json`, or add new Ink variables until approved.
+
+### Multi-Era Chain Support (Jeorge's Idea 4: "The land laws, then and now")
+
+The current bridge schema in `data/dossiers.json` supports a two-column `from` → `to` match (`bridge_land_1903_1939`). To support **Jeorge's idea 4** in the Epilogue (`docs/narrative/mechanic-ideas.md`), the Archival Bridge needs an optional multi-era chain structure that lets players link documents across **three or more eras** and explain *why* they connect without breaking existing two-column puzzles.
+
+#### Proposed Additional Fields (all optional on `type: "bridge"` dossiers)
+- `bridge.mode` *(string, proposed)* — `"two-column"` (default for existing puzzles) or `"chain"` for 3+ era sequences.
+- `bridge.columns` *(object[], proposed)* — Ordered era columns (`{ label, docs }`) used when `mode` is `"chain"`.
+- `bridge.chains` *(object[], proposed)* — Verified ordered chains of 3+ document IDs:
+  - `id` *(string)* — Unique chain identifier.
+  - `doc_ids` *(string[])* — Ordered document IDs across eras.
+  - `link_type` *(string)* — Category of historical continuity (e.g., `"statutory_lineage"`, `"precedent"`).
+  - `rationale_prompt` *(string)* — Question asking the player why the documents connect.
+  - `rationales` *(object[])* — Selectable explanations (`id`, `label`, `is_correct`, `hint_text`), authored and verified by Historical Researchers.
+  - `synthesis_text` *(string)* — Short explanation shown after confirming an individual step.
+  - `chain_synthesis_text` *(string)* — Full cross-era summary shown when the multi-era chain is completed.
+
+#### Example Entry for Jeorge's Idea 4 *(Proposal Only — Not in `data/dossiers.json`)*
+
+> **Research dependencies (`TODO(research)`):** All referenced dossiers remain `"verified": false` placeholders until Sam finishes the Era 1 check and Sam/Edrian log full citations in `docs/research/bibliography.md`. Per Edrian's primary-statute check (PR #42, `docs/research/sources-needed.md`):
+> 1. **Act No. 2874 (1919)** sits between Act No. 926 (1903) and CA No. 141 (1936)—Act No. 926 was not repealed directly by CA No. 141.
+> 2. **RA No. 8371 (IPRA, 1997) sec. 12** explicitly names **Commonwealth Act No. 141, as amended** (and Land Registration Act 496, never Act No. 926), applies only to **individually-owned ancestral lands** (communal ancestral domains/CADTs are recognized separately under secs. 5 and 11 via Native Title), and its 20-year statutory window **expired on October 29, 2017**.
+
+```json
+{
+  "id": "bridge_land_chain_epilogue",
+  "title": "The land laws, then and now",
+  "era": "epilogue",
+  "year": 1997,
+  "type": "bridge",
+  "verified": false,
+  "summary": "Proposed Epilogue Archival Bridge chain tracing public land law from 1903 to 1997.",
+  "bridge": {
+    "mode": "chain",
+    "prompt": "Connect the land laws across eras in order, then choose why they connect.",
+    "columns": [
+      { "label": "American era (1903–1919)", "docs": ["act_926_1903", "act_2874_1919"] },
+      { "label": "Commonwealth era (1936)", "docs": ["ca_141_1936"] },
+      { "label": "Present-day epilogue (1997)", "docs": ["ra_8371_1997"] }
+    ],
+    "chains": [
+      {
+        "id": "chain_public_land_1903_1997",
+        "doc_ids": ["act_926_1903", "act_2874_1919", "ca_141_1936", "ra_8371_1997"],
+        "link_type": "statutory_lineage",
+        "rationale_prompt": "TODO(research): Why do these land laws connect across eras?",
+        "rationales": [
+          {
+            "id": "r1",
+            "label": "TODO(research): Act No. 2874 replaced Act No. 926, CA No. 141 updated Act No. 2874, and IPRA sec. 12 later gave individual ancestral landholders a 20-year window (until Oct. 29, 2017) to secure title under CA No. 141.",
+            "is_correct": true,
+            "hint_text": ""
+          },
+          {
+            "id": "r2",
+            "label": "TODO(research): Plausible distractor written with Historical Researchers.",
+            "is_correct": false,
+            "hint_text": "TODO(research): Check which earlier public land law IPRA sec. 12 directly names."
+          }
+        ],
+        "synthesis_text": "TODO(research): Researcher-verified step explanation.",
+        "chain_synthesis_text": "TODO(research): Researcher-verified multi-era summary explaining the Act No. 926 → Act No. 2874 → CA No. 141 lineage and IPRA sec. 12's scope and Oct. 29, 2017 expiration."
+      }
+    ]
+  }
+}
+
 ## Link audit
 
-Audited every document link in `data/dossiers.json` against `docs/research/sources-needed.md` (with Edrian T. Yata).
+Audited every document link in `data/dossiers.json` against `docs/research/sources-needed.md` with Edrian T. Yata (updated with Edrian's PR #42 land-law check).
 
 - **Audit rule:** No link is marked `confirmed` or treated as historically real until a primary source is verified and recorded in `docs/research/bibliography.md`.
-- **Current state:** All four statute dossiers in `data/dossiers.json` currently have `"verified": false` and open `TODO(research)` entries in `docs/research/sources-needed.md`, so all links remain `unconfirmed` pending primary-source verification.
+- **Current state:** Per Edrian's PR #42 update (`docs/research/sources-needed.md`), all dossiers remain `"verified": false` and formal confirmation stays `unconfirmed` (`TODO(research)`) until Sam finishes the Era 1 check and logs the full citations in `docs/research/bibliography.md`.
 
 ### Links in `data/dossiers.json`
 
 | Pair (Documents Joined) | Direction in `dossiers.json` | Claimed Connection | Status | Source / Verification Notes |
 | --- | --- | --- | --- | --- |
-| `act_926_1903` (*Act No. 926: Public Land Act*, 1903) ↔ `ca_141_1936` (*Commonwealth Act No. 141: Public Land Act*, 1936) | Listed in both `act_926_1903.links` and `ca_141_1936.links`; active cross-era pair in `bridge_land_1903_1939` (`from` → `to`) | Claims CA No. 141 (1936) continued, replaced, and built on Act No. 926's (1903) framework for classifying and disposing of public land (`bridge_land_1903_1939` prompt and `ca_141_1936.summary`). | `unconfirmed` | `TODO(research)` — Both dossiers have `"verified": false` and open entries in `docs/research/sources-needed.md`. Verify primary texts of Act No. 926 and CA No. 141 (and check any intervening public land statute in the repeal/continuation chain) in `docs/research/bibliography.md` before confirming. |
-| `act_926_1903` (*Act No. 926: Public Land Act*, 1903) ↔ `ca_441_1939` (*Commonwealth Act No. 441: National Land Settlement Administration*, 1939) | Listed in both `act_926_1903.links` and `ca_441_1939.links`; active cross-era pair in `bridge_land_1903_1939` (`from` → `to`) | Claims CA No. 441 (1939) continues Act No. 926 (1903) under `bridge_land_1903_1939`'s prompt ("Link each earlier law to the later laws that continue it"), though `ca_441_1939.summary` does not explicitly state how it relates to Act No. 926. | `unconfirmed` | `TODO(research)` — Verify primary text of CA No. 441 to check whether it directly references or continues Act No. 926, or whether the direct 1903 → 1939 link should be reconsidered (`doubtful`) in favor of linking CA No. 441 through CA No. 141. |
-| `ca_441_1939` (*Commonwealth Act No. 441: National Land Settlement Administration*, 1939) → `ca_141_1936` (*Commonwealth Act No. 141: Public Land Act*, 1936) | Listed **one-way** in `ca_441_1939.links` only (not listed in `ca_141_1936.links`); both sit in `bridge_land_1903_1939.bridge.to` (Commonwealth era) | Lists a link from CA No. 441 (1939) to CA No. 141 (1936), implying the 1939 settlement agency operates within or builds on the 1936 Public Land Act, though `data/dossiers.json` provides no explicit connection description. | `unconfirmed` | `TODO(research)` — Verify in primary texts whether CA No. 441 cites or operates under CA No. 141. Also flag two data/design issues to resolve after research: (1) `ca_141_1936.links` does not reciprocate `ca_441_1939`, and (2) both documents are in the `to` column of `bridge_land_1903_1939`, so this link is not currently playable as a `from` → `to` match. |
+| `act_926_1903` (*Act No. 926: Public Land Act*, 1903) ↔ `ca_141_1936` (*Commonwealth Act No. 141: Public Land Act*, 1936) | Listed in both `act_926_1903.links` and `ca_141_1936.links`; active cross-era pair in `bridge_land_1903_1939` (`from` → `to`) | Claims CA No. 141 (1936) continued, replaced, and built on Act No. 926's (1903) framework for classifying and disposing of public land (`bridge_land_1903_1939` prompt and `ca_141_1936.summary`). | `unconfirmed` | `TODO(research)` — **Edrian's check (PR #42, `docs/research/sources-needed.md`):** Connected in the same line of public land laws, but **not directly from 1903 to 1936** — **Act No. 2874 (1919)** replaced Act No. 926 first, and CA No. 141 updated Act No. 2874 in 1936. Source: Lawphil links in PR #42 (`[paste Lawphil URL from PR #42]`). Remains `unconfirmed` (`verified: false`) until Sam finishes the Era 1 check and logs citations in `docs/research/bibliography.md`. |
+| `act_926_1903` (*Act No. 926: Public Land Act*, 1903) ↔ `ca_441_1939` (*Commonwealth Act No. 441: National Land Settlement Administration*, 1939) | Listed in both `act_926_1903.links` and `ca_441_1939.links`; active cross-era pair in `bridge_land_1903_1939` (`from` → `to`) | Claims CA No. 441 (1939) continues Act No. 926 (1903) under `bridge_land_1903_1939`'s prompt, though `ca_441_1939.summary` does not mention Act No. 926. | `doubtful` | **Edrian's check (PR #42, `docs/research/sources-needed.md`):** **No direct link** — Act No. 926 had already been replaced 20 years before CA No. 441 was passed. Source: Lawphil links in PR #42 (`[paste Lawphil URL from PR #42]`). Flagged for removal/revision in `data/dossiers.json` once Sam completes the Era 1 check and logs sources in `docs/research/bibliography.md` (`TODO(research)`). |
+| `ca_441_1939` (*Commonwealth Act No. 441: National Land Settlement Administration*, 1939) → `ca_141_1936` (*Commonwealth Act No. 141: Public Land Act*, 1936) | Listed **one-way** in `ca_441_1939.links` only (not listed in `ca_141_1936.links`); both sit in `bridge_land_1903_1939.bridge.to` (Commonwealth era) | Lists a link from CA No. 441 (1939) to CA No. 141 (1936), implying the 1939 settlement agency operates within or builds on the 1936 Public Land Act. | `unconfirmed` | `TODO(research)` — **Edrian's check (PR #42, `docs/research/sources-needed.md`):** **Directly connected** — CA No. 441 states that resettlement land grants must follow the Public Land Act (which was CA No. 141), and Proclamations 383 and 760 used CA No. 141 to reserve the settlement areas. Source: Lawphil links in PR #42 (`[paste Lawphil URL from PR #42]`). Remains `unconfirmed` (`verified: false`) until Sam logs citations in `docs/research/bibliography.md`. Note: still one-way in `data/dossiers.json` and currently unplayable as a `from` → `to` match because both sit in `bridge.to`. |
 
 ### Unlinked Document in `bridge_land_1903_1939`
 
@@ -113,6 +183,5 @@ Audited every document link in `data/dossiers.json` against `docs/research/sourc
 | --- | --- | --- | --- | --- |
 | `act_787_1903` (*Act No. 787: Organizing the Moro Province*, 1903) | `links: []`; listed in `bridge_land_1903_1939.bridge.from` | Intentionally unlinked ("Not every document has a match" in `bridge_land_1903_1939.bridge.prompt`); treated as a governance decree with no match among the 1936–1939 land/settlement laws. | `unconfirmed` | `TODO(research)` — Confirm with Researchers after checking Act No. 787's full text that it contains no land/settlement continuation link to `ca_141_1936` or `ca_441_1939`. |
 
-### Open Questions for Edrian (and Sam)
-1. Should `act_926_1903` ↔ `ca_441_1939` stay `unconfirmed` (`TODO(research)`) until CA No. 441's full text is checked, or be marked `doubtful` if CA No. 441 only builds on CA No. 141 rather than Act No. 926 directly?
-2. Should `ca_441_1939` → `ca_141_1936` be made reciprocal in `ca_141_1936.links` (if confirmed) or removed from `data/dossiers.json` if `bridge_land_1903_1939` only evaluates `from` (1903) → `to` (1936–1939) links?
+### Future Epilogue / 3-Era Chain Note (from Edrian, PR #42)
+- **`ca_141_1936` ↔ `ra_8371_1997` (proposed IPRA dossier):** Edrian noted that IPRA (RA 8371) Section 12 mentions Commonwealth Act No. 141 directly, scoped specifically to individual ancestral lands, with a 20-year deadline that ended in October 2017 (`[paste Lawphil URL from PR #42]`). Status remains `unconfirmed` / `TODO(research)` until logged in `docs/research/bibliography.md`.
