@@ -8,17 +8,23 @@ MINSUPaladin is a non-combat, story-driven historical web game about Moro (Magui
 
 Before changing code, read `docs/architecture.md`, especially "Contracts". Before changing story or dossier text, read `docs/content-guidelines.md`.
 
-## Rule 1: Never touch Git or GitHub
+## Rule 1: Git, GitHub, and PR reviews yes; commits, opening PRs, and merging no
 
-The human does **all** version control in GitHub Desktop. You must not:
+You **may**:
 
-- Run **any** `git` command, including read-only ones (`status`, `log`, `diff`, `branch`, `show`, and the rest), in any shell, script, or tool.
-- Run the GitHub CLI (`gh`), call the GitHub API, or use any GitHub MCP/connector tool.
-- Create, switch, merge, rebase, reset, stash, or delete branches. Create worktrees. Commit, push, pull, or fetch.
-- Create, comment on, review, approve, or merge pull requests or issues.
-- Read or modify anything inside `.git/`.
+- Run `git` commands, for example `status`, `log`, `diff`, `show`, `blame`, `fetch`, `pull --ff-only`, `push`, `branch`, `switch`, `checkout`, `restore`, `stash`, and `worktree`. Name branches `<type>/<short-description>`, where type is one of `feature`, `fix`, `content`, `research`, `docs` (see `docs/branching.md`).
+- Use the GitHub CLI (`gh`), the GitHub API, and GitHub MCP/connector tools, for example to read PRs, issues, and CI runs (`gh pr view`, `gh pr diff`, `gh pr checks`, `gh run view`) and to work with issues.
+- Review pull requests: check out a PR locally (`gh pr checkout`), read its diff, and post review comments or a review that comments or requests changes (`gh pr review --comment` / `--request-changes`, `gh pr comment`). Only when the user asks for the review, and only post what they have seen or agreed to.
 
-If the user asks you to do any of these, **decline**. Tell them how to do it in GitHub Desktop instead, and point them to `docs/branching.md`. You **may** suggest a branch name (`<type>/<short-description>`, where type is one of `feature`, `fix`, `content`, `research`, `docs`), a commit summary, and a PR description as plain text for the human to use.
+The human makes **every commit, opens every pull request, and approves and merges every PR**. You must not:
+
+- Create commits: no `git commit` (including `--amend`), and no command that creates or rewrites commits, such as `merge`, `rebase`, `cherry-pick`, `revert`, `am`, `pull` without `--ff-only`, or `commit-tree`. Don't use auto-commit or "commit and push" features of any tool.
+- Force-push (`push --force`, `--force-with-lease`) or push to `main` or `develop`.
+- Open pull requests (`gh pr create`, the API, or a browser), approve them (`gh pr review --approve`), or merge, close, or enable auto-merge on them (`gh pr merge`, `gh pr close`).
+- Change repository settings, branch protection, rulesets, collaborators, secrets, or Actions workflows' runs (`gh repo edit`, `gh secret`, `gh ruleset`, `gh workflow run`), or delete anything on GitHub (repos, branches, releases, issues).
+- Edit files inside `.git/` directly, or change Git config, hooks, or remotes.
+
+If the user asks you to commit, open a PR, approve, or merge, **decline**. Tell them how to do it in GitHub Desktop instead, and point them to `docs/branching.md`. You **may** suggest a commit summary and a PR description as plain text for the human to use.
 
 When you finish a change, list the files you changed so the human can review them in GitHub Desktop's Changes tab.
 
@@ -36,7 +42,8 @@ When you finish a change, list the files you changed so the human can review the
 ## Rule 3: Respect the contracts
 
 These are defined in `docs/architecture.md`. JavaScript depends on them:
-- ink tags: `# heading`, `# note`, `# divider`, `# speaker:`, `# dossier:`, `# mechanic:`
+- ink tags: `# heading`, `# note`, `# divider`, `# speaker:`, `# dossier:`, `# mechanic:`, `# walk:`, and the choice tag `# at:` (written inside the choice's brackets)
+- overworld target names in `js/overworld/maps.js` (`norhaya`, `table`, `desk`…), which `# walk:` and `# at:` refer to
 - shared ink variables in `narrative/main.ink`
 - the mechanic interface: `export async function run(ctx)`, which resolves once and builds UI only in `ctx.container`
 - the dossier schema
@@ -55,7 +62,7 @@ New files the game loads must be added to `PRECACHE_URLS` in `sw.js`. That file 
 
 ## Allowed commands
 
-You may run local commands that don't involve Git, for example:
+You may run `git` commands within Rule 1, and other local commands, for example:
 
 ```bash
 npx serve .                                                    # run the game

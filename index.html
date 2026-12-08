@@ -4,16 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="MINSUPaladin — a non-combat, story-driven historical game about Moro and Cotabato Manobo communities, 1899–1945.">
-  <meta name="theme-color" content="#1e2b25">
+  <meta name="theme-color" content="#1b1612">
   <title>MINSUPaladin</title>
 
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/overworld.css">
 
   <!-- inkjs 2.4.0 runtime + compiler, vendored (see js/vendor/README.md). -->
   <script src="js/vendor/ink-full.js" defer></script>
   <script type="module" src="js/main.js"></script>
+  <!-- Read mode: passages roll up like end credits (watches #story and #choices). -->
+  <script type="module" src="js/creditsRoll.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#story">Skip to story</a>
@@ -43,8 +46,12 @@
 
     <!-- Story screen -->
     <section class="screen screen--story" id="screen-story" hidden aria-label="Story">
+      <!-- Explore mode: the pixel overworld, built by js/overworld/world.js -->
+      <div id="overworld" hidden aria-label="Archive overworld"></div>
       <article class="story" id="story" tabindex="-1" aria-live="polite"></article>
       <ul class="choices" id="choices" aria-label="Choices"></ul>
+      <!-- Read mode: shown while a passage rolls (js/creditsRoll.js) -->
+      <button type="button" class="btn roll-skip" id="roll-skip" hidden>Skip <span aria-hidden="true">›</span></button>
     </section>
   </main>
 
@@ -83,6 +90,22 @@
             <option value="1">Default</option>
             <option value="1.15">Large</option>
             <option value="1.3">Extra large</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field__label">Play mode (applies when you begin or load a game)</span>
+          <select name="playMode">
+            <option value="explore">Explore: walk around a pixel archive</option>
+            <option value="read">Read: text only</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field__label">Read mode scrolling speed</span>
+          <select id="roll-speed">
+            <option value="slow">Slow</option>
+            <option value="normal" selected>Normal</option>
+            <option value="fast">Fast</option>
+            <option value="faster">Very fast</option>
           </select>
         </label>
         <label class="field field--inline">

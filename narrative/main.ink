@@ -11,6 +11,10 @@
 //   # speaker: Name
 //   # dossier: <id>                 unlock a dossier
 //   # mechanic: <name> <dossier_id> open decree | archive | sanctuary
+//   # walk: <target>                Explore mode: wait until the player walks to <target>
+//   * [Choice text #at: <target>]    Explore mode: make this choice by walking to <target>
+//                                   (only when every choice in the set has one)
+//   Targets are listed in js/overworld/maps.js (norhaya, ramil, table, desk, ...).
 // =============================================================
 
 INCLUDE era1_american.ink
@@ -32,17 +36,17 @@ VAR sanctuary_choice = ""      // Sanctuary Map site id
 ~ current_era = "prologue"
 Prologue # heading
 Cotabato, present day. Rain drums on the roof of a small community archive.
-You volunteered to help digitize a collection of letters, land surveys, photographs, and recorded interviews. Two people are waiting for you at the long table.
+You volunteered to help digitize a collection of letters, land surveys, photographs, and recorded interviews. Two people are waiting for you at the long table. # walk: table
 Norhaya keeps a Maguindanaon family archive passed down from her great-grandparents along the Pulangi river.
 Ramil records the stories of Manobo elders in the uplands, so the young people will know them.
 "Our families lived beside each other for a long time," Ramil says. "The documents say a lot about us. They rarely let us speak."
 "So we start with the people," Norhaya says. "Then we read the documents."
 Placeholder characters. Final names and backstories will be set with community consultants. # note
 
-* [Begin with Norhaya's family on the Pulangi]
+* [Begin with Norhaya's family on the Pulangi #at: norhaya]
     ~ lens = "moro"
     Norhaya slides a folder of brittle papers toward you.
-* [Begin with Ramil's recordings from the uplands]
+* [Begin with Ramil's recordings from the uplands #at: ramil]
     ~ lens = "manobo"
     Ramil turns on an old recorder. An elder's voice fills the room.
 - -> era1_american

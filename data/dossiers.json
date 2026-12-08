@@ -87,6 +87,46 @@
       "links": ["act_926_1903", "ca_141_1936"]
     },
     {
+      "id": "jones_law_1916",
+      "title": "The Jones Law (1916)",
+      "era": "american",
+      "year": 1916,
+      "type": "decree",
+      "verified": false,
+      "summary": "A United States law for governing the Philippines. Its preamble promised independence once a stable government was in place. In Mindanao and Sulu it sped up the transfer of offices from American to Filipino officials, most of them Christian.",
+      "sources": [
+        { "citation": "Gowing, Peter Gordon. \"Moroland between the Jones Law and the Tydings-McDuffie Act.\" In GEC110 course module, pp. 103–105.", "note": "Secondary source. TODO(research): check the act itself (the module calls it Public Act No. 240, 64th U.S. Congress, signed in August 1916; confirm the exact date) and confirm the original publication of this reading." }
+      ],
+      "links": []
+    },
+    {
+      "id": "tydings_mcduffie_1934",
+      "title": "The Tydings-McDuffie Act (1934)",
+      "era": "bridge",
+      "year": 1934,
+      "type": "decree",
+      "verified": false,
+      "summary": "A United States law passed in 1934. It called for an elected convention to write a constitution, and for a Commonwealth government with nearly full power over internal affairs until independence on July 4, 1946.",
+      "sources": [
+        { "citation": "Gowing, Peter Gordon. \"Moroland between the Jones Law and the Tydings-McDuffie Act.\" In GEC110 course module, p. 105.", "note": "Secondary source. TODO(research): check the text of the act and its exact approval date (the module says May 1934)." },
+        { "citation": "Gowing, Peter Gordon. \"Moros under the Commonwealth Government.\" In GEC110 course module, p. 106.", "note": "July 1934 delegate election; Cotabato delegates Datu Minandang Piang and Datu Blah Sinsuat; described as the first time Moros joined a nationwide vote." }
+      ],
+      "links": []
+    },
+    {
+      "id": "quezon_memo_1938",
+      "title": "Memorandum on the datus (1938)",
+      "era": "bridge",
+      "year": 1938,
+      "type": "letter",
+      "verified": false,
+      "summary": "Paraphrase: In September 1938, President Quezon told the Secretary of the Interior that officials should deal directly with ordinary people and stop treating datus as if they were part of the government. Around the same time, the government ended official recognition of datu titles.",
+      "sources": [
+        { "citation": "Gowing, Peter Gordon. \"Moros under the Commonwealth Government.\" In GEC110 course module, pp. 109–110.", "note": "Secondary source; Gowing quotes the memorandum. TODO(research): find the original memorandum (date, file) before quoting it." }
+      ],
+      "links": []
+    },
+    {
       "id": "bridge_land_1903_1939",
       "title": "Land and authority across eras",
       "era": "bridge",

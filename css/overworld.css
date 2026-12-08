@@ -1,0 +1,526 @@
+/* Overworld — the pixel "Explore" play mode (js/overworld/world.js).
+ * Handheld-RPG layout, CSS only (world.js and its handlers are unchanged), the
+ * same on every screen: the scene on top and one fixed-height dialogue window
+ * at the bottom. Both keep the same size for the whole story.
+ * Only token values from tokens.css, so dark mode and Text size keep working.
+ */
+
+/* In Explore mode the overworld replaces the text log and choice list. */
+.screen--story[data-mode="explore"] > .story,
+.screen--story[data-mode="explore"] > .choices {
+  display: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Full-window viewport ----------
+ * While exploring, the page is exactly one window tall and the overworld takes
+ * every pixel below the header. Nothing that appears or changes during the
+ * story is allowed to change that height: */
+body:has(#screen-story[data-mode="explore"]:not([hidden])) {
+  height: 100dvh;
+  overflow: hidden;
+}
+body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-header {
+  grid-row: 1;
+}
+body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-main {
+  grid-row: 2; /* placed explicitly: the status line shares this row */
+  grid-column: 1;
+  display: flex;
+  max-width: none;
+  min-height: 0;
+  padding: 0;
+}
+/* - The status line ("Game saved.", "Loaded save…") floats over the top of
+ *   the scene instead of taking a row below it. */
+body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
+  grid-row: 2;
+  grid-column: 1;
+  align-self: start;
+  justify-self: center;
+  z-index: 6;
+  max-width: 100%;
+  margin-top: calc(var(--space-7) + var(--space-3)); /* below the area banner */
+  padding: 0 var(--space-3);
+  pointer-events: none;
+}
+/* - The era label keeps its own line, so a longer era name never adds a header
+ *   row mid-story. On phones that line is two rows tall, the most any era name
+ *   needs. */
+@media (max-width: 75rem) {
+  body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-era {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 34rem) {
+  body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-era {
+    order: 0;
+    min-height: 2lh;
+  }
+}
+.screen--story[data-mode="explore"] {
+  flex: 1;
+  min-height: 0;
+  gap: 0;
+  /* Lets .ow size its rows against the height left under the header (cqh). */
+  container-type: size;
+}
+
+/* ---------- Layout: two fixed portions ----------
+ * Row 1: the scene. Row 2: the bottom panel, a dialogue window of one fixed
+ * height for the whole story (--ow-panel). Neither changes size from line to
+ * line, menu to menu or era to era.
+ * - Talking (a line, a heading, a menu): the dialogue fills the window. The
+ *   window is tall enough for the longest dialogue and menu in the story;
+ *   anything longer (very large Text size) scrolls inside it.
+ * - Walking (the box shows the current goal, data-kind="hint"): the goal
+ *   buttons, and on touch screens the movement pad, appear inside the window
+ *   under the goal text. They do nothing while someone is talking (world.js
+ *   only moves the player when the box is idle), so they are hidden then. */
+.ow {
+  --ow-ink: #1b1612;
+  --ow-paper: #fbf6e9;
+  --ow-gold: #e2b85a;
+  /* Era tint, from the existing .ow[data-era] (world.js setEra): the speaker
+   * name and the box's inner rule use the on-paper accent. */
+  --ow-era: var(--era-prologue-on-paper);
+  --ow-edge: var(--space-3);
+  --ow-box-max: 48rem; /* the window's width on large screens, centred */
+  --ow-box-w: min(calc(100% - 2 * var(--ow-edge)), var(--ow-box-max));
+  --ow-inset: calc(var(--border-width) + var(--space-3)); /* controls inside the window */
+  /* Fits the story's longest dialogue (measured on a 360 px phone) and scales
+   * with Text size, but never takes more than 57% of the height. */
+  --ow-panel: min(calc(18rem * var(--text-scale)), 57cqh);
+  --ow-pad-btn: 2.5rem;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) calc(var(--ow-panel) + var(--ow-edge));
+  background: var(--ow-ink);
+  outline: none;
+}
+.ow[data-era="american"] { --ow-era: var(--era-american-on-paper); }
+.ow[data-era="bridge"]   { --ow-era: var(--era-bridge-on-paper); }
+.ow[data-era="japanese"] { --ow-era: var(--era-japanese-on-paper); }
+.ow[data-era="epilogue"] { --ow-era: var(--era-epilogue-on-paper); }
+/* Focus ring for the scene. It sits over the pixel art, so it is edged in ink
+ * on both sides: --color-focus keeps at least 3.4:1 (light) / 8.5:1 (dark)
+ * against that edge whatever is drawn underneath. */
+.ow:focus-visible .ow__frame::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 4px;
+  border: 3px solid var(--color-focus);
+  box-shadow: 0 0 0 2px var(--ow-ink), inset 0 0 0 2px var(--ow-ink);
+  pointer-events: none;
+}
+
+/* The scene: scaled as large as its area allows, never cropped or stretched.
+ * The canvas keeps its exact 256:176 shape (world.js maps clicks with it) and
+ * pixelated scaling; the space left over is the dark "bezel" around it. */
+.ow__frame {
+  grid-row: 1;
+  grid-column: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--ow-ink);
+  container-type: size;
+}
+.ow__canvas {
+  display: block;
+  width: min(100cqw, calc(100cqh * 256 / 176));
+  height: auto;
+  aspect-ratio: 256 / 176;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Area banner and dossier toast: small pixel signs over the scene. */
+.ow__banner,
+.ow__toast {
+  position: absolute;
+  z-index: 1;
+  top: var(--ow-edge);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--ow-ink);
+  background: var(--ow-paper);
+  color: var(--ow-ink);
+  font: var(--font-size-display-sm) / 1.6 var(--font-display);
+  text-transform: uppercase;
+  box-shadow: var(--pixel) var(--pixel) 0 0 rgb(0 0 0 / 0.5);
+  animation: ow-drop var(--duration-base) var(--ease) both;
+  pointer-events: none;
+}
+.ow__banner {
+  left: var(--ow-edge);
+  max-width: calc(100% - 2 * var(--ow-edge));
+}
+.ow__toast {
+  right: var(--ow-edge);
+  max-width: min(24rem, calc(100% - 2 * var(--ow-edge)));
+  background: var(--ow-gold);
+}
+
+@keyframes ow-drop {
+  from { transform: translateY(-8px); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+
+/* ---------- Goal buttons ("Go to …") ----------
+ * Inside the bottom window, at its bottom-right, while walking. On touch
+ * screens held upright they sit between the arrows and the A button. */
+.ow__hint {
+  grid-row: 2;
+  grid-column: 1;
+  justify-self: center;
+  align-self: end;
+  width: var(--ow-box-w);
+  margin-bottom: var(--ow-edge);
+  z-index: 3; /* above the window and the pad */
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: 0 var(--ow-inset) var(--ow-inset);
+  font: var(--font-size-sm) / 1.4 var(--font-ui);
+  pointer-events: none; /* clicks between the buttons reach the window */
+}
+.ow__hint-text {
+  margin: 0;
+  flex: 1 1 12rem;
+  font-weight: 600;
+}
+.ow__hint-goals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+/* The window is paper in both themes, so its controls use the fixed Explore
+ * palette, and the light theme's focus colour (4.84:1 on paper; the dark
+ * theme's would be about 2:1 here). */
+.ow-box,
+.ow__hint {
+  --color-focus: #1d6fb8;
+}
+.ow__hint-goals {
+  --color-surface: var(--ow-paper);
+  --color-surface-2: #efe6cf;
+  --color-text: var(--ow-ink);
+  --color-border: var(--ow-ink);
+  --color-shadow: var(--ow-ink);
+  --color-bevel-light: #ffffff;
+  --color-bevel-dark: #c9b994;
+}
+.ow__hint-goals .btn {
+  pointer-events: auto;
+  text-align: center; /* a long "Go to …" label wraps inside its button */
+}
+
+/* ---------- Dialogue window ----------
+ * Bottom-anchored, one fixed height, full width on phones and centred at
+ * --ow-box-max on large screens. Text on top, choices under it. */
+.ow-box {
+  grid-row: 2;
+  grid-column: 1;
+  z-index: 2;
+  position: relative;
+  justify-self: center;
+  width: var(--ow-box-w);
+  height: var(--ow-panel);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-height: 0;
+  margin: 0 0 var(--ow-edge);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3) var(--space-4) var(--space-5);
+  border: var(--border-width) solid var(--ow-ink);
+  background: var(--ow-paper);
+  color: var(--ow-ink);
+  /* Double-lined window plus a hard shadow, like a handheld RPG text box. */
+  box-shadow:
+    inset 0 0 0 var(--pixel) var(--ow-paper),
+    inset 0 0 0 calc(var(--pixel) + 2px) var(--ow-era),
+    calc(2 * var(--pixel)) calc(2 * var(--pixel)) 0 0 rgb(0 0 0 / 0.55);
+  font: 500 calc(var(--font-size-md) * 0.85) / 1.4 var(--font-body);
+  overflow-wrap: anywhere;
+}
+/* No ▼ to make room for (a menu is showing): use that space for the options. */
+.ow-box:has(> .ow-box__next[hidden]) {
+  padding-bottom: var(--space-3);
+}
+.ow-box[data-kind="hint"] {
+  color: #5b5247;
+  font-weight: 400;
+}
+.ow-box[data-kind="heading"] .ow-box__text {
+  font: var(--font-size-display-lg) / 1.5 var(--font-display);
+}
+.ow-box[data-kind="note"] .ow-box__text {
+  color: #5a4632;
+  font-weight: 400;
+}
+.ow-box__speaker {
+  grid-row: 1;
+  margin: 0 0 var(--space-2);
+  font: var(--font-size-display-sm) / 1.6 var(--font-display);
+  text-transform: uppercase;
+  color: var(--ow-era);
+}
+.ow-box__text {
+  grid-row: 2;
+  grid-column: 1;
+  margin: 0;
+  white-space: pre-wrap;
+}
+/* "▼ continue": in the window's bottom-right corner. Its row takes the space
+ * left under the text (only while it shows, so menus stay right under their
+ * prompt), and it is sticky, so it stays put even if a very long line scrolls. */
+.ow-box:has(> .ow-box__next:not([hidden])) {
+  grid-template-rows: auto auto 1fr;
+}
+.ow-box__next {
+  grid-row: 3;
+  justify-self: end;
+  align-self: end;
+  position: sticky;
+  bottom: 0;
+  margin: 0 calc(-1 * var(--space-3)) calc(-1 * var(--space-4)) 0;
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
+  border: 0;
+  background: transparent;
+  color: #c4402c;
+  font-size: var(--font-size-md);
+  cursor: pointer;
+  animation: ow-blink 1s steps(2) infinite;
+}
+:root[data-reduce-motion="true"] .ow-box__next { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ow-box__next { animation: none; } }
+
+@keyframes ow-blink {
+  50% { opacity: 0.25; }
+}
+
+/* Choices: a vertical menu under the text. The selected option is inverted
+ * (ink background, paper text) with a gold pixel cursor beside it. */
+.ow-box__menu {
+  grid-row: 4;
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-1) 0 0;
+  border-top: 2px dashed #c9b994;
+  display: grid;
+  gap: 0;
+}
+/* A menu with no line above it (e.g. right after loading a save): no rule, no gap. */
+.ow-box:has(> .ow-box__text:empty) .ow-box__menu {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.ow-box__choice {
+  position: relative;
+  width: 100%;
+  min-height: var(--tap-target);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-5);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ow-box__choice:hover,
+.ow-box__choice:focus-visible {
+  background: var(--ow-ink);
+  color: var(--ow-paper);
+  outline: none;
+}
+/* Pixel cursor (shape shared with .choice in components.css). */
+.ow-box__choice::before {
+  position: absolute;
+  left: var(--space-2);
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--ow-gold);
+  visibility: hidden;
+}
+.ow-box__choice:focus-visible::before,
+.ow-box__choice:hover::before {
+  visibility: visible;
+}
+
+/* While walking, the window keeps room at the bottom for the goal buttons
+ * (and the pad, below), so the goal text never runs under them. */
+.ow > .ow-box[data-kind="hint"] {
+  padding-bottom: calc(var(--tap-target) + var(--ow-inset) + var(--space-2));
+}
+/* While talking, the walking controls are hidden (they would do nothing). */
+.ow:has(> .ow-box:not([data-kind="hint"])) > .ow__hint {
+  display: none;
+}
+
+/* ---------- Touch controls: only on touch screens ----------
+ * Upright: inside the bottom window while walking. Sideways: on both sides of
+ * the scene, like a handheld console (see the end of the file). */
+.ow__pad {
+  display: none;
+}
+@media (pointer: coarse) {
+  .ow__pad {
+    grid-row: 2;
+    grid-column: 1;
+    justify-self: center;
+    align-self: end;
+    width: var(--ow-box-w);
+    margin-bottom: var(--ow-edge);
+    z-index: 3;
+    display: grid;
+    grid-template-columns: repeat(3, var(--ow-pad-btn)) 1fr calc(var(--ow-pad-btn) * 1.2);
+    grid-template-rows: repeat(3, var(--ow-pad-btn));
+    grid-template-areas:
+      ".    up   .     . ."
+      "left .    right . a"
+      ".    down .     . .";
+    gap: 2px;
+    padding: 0 var(--ow-inset) var(--ow-inset);
+    pointer-events: none; /* taps between the buttons reach the window */
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  .ow__pad-btn {
+    pointer-events: auto;
+  }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  .ow:has(> .ow-box:not([data-kind="hint"])) > .ow__pad {
+    display: none;
+  }
+  .ow > .ow-box[data-kind="hint"] {
+    padding-bottom: calc(3 * var(--ow-pad-btn) + 4px + var(--ow-inset) + var(--space-2));
+  }
+  /* Goal buttons in the pad's middle gap (left: three arrow columns; right: A). */
+  .ow__hint {
+    height: calc(3 * var(--ow-pad-btn) + 4px + var(--ow-inset));
+    justify-content: center;
+    padding:
+      0
+      calc(var(--ow-inset) + var(--ow-pad-btn) * 1.2 + var(--space-3))
+      var(--ow-inset)
+      calc(var(--ow-inset) + var(--ow-pad-btn) * 3 + 4px + var(--space-3));
+  }
+  .ow__hint-goals {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+  }
+  .ow__hint-goals .btn {
+    padding: var(--space-1) var(--space-2);
+    line-height: 1.1;
+    letter-spacing: 0;
+  }
+}
+.ow__pad-btn {
+  border: 3px solid var(--ow-ink);
+  border-radius: 0;
+  background: var(--ow-paper);
+  color: var(--ow-ink);
+  font: 700 var(--font-size-sm) / 1 var(--font-ui);
+  box-shadow: 3px 3px 0 0 rgb(0 0 0 / 0.5);
+}
+.ow__pad-btn:active { background: #efe6cf; translate: 2px 2px; box-shadow: none; }
+.ow__pad-btn--up { grid-area: up; }
+.ow__pad-btn--down { grid-area: down; }
+.ow__pad-btn--left { grid-area: left; }
+.ow__pad-btn--right { grid-area: right; }
+.ow__pad-btn--a {
+  grid-area: a;
+  align-self: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #c4402c;
+  color: #fff;
+}
+
+/* Short screens: smaller pad buttons and a tighter window. */
+@media (max-height: 44rem) {
+  .ow {
+    --ow-pad-btn: 2.25rem;
+  }
+}
+@media (max-height: 30rem) {
+  .ow {
+    --ow-edge: var(--space-2);
+  }
+  .ow-box {
+    padding: var(--space-2) var(--space-3) var(--space-4);
+    font-size: var(--font-size-sm);
+  }
+  .ow-box__next {
+    margin: 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) 0;
+  }
+}
+
+/* Touch screens held sideways: the pad sits beside the scene (arrows on the
+ * left, A on the right) and stays visible, so it doesn't take window space.
+ * The scene gets equal side margins so it is never covered. */
+@media (pointer: coarse) and (orientation: landscape) {
+  .ow {
+    --ow-pad-side: calc(var(--ow-edge) + 3 * var(--ow-pad-btn) + 4px + var(--space-3));
+  }
+  .ow__frame {
+    padding-inline: var(--ow-pad-side);
+  }
+  .ow__pad {
+    grid-row: 1;
+    align-self: center;
+    width: 100%;
+    margin: 0;
+    padding: 0 var(--ow-edge);
+  }
+}
+
+/* Large screens: roomier dialogue in a shorter window (wider lines need fewer
+ * rows). The layout itself stays the same. */
+@media (min-width: 60rem) {
+  .ow {
+    --ow-edge: var(--space-4);
+    --ow-panel: min(calc(16rem * var(--text-scale)), 40cqh);
+  }
+  .ow-box {
+    padding: var(--space-4) var(--space-5) var(--space-5);
+    font-size: var(--font-size-md);
+    line-height: 1.5;
+  }
+  .ow-box__menu {
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    gap: var(--space-1);
+  }
+  .ow-box__choice {
+    padding-block: var(--space-2);
+  }
+}

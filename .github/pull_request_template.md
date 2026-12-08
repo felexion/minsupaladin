@@ -21,7 +21,7 @@
 ## AI assistance
 
 - [ ] No AI coding agent was used.
-- [ ] An AI coding agent helped. I reviewed every changed line in GitHub Desktop, tested the result myself, and the agent ran no Git or GitHub commands ([AI agent rules](../docs/ai-agents.md)).
+- [ ] An AI coding agent helped. I reviewed every changed line in GitHub Desktop, tested the result myself, and the agent made no commits and didn't open this PR ([AI agent rules](../docs/ai-agents.md)).
 
 ## Checklist
 

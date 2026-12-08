@@ -1,7 +1,7 @@
 /* MINSUPaladin Service Worker — offline asset caching.
  * Bump CACHE_VERSION whenever any precached file changes so clients pick up the update.
  */
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v5';
 const CACHE_NAME = `minsupaladin-${CACHE_VERSION}`;
 
 /* The app shell is cached as './' only. Do not add './index.html': many static
@@ -12,6 +12,7 @@ const PRECACHE_URLS = [
   './css/tokens.css',
   './css/layout.css',
   './css/components.css',
+  './css/overworld.css',
   './js/vendor/ink-full.js',
   './js/main.js',
   './js/state.js',
@@ -19,6 +20,10 @@ const PRECACHE_URLS = [
   './js/mechanics/decreeAnalyzer.js',
   './js/mechanics/archivalBridge.js',
   './js/mechanics/sanctuaryMap.js',
+  './js/overworld/world.js',
+  './js/overworld/maps.js',
+  './js/overworld/scenes.js',
+  './js/overworld/sprites.js',
   './narrative/main.ink',
   './narrative/era1_american.ink',
   './narrative/bridge_1938.ink',

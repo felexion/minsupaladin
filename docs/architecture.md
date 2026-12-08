@@ -49,6 +49,10 @@ These are the agreements between roles. **Changing any of them affects other peo
 | `# speaker: Name` | `"…" # speaker: Norhaya` | `main.js` |
 | `# dossier: <id>` | `# dossier: act_787_1903` | `main.js` `unlock()` |
 | `# mechanic: <name> <dossier_id>` | `# mechanic: decree act_787_1903` | `main.js` `MECHANICS` |
+| `# walk: <target>` | `…at the long table. # walk: table` | `overworld/world.js` `present()`. Explore mode only: the story waits until the player walks to the target. Read mode ignores it. |
+| `# at: <target>` (inside a choice's brackets) | `* [Begin with Norhaya's family #at: norhaya]` | `overworld/world.js` `pick()`. Explore mode only: when **every** choice in the set has one, the player chooses by walking to that target. Otherwise the choices show as a menu. |
+
+Overworld targets are defined in `js/overworld/maps.js`: `norhaya`, `ramil`, `table`, `desk`, `recorder`, `maptable`, `shelves`, `boxes`, `plant`, `door`. Write the tag inside the brackets of a choice (`[text #at: x]`). A tag after the closing bracket attaches to the line after the choice, not to the choice.
 
 ### Shared ink variables
 
@@ -108,16 +112,30 @@ CI fails if a tag, link, or bridge points to an id that doesn't exist.
 
 `main.js` and the mechanics create elements with these classes. Restyle them freely, but don't rename them without updating the JS:
 
-`story__line`, `story__speaker`, `story__heading`, `story__note`, `story__divider`, `choice`, `panel`, `dossier-card*`, `badge`, `badge--draft`, `mechanic__intro`, `mechanic__actions`, `mechanic__feedback`, `clause*`, `bridge*`, `sanctuary*`.
+`story__line`, `story__speaker`, `story__heading`, `story__note`, `story__divider`, `choice`, `panel`, `dossier-card*`, `badge`, `badge--draft`, `mechanic__intro`, `mechanic__actions`, `mechanic__feedback`, `clause*`, `bridge*`, `sanctuary*`, `ow*` and `ow-box*` (overworld), `visually-hidden`.
+
+`main.js` sets `data-mode="explore"` or `data-mode="read"` on `#screen-story`. `css/overworld.css` uses it to hide the text log in Explore mode.
 
 ### Element ids used by JavaScript
 
-`#story`, `#choices`, `#status`, `#era-label`, `#screen-title`, `#screen-story`, `#mechanic-dialog`, `#mechanic-title`, `#mechanic-body`, `#dossier-dialog`, `#dossier-body`, `#settings-dialog`, `#settings-form`. Buttons are wired by `data-action` attributes.
+`#story`, `#choices`, `#status`, `#era-label`, `#screen-title`, `#screen-story`, `#overworld`, `#mechanic-dialog`, `#mechanic-title`, `#mechanic-body`, `#dossier-dialog`, `#dossier-body`, `#settings-dialog`, `#settings-form`. Buttons are wired by `data-action` attributes.
+
+## Overworld (Explore mode)
+
+Explore is the default play mode. It is a top-down pixel map of the present-day community archive, in the style of handheld RPGs. Players can switch to Read mode, the original text-only view, in Settings. The change applies at the next Begin or Load, and Read mode stays the accessible fallback.
+
+- **The story still drives everything.** `main.js` runs the same loop. In Explore mode, `advance()` gives each rendered line to `world.present()`, which shows it in the dialogue box, and gives choices to `world.pick()`. Before each mechanic, `runMechanic()` calls `world.goTo()` with the station from `MECHANIC_STATIONS` (decree → `desk`, archive → `table`, sanctuary → `maptable`).
+- **Non-combat.** Documents and mechanics take the place of encounters. Nothing on the map can be fought.
+- **The archive and memory scenes.** The story is framed in the present-day archive. When a scene heading listed in `js/overworld/scenes.js` is shown, the map fades into a memory scene of that moment (for example the 1899 river landing or the 1934 polling place), and the player walks to its point of interest before the scene's lines continue. The map fades back to the archive at a heading with no scene, or when the story needs an archive target (a mechanic station, `# walk: table`, `# at: norhaya`). A scene's `headings` must match the ink heading text exactly, and its targets must not reuse archive target names. Saves store the current map as `overworld.map`. In the archive, era themes change the light: rain, amber, overcast, night with lamps, and morning (`ERA_LIGHT` in `sprites.js`). Scenes are lit with a softened era tint.
+- **Scenes are drafts.** Scene buildings, people and objects are generic placeholders with no Maguindanaon or Manobo house style, dress or motif. Historical figures are named only on notices, newspapers and signs, never as walking characters. Scene text follows the sources in `docs/research/verification-gec110-2026-12-08.md`.
+- **Art is placeholder and drawn in code** (`js/overworld/sprites.js`). There are no image files. Cultural detail needs consultant review before anyone adds it.
+- **Controls.** Arrow keys or WASD walk, and Space, Enter or Z talks or continues. Players can also click or tap a spot to walk there, or use the "Go there" buttons, which walk automatically. Touch screens get a D-pad. The dialogue box reads each line to screen readers once (`aria-live`), and Reduce motion turns off the typewriter, the bobbing marker and the rain.
+- **Files.** `world.js` has the engine, input, dialogue box and path finding. `maps.js` has the archive's tile grid, people, targets and examine text. `scenes.js` has the memory scenes. `sprites.js` has the pixel art and era light.
 
 ## Saves
 
 - **Where:** `localStorage`, under keys `minsupaladin:save:auto`, `minsupaladin:save:manual`, and `minsupaladin:settings`.
-- **What:** each save stores the ink state, unlocked dossiers, mechanic results, a mechanic that was open (so it reopens after loading), and the last 30 lines of text.
+- **What:** each save stores the ink state, unlocked dossiers, mechanic results, a mechanic that was open (so it reopens after loading), and the last 30 lines of text. In Explore mode it also stores two optional fields: `overworld` (`{ x, y, dir, map }`, the player's position and the archive or memory scene they are in) and `overworldQueue` (lines not yet shown in the dialogue box, which replay after loading). Saves without these fields still load, so `SAVE_VERSION` stays at 1.
 - **When the shape changes:** bump `SAVE_VERSION` in `js/state.js` and add a step to `migrate()`.
 - **When the story changes:** old saves may not load. The game says so instead of crashing.
 
