@@ -44,7 +44,32 @@ That July, voters chose delegates to write a constitution. Historians say it was
         "Mostly it was busy with other things," Ramil says. "Roads, farms, settlers. We were not at the top of the list."
     }
 -
-{lens == "moro": -> datu_title | -> settlers}
+{lens == "moro": -> assembly_1935 | -> settlers}
+
+// DRAFT scene from the GEC110 readings (added 2026-12-08, second pass).
+// Source: Gowing, "Moros under the Commonwealth Government" (GEC110 p. 107):
+// at the 1934 convention, Tomas Cabili argued against naming particular languages
+// in the literacy rule for voting, fearing Arabic (which many Moros could read and
+// write) would not count; Moros voted "with more enthusiasm" in the September 1935
+// Assembly election; in Cotabato, Datu Sinsuat Balabaran defeated Datu Minandang
+// Piang; Gowing suggests Moro voters rejected candidates tied to Christian Filipino
+// politicians, and notes that Piang favored abolishing Muslim religious courts.
+// Gowing says this only "is possible", so the scene keeps it as one family's view.
+// TODO(research): check the 1935 Cotabato result and the literacy debate in the
+// convention record or another source. The uncle is a placeholder.
+= assembly_1935
+1935 — The second vote # heading
+Norhaya unfolds a sample ballot. In the margin, someone has practiced writing a name in Arabic script. # speaker: Norhaya
+"My great-grandfather could read and write," she says. "In Arabic script, not in English. At the convention, one delegate argued that the voting rules should not name particular languages, so that kind of reading would still count."
+In September 1935, voters chose members of the new National Assembly. In Cotabato, one of the datus who had gone to the convention lost. Historians think many Moro voters turned away from candidates who were close to Christian Filipino politicians. # note
+* [Ask who the family voted for]
+    "My great-grandfather's brother explained it at dinner," Norhaya says. "He said the man who lost wanted to close our religious courts. 'He speaks well in Manila,' he said. 'But who is he speaking for?'"
+    "Others in the family liked the man who lost. They said he knew how Manila works. They were outvoted, at least at that dinner."
+* [Ask whether one vote could change anything]
+    "Three men in the Assembly came from the Muslim provinces," Norhaya says. "Three voices, in a room full of others. The family knew that. They voted anyway."
+-
+Placeholder family. The election result and the delegate's argument are recorded by historians and still need to be checked against the originals. # note
+-> datu_title
 
 // Source: Gowing, "Moros under the Commonwealth Government" (GEC110 pp. 109-110):
 // Quezon's September 1938 memorandum, the end of official recognition of datu
