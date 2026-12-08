@@ -8,7 +8,11 @@
  *   - choices whose tags all carry `# at: <target>` are made by walking to a
  *     person or object; other choices appear as a menu in the dialogue box;
  *   - main.js calls goTo() before each mechanic so the player walks to its
- *     station (reading desk, long table, map table) to open it.
+ *     station (reading desk, long table, map table) to open it;
+ *   - a scene heading listed in scenes.js fades the map into a memory scene of
+ *     that moment, and the player walks to its point of interest. The map fades
+ *     back to the archive at a heading with no scene, or when the story needs an
+ *     archive target (a mechanic station, `# walk: table`, `# at: norhaya`).
  *
  * Controls: arrow keys / WASD to walk, Space / Enter / Z to talk or continue,
  * click or tap a spot to walk there. The hint bar has a "Go there" button
@@ -19,12 +23,22 @@
 import { ARCHIVE, TILE, SOLID_TILES, validateMap } from './maps.js';
 import { buildCharacter, drawTile, drawWindowGlass, drawMarker, ERA_LIGHT } from './sprites.js';
 import { OverworldEffects } from './effects.js';
+import { sceneForHeading, sceneById } from './scenes.js';
 
 const VIEW_W = 16 * TILE; // 256 × 176: a handheld-console sized view
 const VIEW_H = 11 * TILE;
 const STEP_MS = 170; // time to walk one tile
 const TURN_GRACE_MS = 90; // a quick tap turns in place instead of stepping
 const TYPE_MS = 22; // typewriter speed per character
+const FADE_MS = 260; // fade to and from a memory scene
+const ARCHIVE_LABEL = 'The community archive, seen from above. Use the arrow keys to walk and Space to talk, or use the Go there buttons.';
+const CONTROLS_LABEL = 'Use the arrow keys to walk and Space to talk, or use the Go there buttons.';
+
+/** Mixes two #rrggbb colours. */
+const mixHex = (a, b, t) => '#' + [1, 3, 5].map((i) => {
+  const v = Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t);
+  return v.toString(16).padStart(2, '0');
+}).join('');
 
 const DIRS = {
   up: { dx: 0, dy: -1, opposite: 'down' },
@@ -48,15 +62,17 @@ export class Overworld {
   constructor(root, { reduceMotion = false } = {}) {
     this.root = root;
     this.map = ARCHIVE;
-    Object.assign(this, validateMap(this.map));
-    this.fx = new OverworldEffects(this.map, this.width, this.height);
+    // The lighting effects (windows, lamps, dust) belong to the archive room only.
+    const archive = validateMap(ARCHIVE);
+    this.fx = new OverworldEffects(ARCHIVE, archive.width, archive.height);
+    this.archiveTargets = new Set([...Object.values(ARCHIVE.tileTargets), ...ARCHIVE.entities.flatMap((e) => e.targets)]);
+    this.fade = 0; // 0 = clear, 1 = black, while switching maps
     this.reduceMotion = reduceMotion;
     this.active = false;
     this.era = 'prologue';
     this.time = 0;
 
     this.player = { x: 0, y: 0, dir: 'down', moving: null, steps: 0, sprites: buildCharacter('player') };
-    this.entities = this.map.entities.map((e) => ({ ...e, home: e.dir, sprites: buildCharacter(e.palette), nextTurn: 0 }));
     this.held = [];
     this.tap = null;
     this.turnedAt = 0;
@@ -70,8 +86,8 @@ export class Overworld {
     this.examining = false;
 
     this.#buildDom();
-    this.#buildTargets();
     this.#bindInput();
+    this.#loadMap(ARCHIVE);
     this.setEra('prologue');
   }
 
@@ -79,11 +95,10 @@ export class Overworld {
 
   /** Shows the overworld and places the player. Drops any unfinished prompt from a previous game. */
   start(saved) {
-    const { start } = this.map;
+    this.#loadMap((saved?.map && sceneById(saved.map)) || ARCHIVE);
+    this.fade = 0;
     const ok = saved && Number.isInteger(saved.x) && Number.isInteger(saved.y) && this.#walkable(saved.x, saved.y);
-    Object.assign(this.player, ok ? { x: saved.x, y: saved.y, dir: DIRS[saved.dir] ? saved.dir : 'up' } : { ...start });
-    this.player.moving = null;
-    this.entities.forEach((e) => { e.dir = e.home; });
+    if (ok) Object.assign(this.player, { x: saved.x, y: saved.y, dir: DIRS[saved.dir] ? saved.dir : 'up' });
     this.path = [];
     this.gate = null;
     this.worldChoices = null;
@@ -112,6 +127,8 @@ export class Overworld {
   setEra(era) {
     this.era = ERA_LIGHT[era] ? era : 'prologue';
     this.light = ERA_LIGHT[this.era];
+    // Memory scenes are outdoors: the era tint, softened, instead of the room's light map.
+    this.outdoorTint = mixHex(this.light.tint, '#ffffff', 0.35);
     this.root.dataset.era = this.era;
     this.#renderTiles();
     this.fx.setEra(this.era, this.light);
@@ -123,7 +140,7 @@ export class Overworld {
 
   /** Position to store in the save. */
   snapshot() {
-    return { x: this.player.x, y: this.player.y, dir: this.player.dir };
+    return { x: this.player.x, y: this.player.y, dir: this.player.dir, map: this.map.id };
   }
 
   /** Shows a short notice over the map, e.g. "New dossier: …". */
@@ -142,13 +159,30 @@ export class Overworld {
    */
   async present(entry) {
     if (entry.kind === 'divider') return;
-    if (entry.kind === 'heading') this.#banner(entry.text);
+    let visit = null;
+    if (entry.kind === 'heading') {
+      const scene = sceneForHeading(entry.text);
+      const next = scene ?? ARCHIVE;
+      if (next !== this.map) {
+        await this.#switchMap(next);
+        if (scene) this.toast('Memory scene. Draft: placeholder art.');
+      }
+      visit = scene?.visit ?? null; // also after loading a save made inside the scene
+      this.#banner(entry.text);
+    }
     await this.#say(entry);
+    if (visit) {
+      await this.goTo(visit.target, visit.hint);
+      // Reaching the spot opens the gate, so show what is there (the notice, the newspaper…).
+      const seen = this.map.examine[visit.target];
+      if (seen) await this.#say({ text: seen.text, speaker: seen.speaker, kind: 'line' });
+    }
     if (entry.walk) await this.goTo(entry.walk);
   }
 
   /** Waits until the player reaches `target` and presses the action key. */
-  goTo(target, text) {
+  async goTo(target, text) {
+    if (!this.targets.has(target) && this.#belongsToArchive(target)) await this.#switchMap(ARCHIVE);
     if (!this.targets.has(target)) {
       console.warn(`[overworld] Unknown walk target "${target}" — skipped.`);
       return Promise.resolve();
@@ -164,8 +198,9 @@ export class Overworld {
    * Lets the player make an ink choice. Resolves with the chosen choice object.
    * @param {{ index: number, text: string, tags?: { key: string, value: string|true }[] }[]} choices
    */
-  pick(choices) {
+  async pick(choices) {
     const at = (c) => c.tags?.find((t) => t.key === 'at' && typeof t.value === 'string')?.value;
+    if (choices.length && choices.every((c) => this.#belongsToArchive(at(c)))) await this.#switchMap(ARCHIVE);
     const placed = choices.length > 0 && choices.every((c) => this.targets.has(at(c)));
     if (!placed) return this.#menu(choices.map((c) => ({ text: c.text, value: c })), this.lastSaid);
 
@@ -182,6 +217,56 @@ export class Overworld {
     });
   }
 
+  /* ---------- Maps (the archive and the memory scenes) ---------- */
+
+  /** True when `target` is an archive target and the player is in a memory scene. */
+  #belongsToArchive(target) {
+    return this.map !== ARCHIVE && Boolean(target) && !this.targets.has(target) && this.archiveTargets.has(target);
+  }
+
+  #loadMap(map) {
+    this.map = map;
+    Object.assign(this, validateMap(map));
+    this.entities = map.entities.map((e) => ({ ...e, home: e.dir, sprites: buildCharacter(e.palette), nextTurn: 0 }));
+    this.#buildTargets();
+    this.#renderTiles();
+    this.canvas.setAttribute('aria-label', map === ARCHIVE ? ARCHIVE_LABEL : `${map.description} ${CONTROLS_LABEL}`);
+    Object.assign(this.player, { ...map.start, moving: null });
+    this.path = [];
+    this.afterPath = null;
+    this.held = [];
+    this.tap = null;
+  }
+
+  /** Fades out, swaps the map, fades in. Instant with Reduce motion. */
+  async #switchMap(map) {
+    this.gate = null;
+    this.worldChoices = null;
+    this.#setHint(null);
+    const animate = this.active && !this.reduceMotion && !document.hidden;
+    if (animate) await this.#fadeTo(1);
+    this.#loadMap(map);
+    if (animate) await this.#fadeTo(0);
+    else this.fade = 0;
+  }
+
+  #fadeTo(level) {
+    return new Promise((resolve) => {
+      const from = this.fade;
+      const t0 = performance.now();
+      const step = (now) => {
+        const k = Math.min(1, (now - t0) / FADE_MS);
+        this.fade = from + (level - from) * k;
+        if (k < 1 && this.active) requestAnimationFrame(step);
+        else {
+          this.fade = level;
+          resolve();
+        }
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
   /* ---------- DOM ---------- */
 
   #buildDom() {
@@ -193,7 +278,7 @@ export class Overworld {
     const frame = el('div', 'ow__frame');
     const canvas = el('canvas', 'ow__canvas', { width: VIEW_W, height: VIEW_H });
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', 'The community archive, seen from above. Use the arrow keys to walk and Space to talk, or use the Go there buttons.');
+    canvas.setAttribute('aria-label', ARCHIVE_LABEL);
     const banner = el('p', 'ow__banner', { hidden: true });
     const toast = el('p', 'ow__toast', { hidden: true });
     toast.setAttribute('role', 'status');
@@ -575,7 +660,7 @@ export class Overworld {
     this.time += dt;
     this.#update(now, dt);
     const [px, py] = this.#pixelPos(this.player);
-    this.fx.update(dt, this.time, { x: px + TILE / 2, y: py + TILE / 2, tx: this.player.x, ty: this.player.y, steps: this.player.steps }, this.reduceMotion);
+    if (this.map === ARCHIVE) this.fx.update(dt, this.time, { x: px + TILE / 2, y: py + TILE / 2, tx: this.player.x, ty: this.player.y, steps: this.player.steps }, this.reduceMotion);
     this.#draw();
     requestAnimationFrame(this.#frame);
   };
@@ -673,15 +758,17 @@ export class Overworld {
     ctx.clearRect(0, 0, VIEW_W, VIEW_H);
     ctx.drawImage(this.tileLayer, -cam, 0);
 
-    // Windows: the view outside (parallax scenery from effects.js), then the weather.
-    const playerX = ppx + TILE / 2;
-    this.map.rows.forEach((row, y) => [...row].forEach((ch, x) => {
-      if (ch !== 'o') return;
-      const view = (vx, vy, w, h) => this.fx.drawWindowView(ctx, vx, vy, w, h, x * TILE + 3, playerX, this.time, this.reduceMotion);
-      drawWindowGlass(ctx, x * TILE - cam, y * TILE, this.light, this.time, this.reduceMotion, view);
-    }));
-
-    this.fx.drawFlecks(ctx, cam);
+    const indoors = this.map === ARCHIVE;
+    if (indoors) {
+      // Windows: the view outside (parallax scenery from effects.js), then the weather.
+      const playerX = ppx + TILE / 2;
+      this.map.rows.forEach((row, y) => [...row].forEach((ch, x) => {
+        if (ch !== 'o') return;
+        const view = (vx, vy, w, h) => this.fx.drawWindowView(ctx, vx, vy, w, h, x * TILE + 3, playerX, this.time, this.reduceMotion);
+        drawWindowGlass(ctx, x * TILE - cam, y * TILE, this.light, this.time, this.reduceMotion, view);
+      }));
+      this.fx.drawFlecks(ctx, cam);
+    }
 
     // People, back to front.
     const people = [...this.entities, p].sort((a, b) => this.#pixelPos(a)[1] - this.#pixelPos(b)[1]);
@@ -696,11 +783,18 @@ export class Overworld {
       drawn.push({ sprite, x, y: y - 3 });
     }
 
-    // Era light (light map, contact shadows, lamps), rim light, dust, then post-processing.
-    this.fx.drawLighting(ctx, cam, this.time, this.reduceMotion);
-    this.fx.drawRims(ctx, drawn, cam);
-    this.fx.drawMotes(ctx, cam);
-    this.fx.applyPost(ctx);
+    if (indoors) {
+      // Era light (light map, contact shadows, lamps), rim light, dust.
+      this.fx.drawLighting(ctx, cam, this.time, this.reduceMotion);
+      this.fx.drawRims(ctx, drawn, cam);
+      this.fx.drawMotes(ctx, cam);
+    } else {
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.fillStyle = this.outdoorTint;
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    this.fx.applyPost(ctx); // bloom, vignette and era grading work on any map
 
     // "!" over whatever the story is waiting for.
     const bob = this.reduceMotion ? 0 : Math.round(Math.sin(this.time / 180) * 1.5);
@@ -709,6 +803,11 @@ export class Overworld {
       if (!t) continue;
       const spots = t.tiles.length ? [this.#topCentre(t.tiles)] : t.entities.map((e) => [e.x, e.y - 1]);
       for (const [mx, my] of spots) drawMarker(ctx, Math.round(mx * TILE + TILE / 2 - cam), Math.round(my * TILE - 2 + bob));
+    }
+
+    if (this.fade > 0) {
+      ctx.fillStyle = `rgb(14 11 9 / ${this.fade})`;
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
     }
   }
 
