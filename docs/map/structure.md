@@ -3,9 +3,9 @@
 This is the plan for the SVG's `<g>` layers and their ids, written before the map is redrawn from the sources in [`assets/maps/SOURCES.md`](../../assets/maps/SOURCES.md).
 
 - Owner: Rizza Mae Wagas Colis (SVG Map & Spatial UI Developer)
-- Branch: `docs/map-sources-and-layers`
+- Branch: `docs/map-tokens-and-extent` (first version: `docs/map-sources-and-layers`, merged)
 - Status: Draft. Items marked `TODO(...)` are waiting on the person named.
-- Last updated: 2026-12-03
+- Last updated: 2026-12-07
 
 ---
 
@@ -35,7 +35,36 @@ These come from how `sanctuaryMap.js` loads the file and from `docs/architecture
 7. **Nothing loaded from outside the file:** no `<script>`, no external images, no web fonts. The game makes no requests to outside servers, and the Service Worker caches the SVG for offline play.
 8. **Labels stay real `<text>`, not outlines.** Real text is smaller and screen-readable. In QGIS's SVG export options, choose to always export text as text objects. The default turns text into outlines.
 9. **File size under ~150 KB** (role guide, rule 4). Simplify paths, and strip editor metadata (`inkscape:*`, `sodipodi:*`). **When you optimize with SVGOMG or SVGO, turn off the option that cleans up or minifies ids.** It would rename or delete the ids in §5.
-10. **Colors come from `css/tokens.css`** and must work in dark mode (role guide, rule 6). The SVG is inserted inline, so fills can use CSS variables with a fallback for viewing the file on its own, for example `fill="var(--token-name, #hex)"`. `TODO(rizza): map each layer to a token after reading tokens.css.`
+10. **Colors come from `css/tokens.css`** and must work in dark mode (role guide, rule 6). Each shape keeps a plain hex `fill`/`stroke` in the file, so it still looks right when opened on its own. Because the SVG is inserted inline, `.sanctuary__*` rules in `css/components.css` override those values with tokens, and the colors switch with `prefers-color-scheme`. Don't write `fill="var(…)"` in the file: as far as we know, `var()` is not valid in SVG presentation attributes. `TODO(rizza): confirm this in the sandbox.` The token for each layer is in §2.1.
+
+---
+
+### 2.1 Layer colors (rule 10)
+
+The CSS that applies these tokens (rule 10) is not part of this card.
+
+Contrast was computed with the WCAG 2.x relative-luminance formula, from the values in `css/tokens.css` as of 2026-12-07. Thresholds: text ≥ 4.5:1 (SC 1.4.3); boundaries, markers and other meaningful graphics ≥ 3:1 against what is behind them (SC 1.4.11). Inactive (locked, non-chosen) markers are exempt under SC 1.4.11.
+
+`TODO(rizza): spot-check at least three ratios in a contrast checker (for example WebAIM) before the PR.`
+
+| Layer / id | Token | Light | Dark | Contrast (light / dark) | Status |
+| --- | --- | --- | --- | --- | --- |
+| Sea: `map_sea`, `#sea` | `--color-surface-2` (interim) | `#ebe3d3` | `#2a261f` | Background layer: nothing to measure. Matches the `.sanctuary__map` background | **Requested from Clark:** a sea color (for example `--color-map-sea`). The interim value is neutral, not water |
+| Land fill: `map_land_*`, `#mindanao` | `--color-surface` (interim) | `#fffaf0` | `#1e1b16` | vs sea: 1.23 / 1.14 (**too low to tell land from sea by fill**) | **Requested from Clark:** a land color (for example `--color-map-land`) |
+| Coastline stroke (on `map_land_*`) | `--color-text-muted` | `#5b5247` | `#b2a896` | vs land: 7.36 / 7.30; vs sea: 6.00 / 6.40 | Passes. Until Clark's colors exist, the coastline is what separates land from sea |
+| Water: `#pulangi`, `#marsh`, rivers and lakes in `map_rivers` | none | — | — | — | **Requested from Clark:** a water color (for example `--color-map-water`), ≥ 3:1 against land in both themes. No interim: `--color-focus` is the only blue and is reserved for focus |
+| Uplands / hills pattern: `#uplands`, `#hills` | `--color-border` (interim) | `#cfc3ad` | `#3d372d` | vs land: 1.67 / 1.46 | Passes **only if the pattern is decorative**. `TODO(rizza): confirm.` If it marks where upland shelters can be, it needs ≥ 3:1: **requested from Clark** (for example `--color-map-upland`). `--color-text-muted` passes (7.36 / 7.30) but is too heavy for a fill pattern |
+| Region boundaries: `map_regions`, `era_*_regions` | `--color-text-muted` (dashed) | `#5b5247` | `#b2a896` | vs land: 7.36 / 7.30; vs sea: 6.00 / 6.40 | Passes |
+| Era routes and shelters: `era_<era>_routes`, `era_<era>_shelters` | `--era-<current_era>` (e.g. `--era-japanese`) | japanese `#7a2e2e` | japanese `#d07b7b` | vs land, japanese: 8.94 / 5.56. All five era tints: ≥ 5.75 light, ≥ 5.56 dark | Passes. Open / strained / closed must differ by more than color (solid, dashed, crossed), like the marker |
+| Labels: `map_labels`, `era_*_labels` | `--color-text` | `#1f1b16` | `#ece5d8` | vs land: 16.46 / 13.70; vs sea: 13.42 / 12.01 | Passes. Add a halo (`paint-order: stroke`, stroke `--color-surface`) so labels stay readable where they cross boundaries or routes |
+| Attribution (OSM, COD-AB credit) | `--color-text-muted` | `#5b5247` | `#b2a896` | vs sea: 6.00 / 6.40; vs land: 7.36 / 7.30 | Passes |
+| Site marker, default: fill | `--color-accent-2` | `#c9962c` | `#e2b85a` | vs land: 2.56 / 9.18; vs sea: 2.09 / 8.05 | Passes **because of the outline** in light mode (fill alone fails 3:1) |
+| Site marker, default: outline | `--color-text` | `#1f1b16` | `#ece5d8` | vs land: 16.46 / 13.70 | Passes |
+| Site marker, focused: separate ring | `--color-focus` | `#1d6fb8` | `#7ab8f0` | vs land: 5.02 / 8.13; vs sea: 4.10 / 7.12 | Passes **only with a gap** between ring and marker. Against the marker fill it is 1.96 / 1.13 (accent-2) and 1.13 / 1.25 (accent) |
+| Site marker, selected: fill | `--color-accent` | `#a34a28` | `#e08a62` | vs land: 5.66 / 6.52; vs sea: 4.61 / 5.72 | Passes. Also shown by larger radius, thick ring, check mark and bold label (not color alone) |
+| Site marker, selected: thick ring | `--color-text` | `#1f1b16` | `#ece5d8` | vs land: 16.46 / 13.70 | Passes |
+| Site marker, selected: check mark | `--color-surface` | `#fffaf0` | `#1e1b16` | vs accent fill: 5.66 / 6.52 | Passes. Don't use `--color-text` for the check: 2.91 / 2.10 on accent fails |
+| Site marker, locked (after **Shelter here**) | chosen: selected tokens + lock icon in `--color-surface`; others: unchanged, reduced emphasis | — | — | Chosen: as selected. Others: exempt (inactive) | Passes. Styled by `[aria-disabled="true"]`, which `finish()` already sets: no JS change |
 
 ---
 
@@ -126,7 +155,7 @@ Order matters: in SVG, later elements draw on top.
 ## 6. Showing the right era
 
 - **Today:** `sanctuaryMap.js` shows the whole SVG and hides nothing. The only map dossier is in the `japanese` era. So the file ships with `era_japanese` visible and every other era group set to `display="none"`. This works with **no JS change**.
-- **Later:** the mechanic already receives the map dossier as `ctx.dossier`, and every dossier has an `era` field (Dossier schema). So `sanctuaryMap.js` can show `#era_${dossier.era}` and hide the other era groups, with **no change to `js/main.js` or the mechanic interface**. The map-rendering part of `sanctuaryMap.js` is shared between Rizza and the Mechanics Developer (role guide, "You own"). `TODO(rizza + mechanics dev): agree before implementing.`
+- **Later:** the mechanic already receives the map dossier as `ctx.dossier`, and every dossier has an `era` field (Dossier schema). So `sanctuaryMap.js` can show `#era_${dossier.era}` and hide the other era groups, with **no change to `js/main.js` or the mechanic interface**. The map-rendering part of `sanctuaryMap.js` is shared between Rizza and the Mechanics Developer (role guide, "You own"). `TODO(rizza + dawn): agree before implementing.` Status 2026-12-07: era switching isn't covered in `docs/mechanics/sanctuary-map.md` yet. Raise it with Dawn once her current `sanctuaryMap.js` work is merged.
 
 ---
 
@@ -155,8 +184,12 @@ WCAG 2.2 SC 2.5.8 (Target Size, Minimum) requires pointer targets of at least 24
 - So the dots pass only through the spacing exception: site centres must be **at least 40 viewBox units apart** (24 px ÷ 0.6).
 - Re-check this once the new site coordinates are set. If sites end up closer than that, use the role guide's options: pinch-zoom, or a zoomed inset for dense areas. The dot size is set in the shared map-rendering code of `sanctuaryMap.js`.
 - **The team target is stricter: 44 × 44 px** (Sanctuary Map design note, Dawn, Accessibility section). That is WCAG SC 2.5.5, level AAA, which has no spacing exception. On a phone, a 44 px target needs a hit radius of about 37 viewBox units. `town_kin` and `marsh` are only about 58 units apart, so their targets would overlap.
-- **Proposed solution:** always show the sites as a list of buttons, each at least 44 × 44 px, next to the map, reusing Dawn's map-failure fallback list. SC 2.5.5 accepts an equivalent control on the same page that meets the size, so the map dots can stay small. `TODO(rizza + dawn): agree.`
-- Selected sites must be shown by more than color (role guide). This is part of the Milestone 1 "better site marker" task, not this plan.
+- **Decision (agreed with Dawn, December 2026):** the site list is always shown next to the map, not only when the map fails. SC 2.5.5 accepts an equivalent control on the same page that meets the size, so the map dots can stay small. Recorded in `docs/mechanics/sanctuary-map.md` ("Site list beside the map"). In code: `ALWAYS_SHOW_LIST = true` in `sanctuaryMap.js`.
+  - List buttons use `.btn`, which has `min-height: var(--tap-target)`.
+  - Rizza owns the layout and styles of `.sanctuary__list` and `.sanctuary__option`. `.sanctuary__option` has no `[aria-pressed="true"]` style yet. `TODO(rizza): add one in a later card; not part of this one.`
+- **Still to do (Rizza):** arrow-key movement between markers, as expected for a radio group (`docs/mechanics/sanctuary-map.md` §6). Not part of this card.
+- **Marker states:** default, focused, selected, and **locked** after **Shelter here** (the design note locks the map and list). Selected and locked must each be shown by more than color (role guide). They are prototyped in `sandbox.html` (not committed); screenshots are in the PR. Colors: §2.1.
+- **Proposed marker markup (needs Dawn's agreement):** a `<g class="sanctuary__site" role="radio" …>` placed with `transform="translate(x y)"`, holding the circle, an icon (`aria-hidden="true"`) and a visible `<text>` label, instead of a bare `<circle>`. This lets the label and icon share the marker's states and click target. `TODO(rizza + dawn): agree after Dawn's current sanctuaryMap.js work is merged.`
 
 ---
 
@@ -174,3 +207,5 @@ WCAG 2.2 SC 2.5.8 (Target Size, Minimum) requires pointer targets of at least 24
 | Sanctuary sites | Runtime only (`sanctuary-sites`), from `data/dossiers.json` |
 
 `TODO(narrative): confirm whether the prologue needs any map content. The slot exists either way.`
+
+
