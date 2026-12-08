@@ -562,24 +562,39 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--space-4);
 }
-.bridge__column h3 {
+.bridge__column {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.bridge__column legend {
   margin: 0 0 var(--space-3);
+  padding: 0;
   font: var(--font-size-display-sm) / 1.6 var(--font-display);
   text-transform: uppercase;
   color: var(--color-text-muted);
 }
 .bridge__doc {
   width: 100%;
+  min-height: var(--tap-target);
   margin-bottom: var(--space-3);
   justify-content: flex-start;
   text-align: left;
   text-transform: none;
   letter-spacing: 0;
   font-weight: 500;
+  line-height: 1.35;
 }
 .bridge__doc[aria-pressed="true"] {
   border-color: var(--color-focus);
   background: var(--color-surface-2);
+  font-weight: 600;
+}
+.bridge__doc:focus-visible,
+.bridge__links button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 .bridge__links {
   list-style: none;
@@ -589,12 +604,45 @@
   font-size: var(--font-size-sm);
 }
 .bridge__links li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  display: grid;
   gap: var(--space-2);
   padding: var(--space-2) 0;
   background: repeating-linear-gradient(90deg, var(--color-text-muted) 0 8px, transparent 8px 16px) bottom / 100% 2px no-repeat;
+}
+.bridge__link-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+.bridge__link-row .btn {
+  min-height: var(--tap-target);
+}
+.bridge__why {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  line-height: 1.45;
+}
+.bridge__why p {
+  margin: 0;
+}
+.bridge__why-label {
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.bridge__hint {
+  margin: var(--space-3) 0 0;
+  font: var(--font-size-sm) / 1.4 var(--font-ui);
+  color: var(--color-text-muted);
+}
+.bridge__status > .mechanic__feedback {
+  margin: var(--space-4) 0 0;
 }
 @media (max-width: 34rem) {
   .bridge { grid-template-columns: 1fr; }
