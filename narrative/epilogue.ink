@@ -9,9 +9,11 @@ Epilogue # heading
 The rain has stopped. The archive boxes are scanned, labeled, and stacked by the door.
 Norhaya and Ramil read your catalog notes. # walk: table
 {
-- understanding >= 5:
+// Thresholds raised from 5 and 3 on 2026-12-08 (Lead Developer), after the
+// GEC110 scenes raised the highest score to 13 (Moro) and 10 (Manobo).
+- understanding >= 8:
     "You listened first," Ramil says. "That is rarer than you think."
-- understanding >= 3:
+- understanding >= 5:
     "You're starting to hear the voices under the paperwork," Norhaya says.
 - else:
     "There's more to hear," Norhaya says. "Come back. The boxes aren't going anywhere."

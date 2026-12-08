@@ -52,6 +52,30 @@ Another will take her household inland, where the guerrillas are. "If we stay, w
 -
 "After the war, people still voted for some of the leaders who stayed," Norhaya says. "They understood why. That is not the story people expect."
 Placeholder elders, written for the game. The two choices follow patterns historians describe across Moro communities. # note
+-> era2_japanese.neighbors
+
+// DRAFT scene from the GEC110 readings (added 2026-12-08, second pass).
+// Source: Gowing, "The Japanese Occupation and Its After-Effects" (GEC110 p. 116):
+// in the first months, before guerrilla commands were organized, law and order
+// collapsed; there were attacks on isolated Christian settlers and revenge on
+// innocent Moros, and also "instances of Moros protecting Christian Filipinos
+// from marauders" and Muslim-Christian cooperation "in the face of common suffering".
+// Violence stays off-screen. The settler family and the letter are placeholders.
+// It ties back to the settler and land-claim lines in bridge_1938.ink.
+= neighbors
+Under the elders' page is a second sheet, in the same hand. # speaker: Norhaya
+"In the first weeks, there was no law at all. Armed men raided the lonely farms. The settler family from the homestead by the road came to our house at night, with their children. We hid them in the rice store until the men had gone."
+"Settlers?" you ask. "The same people who took up land near the river?"
+"Maybe the same family," Norhaya says. "Maybe the ones on the next plot. She does not say."
+* [Ask whether everyone in the house agreed]
+    ~ understanding += 1
+    Norhaya reads on. "My great-grandfather's cousin was angry. He still remembered the land claim that was never answered. But the children were frightened, and my great-grandmother opened the door."
+    "So both things were true in one house," you say. "The old quarrel, and the open door."
+* [Ask what happened to the settler family]
+    "They stayed two days," Norhaya says. "Then they went back to their farm. After the war, one of their sons came to visit every year at harvest. That is all the letters say."
+-
+Historians record both sides of those first months. There were raids on isolated settlers and revenge on innocent people. There were also Moros who protected Christian settlers, and many cases of Muslims and Christians helping each other in the shared hardship. # note
+Placeholder letter, written for the game. # note
 Norhaya's great-grandmother wrote only a few lines more that year. "We are leaving the house by the river. We will send word when it is safe."
 -> era2_japanese.map
 
@@ -124,6 +148,26 @@ Your father counts the guests, then the sacks.
 1945 # heading
 // TODO(research): US landing at Parang, April 1945. Sources listed in docs/research/sources-needed.md. Not verified yet.
 News comes up the river and down from the hills: the occupation is ending. People begin the slow walk home and count who is missing.
+// DRAFT archive object from the GEC110 readings (added 2026-12-08, second pass).
+// Source: Gowing, "The Japanese Occupation and Its After-Effects" (GEC110 p. 116):
+// American submarines based in Australia supplied the guerrillas with emergency
+// paper money ("emergency script") and arms.
+// TODO(research): find which emergency notes circulated in Cotabato, and a
+// catalogued example, before describing the note's design, issuer, or value.
+{
+- lens == "moro":
+    Tucked between the last letters is a small, soft paper note. It is money, but not money from any bank your family used.
+- else:
+    In Ramil's folder of wartime papers is a small, soft paper note, kept flat inside a schoolbook.
+}
+"Emergency money," {lens == "moro": Norhaya|Ramil} says. "Printed for the resistance during the war. It came in by submarine, with other supplies. The guerrillas paid for what they needed with it."
+Draft archive object. Guerrilla forces in Mindanao received emergency paper money by submarine. Which notes were used in Cotabato still needs a source. # note
+* [Ask why someone kept it]
+    ~ understanding += 1
+    "After the war it was worth almost nothing," {lens == "moro": Norhaya|Ramil} says. "But someone kept it for eighty years. Maybe it was the wages for a season of carrying rice. Maybe it was proof they had been part of it."
+* [Add it to the catalog]
+    You write a label: Emergency paper money, wartime. Owner unknown. Find the source.
+-
 // Source: Gowing, "The Japanese Occupation and Its After-Effects" (GEC110 pp. 116-117).
 After the war, Datu Salipada Pendatun, who had organized guerrilla forces in Cotabato, was appointed governor of the province. Back pay for recognized guerrillas brought cash to many families. Some used it for the pilgrimage to Mecca, and to build mosques and religious schools. # note
 -> epilogue

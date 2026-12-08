@@ -80,10 +80,29 @@ The Era 2 additions don't change Jeorge's outline (scenes 2.1–2.3 in `docs/nar
 - **Naming real people:** The new text names public figures from scholarship only (Datu Piang, Gumbay Piang, Datu Salipada Pendatun) and only in archive commentary, never as speaking characters.
 - **Loaded words:** "Rebellion" and "uprising" appear only as the colonial records' words, and a character questions them.
 
-## 5. More story leads in these readings (not written yet)
+## 5. Second pass: the remaining leads, now drafted (2026-12-08)
 
-- **Agricultural colonies (1913–1920s):** Muslim and Christian families farmed together in Cotabato's government colonies for a few years (Gowing p. 90). A strong lead for "no single story". Cross-check with `gowing_1977` p. 289.
-- **Pensionados:** Muslim students sent to Manila and the U.S. on government scholarships (p. 90). A possible relative of Norhaya's.
-- **1935 Assembly vote in Cotabato:** Datu Sinsuat Balabaran defeated Datu Minandang Piang. Gowing suggests that Moro voters favored candidates less tied to Christian Filipino politicians (p. 107).
-- **Wartime protection:** Moros protected Christian settlers from raiders, and Muslims and Christians cooperated "in the face of common suffering" (p. 116). This fits Era 2's sharing theme without making violence a player action.
-- **Emergency money:** U.S. submarines delivered emergency paper money for the guerrillas (p. 116). A possible archive object for the Sanctuary or Archive mechanics.
+All five leads from the first pass are now draft scenes. Same rules as section 3: placeholder people and letters carry a `# note`, ink comments name the source and page, and every fact keeps a `TODO(research)` until it is checked in the original. No dossiers were added, because Sam is the only one editing `data/dossiers.json` today. Proposed dossiers are listed below.
+
+| Scene | File and stitch | Lens | Built on | Open checks |
+| --- | --- | --- | --- | --- |
+| **1914 to 1920, a new kind of government.** One shared note: the civilian Department of Mindanao and Sulu replaces the Moro Province; the "policy of attraction". | `era1_american` `attraction` | Both | Gowing pp. 88–90 | Check the phrase "policy of attraction" in the original. |
+| **The colony fields and the pensionado.** A great-uncle farms in a government colony next to Christian families; his son goes to Manila on a scholarship. The family is proud and afraid. The report says the colonies worked "for a few years" and doesn't say why they stopped. | `era1_american` `colony` | Moro | Gowing p. 90 | Where and when the Cotabato colonies were set up and why they ended (`gowing_1977` p. 289?). |
+| **The new trail.** A government trail brings traders, officials and teachers upriver. Cotabato's 18 tribal wards. The player checks a report's claim that clinics were "within reach of nearly all" against an elder's memory (two days' walk). | `era1_american` `trail` | Manobo | Gowing pp. 88, 90; Rodil p. 94 | Whether a road or trail reached Ramil's community's area. No place is named. |
+| **1935, the second vote.** A sample ballot with Arabic-script practice; Tomas Cabili's argument at the convention that the literacy rule should not name languages; the September 1935 Assembly vote, in which Datu Minandang Piang lost in Cotabato. A family argues over why. | `bridge_1938` `assembly_1935` | Moro | Gowing p. 107 | Check the 1935 Cotabato result and the literacy debate in the convention record. Gowing only says his reading of the vote "is possible", so the scene presents it as one family's view. |
+| **1942, the open door.** In the first lawless weeks, the family hides a settler family from raiders. A cousin still remembers the unanswered land claim from 1938. Violence stays off-screen. | `era2_japanese` `neighbors` | Moro | Gowing p. 116 | None beyond the reading itself. The letter is fiction. |
+| **1945, emergency money.** A paper note printed for the resistance and brought in by submarine is found in the papers. | `era2_japanese` `ending_1945` | Both | Gowing p. 116 | Which emergency notes circulated in Cotabato. Find a catalogued example before describing the note's design, issuer or value. |
+
+Real people are named only in ink comments, not in the player-facing text. The 1935 scene says "one of the datus who had gone to the convention" instead of naming Piang.
+
+### Proposed dossiers (for Sam or the next PR into `dossiers.json`)
+
+- `colonies_cotabato_1910s` (type `report`, era `american`): the government agricultural colonies in Cotabato. Source: Gowing p. 90, then `gowing_1977`.
+- `emergency_currency_1942` (type `object`, era `japanese`): emergency paper money for the guerrillas. Source: Gowing p. 116. It needs a catalogued note first.
+- **Type field:** neither `report` nor `object` is in the documented list (`decree`, `bridge`, `map`, `oral_history`, `photo`, `letter`…, in `docs/architecture.md`). Choose a type with the Lead Developer before adding either one, or use `photo` if a photograph of the item is used.
+
+### Gameplay impact (second pass)
+
+- Four of the new choices add `understanding` (colony, trail, neighbors, emergency money). Counting the Decree Analyzer and Archival Bridge bonuses, the highest possible score is now 13 on the Moro path and 10 on the Manobo path. The epilogue thresholds are still 5 and 3, so almost every player now gets the top ending. **Decided (Philip, 2026-12-08):** the thresholds in `epilogue.ink` are raised to 8 (top ending) and 5 (middle ending).
+- The Moro path is longer than the Manobo path again. The readings have little that is specific to the Cotabato Manobo, so the Manobo path needs other sources (for example David 2019 for Era 2) more than it needs these readings.
+- Story checked by script: every reachable ending for both lenses and all three refuge sites reaches the end of the story, with no ink runtime errors.

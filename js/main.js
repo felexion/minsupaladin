@@ -325,8 +325,22 @@ function unlock(id) {
   return true;
 }
 
-function setStatus(message) {
+const NOTICE_MS = 5000; // save and load notices clear themselves after this long
+
+let statusTimer = null;
+
+/**
+ * Shows a message in the status box. With `clearAfter` (ms) the message clears
+ * itself, unless another message has replaced it by then. Errors stay until replaced.
+ */
+function setStatus(message, { clearAfter = 0 } = {}) {
+  clearTimeout(statusTimer);
   ui.status.textContent = message;
+  if (clearAfter) {
+    statusTimer = setTimeout(() => {
+      if (ui.status.textContent === message) ui.status.textContent = '';
+    }, clearAfter);
+  }
 }
 
 function reportError(err) {
@@ -372,7 +386,7 @@ function newGame() {
 function loadLatest() {
   const latest = State.listSaves().find((s) => s.slot === State.SLOTS.MANUAL || s.slot === State.SLOTS.AUTO);
   if (!latest) {
-    setStatus('No saved game found.');
+    setStatus('No saved game found.', { clearAfter: NOTICE_MS });
     return;
   }
   const save = State.readSave(latest.slot);
@@ -399,7 +413,7 @@ function loadLatest() {
   State.game.transcript.forEach(appendLine);
   setEra(State.game.era);
   showStory();
-  setStatus(`Loaded save from ${new Date(save.savedAt).toLocaleString()}.`);
+  setStatus(`Loaded save from ${new Date(save.savedAt).toLocaleString()}.`, { clearAfter: NOTICE_MS });
 
   resumeLoaded().catch(reportError);
 }
@@ -415,11 +429,11 @@ async function resumeLoaded() {
 
 function saveManual() {
   if (ui.storyScreen.hidden) {
-    setStatus('Start or continue a game before saving.');
+    setStatus('Start or continue a game before saving.', { clearAfter: NOTICE_MS });
     return;
   }
   const persisted = saveSlot(State.SLOTS.MANUAL);
-  setStatus(persisted ? 'Game saved.' : 'Saved for this session only (browser storage is unavailable).');
+  setStatus(persisted ? 'Game saved.' : 'Saved for this session only (browser storage is unavailable).', { clearAfter: NOTICE_MS });
 }
 
 /* ---------- Dossiers ---------- */
@@ -497,7 +511,7 @@ function bindUi() {
       case 'reset':
         if (window.confirm('Delete all saved games? This cannot be undone.')) {
           State.deleteAllSaves();
-          setStatus('All saves deleted.');
+          setStatus('All saves deleted.', { clearAfter: NOTICE_MS });
         }
         break;
       default: break;

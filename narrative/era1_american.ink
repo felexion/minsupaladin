@@ -63,6 +63,72 @@ That same year another act sets out how public land will be classified, sold, an
     You close the folder. The question stays with you anyway.
 -
 The years pass in the documents. Offices change names, and new laws pile on top of old ones. # divider
+-> era1_american.attraction
+
+// -------------------------------------------------------------
+// DRAFT scenes from the GEC110 readings (added 2026-12-08, second pass).
+// Source: Gowing, "Muslim-American Relations in the Philippines, 1899-1920"
+// (GEC110 pp. 88-90): Carpenter appointed civilian governor in December 1913;
+// the Moro Province reorganized as the Department of Mindanao and Sulu; the
+// "policy of attraction": compulsory schools, pensionados sent to Manila and
+// America, clinics, hundreds of kilometers of new roads and trails, and the
+// Cotabato "agricultural colonies" where Muslim and Christian families farmed
+// together "at least for a few years".
+// TODO(research): confirm in gowing_1977 (the verification doc suggests p. 289
+// for the colonies), and find when and where the Cotabato colonies were set up
+// and why they ended. The reading does not say.
+// TODO(research): check the phrase "policy of attraction" in the original.
+// -------------------------------------------------------------
+
+= attraction
+1914 to 1920 — A new kind of government # heading
+After 1913, a civilian governor replaced the army officers. The Moro Province became the Department of Mindanao and Sulu. The government called its new approach a "policy of attraction": more schools, roads, clinics, and farm programs. # note
+{
+- lens == "moro":
+    -> era1_american.colony
+- else:
+    -> era1_american.trail
+}
+
+// Moro lens. The great-uncle, the neighbors, and the cousin are placeholders.
+= colony
+Norhaya lays out two photographs. One shows a row of small houses beside new rice fields. The other shows a young man in a borrowed suit. # speaker: Norhaya
+"My great-grandfather's brother joined a government farm colony," she says. "Muslim and Christian families got plots side by side. They worked the same canal."
+"And the young man?"
+"His son. The government chose him as a pensionado, a student on a scholarship. He went to Manila to study."
+Placeholder family, written for the game. The colonies and the scholarships are recorded for these years. # note
+* [Ask how the families in the colony got along]
+    ~ understanding += 1
+    "Well enough, for a while," Norhaya says. "They shared tools at planting time. They argued about the water. Then they went home to different prayers and different food, and next morning they met at the canal again."
+    "A report says Muslim and Christian families took part successfully, at least for a few years," she adds. "Only a few years. It does not say why it stopped. That is a question for the archive."
+* [Ask what the family thought about the scholarship]
+    "They were proud," Norhaya says. "And afraid. Some of the elders said he would come back a stranger. He came back speaking English, and he still knew every prayer his mother taught him."
+    "The officials who sent him hoped he would change. The family hoped he would not change too much. Both got a little of what they wanted."
+-
+-> era1_american.schoolhouse
+
+// Manobo lens. Gowing p. 90 says the new roads and trails "ended the isolation"
+// of thousands of people, and that clinics brought medical care "within reach of
+// nearly all the inhabitants". The scene asks the player to test that claim
+// against memory. The elder's words are a placeholder.
+// Tribal wards: Cotabato had 18 under the Moro Province (Gowing p. 88, Table 1;
+// Rodil p. 94).
+// TODO(research): find whether a road or trail reached the area where Ramil's
+// community lives in these years. Do not name a place until it is sourced.
+= trail
+Ramil plays a short recording. The elder laughs before she speaks. # speaker: Ramil
+"One year the government cut a trail along the river. Before that, we went down to the traders. After that, they came up to us. So did the officials, and then the teachers."
+Under the Moro Province, Cotabato had been divided into eighteen tribal wards, each with a headman the government named. The new trails carried those offices farther into the hills. # note
+Ramil opens a printed report from the same years. "Listen to this. It says the new clinics brought medical care within reach of nearly all the people."
+Paraphrase of a government claim from these years, as reported by a historian. # note
+* [Ask the elder how far the nearest clinic was]
+    ~ understanding += 1
+    Ramil asks her, and she answers at length. "Two days' walk," he translates. "If the river was low. Her mother went once, when her brother was sick. Most families used the medicines they already knew."
+    "So 'within reach' depends on whose legs are walking," Ramil says.
+* [Ask what the trail changed]
+    "Salt got cheaper," Ramil translates. "Strangers got closer. Some families moved their houses away from the trail. Others moved closer to it, to trade."
+    "Both are true," Ramil says. "That is why I record more than one elder."
+-
 -> era1_american.schoolhouse
 
 // -------------------------------------------------------------

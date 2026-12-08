@@ -1,10 +1,10 @@
 /**
  * maps.js — overworld map data.
  *
- * The overworld is the present-day community archive from the prologue. Every
- * era is read from documents inside this building, so the map shows no
- * historical place and no Maguindanaon or Manobo house, dress or motif. Those
- * would need community cultural consultants (docs/content-guidelines.md).
+ * The archive map: the present-day community archive from the prologue. The
+ * memory scenes of historical moments are in scenes.js. Neither shows a
+ * Maguindanaon or Manobo house, dress or motif. Those would need community
+ * cultural consultants (docs/content-guidelines.md).
  *
  * Tile legend (one character per 16×16 tile):
  *   #  wall top (solid)        w  wall face (solid)      o  wall face with window (solid)
@@ -16,6 +16,8 @@
  * Interaction targets are the names ink uses in `# walk: <target>` and in
  * choice tags `# at: <target>` (see docs/architecture.md).
  */
+
+import { SCENE_SOLID_TILES } from './scenes.js';
 
 export const TILE = 16;
 
@@ -78,7 +80,9 @@ export const ARCHIVE = {
   },
 };
 
-export const SOLID_TILES = new Set(['#', 'w', 'o', 'T', 'D', 'R', 'M', 'S', 'B', 'P', 'E']);
+// The archive's solid tiles, plus the outdoor ones used by the memory scenes
+// (js/overworld/scenes.js). The two sets use different characters.
+export const SOLID_TILES = new Set(['#', 'w', 'o', 'T', 'D', 'R', 'M', 'S', 'B', 'P', 'E', ...SCENE_SOLID_TILES]);
 
 /** Throws if a map's rows are ragged, so a typo fails loudly during development. */
 export function validateMap(map) {
