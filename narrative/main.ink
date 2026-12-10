@@ -10,7 +10,8 @@
 //   # heading | # note | # divider
 //   # speaker: Name
 //   # dossier: <id>                 unlock a dossier
-//   # mechanic: <name> <dossier_id> open decree | archive | sanctuary
+//   # mechanic: <name> <dossier_id> open decree | archive | sanctuary | check
+//   # mechanic: review <era>        end-of-era review (american | japanese)
 //   # walk: <target>                Explore mode: wait until the player walks to <target>
 //   * [Choice text #at: <target>]    Explore mode: make this choice by walking to <target>
 //                                   (only when every choice in the set has one)
@@ -29,6 +30,7 @@ VAR understanding = 0          // goes up when the player listens instead of ass
 VAR decree_insight = 0         // Decree Analyzer score
 VAR archive_links = 0          // Archival Bridge links supported by the archive
 VAR sanctuary_choice = ""      // Sanctuary Map site id
+VAR review_score = 0           // end-of-era review answers that matched the archive, both eras added up
 
 -> prologue
 

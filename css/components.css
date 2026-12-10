@@ -409,7 +409,8 @@
 
 /* Checkboxes and radios: a square box that fills with a solid pixel block. */
 .field input[type="checkbox"],
-.clause__tags input[type="radio"] {
+.clause__tags input[type="radio"],
+.quiz__options input[type="radio"] {
   -webkit-appearance: none;
   appearance: none;
   flex: none;
@@ -422,7 +423,8 @@
   cursor: pointer;
 }
 .field input[type="checkbox"]:checked,
-.clause__tags input[type="radio"]:checked {
+.clause__tags input[type="radio"]:checked,
+.quiz__options input[type="radio"]:checked {
   background: var(--color-primary);
   box-shadow: inset 0 0 0 3px var(--color-surface);
 }
@@ -555,6 +557,57 @@
 .clause__summary ul { margin: 0 0 var(--space-2); }
 .clause__summary ul { padding-left: var(--space-5); }
 .clause__summary > :last-child { margin-bottom: 0; }
+
+/* ---------- Mechanic: Archive Quiz (check + era review) ---------- */
+.quiz__progress {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font: var(--font-size-sm) / 1.4 var(--font-ui);
+}
+.quiz__progress:focus { outline: none; }
+.quiz__question {
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+}
+.quiz__options {
+  display: grid;
+  gap: var(--space-2);
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.quiz__prompt {
+  margin: 0 0 var(--space-2);
+  padding: 0; /* it's a <legend>; drop the browser's default padding */
+  font-weight: 700;
+}
+.quiz__options label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  font: var(--font-size-sm) / 1.4 var(--font-ui);
+  cursor: pointer;
+}
+.quiz__options label:hover { background: var(--color-surface-2); }
+.quiz__options input:checked + span {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+/* After checking: the archive's answer is marked in text by the feedback, and here by a solid border. */
+.quiz__options label[data-answer] { border-color: var(--color-primary); border-width: var(--border-width); }
+.quiz__question[data-result="match"] { border-color: var(--color-primary); }
+.quiz__question[data-result="miss"]  { border-color: var(--color-accent); border-style: dashed; }
+.quiz__status > .mechanic__feedback { margin: var(--space-4) 0 0; }
+.quiz__status p { margin: 0; }
+.quiz__status p + p { margin-top: var(--space-2); }
+.quiz__source { color: var(--color-text-muted); }
+/* The quick check is one question: keep it compact. */
+.quiz--check .quiz__question { padding: var(--space-2) var(--space-3); }
 
 /* ---------- Mechanic: Archival Bridge ---------- */
 .bridge {

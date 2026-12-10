@@ -62,6 +62,7 @@ That same year another act sets out how public land will be classified, sold, an
 * [Move on to the next box]
     You close the folder. The question stays with you anyway.
 -
+{lens == "moro": Norhaya|Ramil} taps the folder. "Before it goes back in the box, what did this act set rules for?" # mechanic: check act_926_1903
 The years pass in the documents. Offices change names, and new laws pile on top of old ones. # divider
 -> era1_american.attraction
 
@@ -182,6 +183,7 @@ Paraphrase: Piang warned that many Christian Filipino officials wanted to erase 
     ~ understanding += 1
     "Never," Norhaya says. "Some datus worked with the new officials and won offices. Many signed petitions asking to stay under American rule, or to be governed separately. Families argued about it at dinner."
 -
+Before you put the American-era folders back on the shelves, you check what you remember from them. # mechanic: review american
 The years pass in the documents. The talk turns to independence, and to who will govern the south when it comes. # divider
 -> bridge_1938
 
@@ -209,5 +211,6 @@ Ramil finds a recording he labeled years ago: "School." He presses play. # speak
 "Then a leader went up into the hills with his family, and many people followed him there. The villages with schools emptied out. Up in the hills there were too many people and too little food."
 Ramil stops the tape. "The government called it a rebellion. Our elders also remember a cruel government that forced the children into school, jailed the parents, and made everyone pay the head tax." # speaker: Ramil
 This scene follows Rodil's account of the 1926–1927 events in Cotabato. How the community remembers the leader and his teachings is left out until community consultants review it. # note
+Before you put the American-era folders back on the shelves, you check what you remember from them. # mechanic: review american
 The years pass in the documents. The talk turns to independence, and to who will govern the south when it comes. # divider
 -> bridge_1938
