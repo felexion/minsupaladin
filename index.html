@@ -17,30 +17,46 @@
   <script type="module" src="js/main.js"></script>
   <!-- Read mode: passages roll up like end credits (watches #story and #choices). -->
   <script type="module" src="js/creditsRoll.js"></script>
+  <!-- Title screen: pixel background, menu cursor, credits (js/titleScreen.js). -->
+  <script type="module" src="js/titleScreen.js"></script>
+  <!-- In-game pause menu behind the ☰ button (js/gameMenu.js). -->
+  <script type="module" src="js/gameMenu.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#story">Skip to story</a>
 
-  <header class="app-header">
-    <h1 class="app-title">MINSUPaladin</h1>
-    <p class="app-era" id="era-label" aria-live="polite">—</p>
-    <nav class="app-menu" aria-label="Game menu">
-      <button type="button" class="btn btn--ghost" data-action="save">Save</button>
-      <button type="button" class="btn btn--ghost" data-action="load">Load</button>
-      <button type="button" class="btn btn--ghost" data-action="dossiers">Dossiers</button>
-      <button type="button" class="btn btn--ghost" data-action="settings">Settings</button>
-    </nav>
-  </header>
+  <!-- In-game menu button: shown only while a game is open (css/layout.css). -->
+  <button type="button" class="hud-menu-btn" id="game-menu-button"
+          aria-haspopup="dialog" aria-controls="game-menu" aria-expanded="false">
+    <span class="hud-menu-btn__icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Menu</span>
+  </button>
 
   <main class="app-main">
     <!-- Title screen -->
     <section class="screen screen--title" id="screen-title" aria-labelledby="title-heading">
-      <h2 id="title-heading" class="title-heading">Voices from the Pulangi and the Uplands</h2>
-      <p class="title-lede">Mindanao, 1899–1945. A story of listening, not fighting.</p>
-      <div class="title-actions">
-        <button type="button" class="btn btn--primary" data-action="new-game">Begin</button>
-        <button type="button" class="btn" data-action="continue" hidden>Continue</button>
+      <!-- Pixel scene drawn by js/titleScreen.js; purely decorative. -->
+      <canvas class="title-bg" id="title-bg" aria-hidden="true"></canvas>
+
+      <div class="title-brand">
+        <img class="title-icon" src="assets/logos/ICON_MINSU_DARK%20MODE.svg" alt="" width="1317" height="1395">
+        <h1 class="title-logo">
+          <img src="assets/logos/TYPOG_MINSU_DARK%20MODE.svg" alt="MINSUPaladin" width="4261" height="1020">
+        </h1>
+        <h2 id="title-heading" class="title-heading">Voices from the Pulangi and the Uplands</h2>
+        <p class="title-lede">Mindanao, 1899–1945. A story of listening, not fighting.</p>
       </div>
+
+      <nav class="title-menu" aria-label="Main menu">
+        <ul class="title-menu__list">
+          <li><button type="button" class="title-menu__item" data-action="new-game">Start game</button></li>
+          <li><button type="button" class="title-menu__item" data-action="continue" hidden>Continue</button></li>
+          <li><button type="button" class="title-menu__item" data-action="settings">Settings</button></li>
+          <li><button type="button" class="title-menu__item" data-open="credits-dialog">Credits</button></li>
+        </ul>
+      </nav>
+      <p class="title-keys" aria-hidden="true">↑ ↓ Select · Enter Confirm</p>
+
       <p class="title-notice">Early prototype. All historical content is draft and pending review by historians and community cultural consultants.</p>
     </section>
 
@@ -71,7 +87,7 @@
   <dialog class="panel" id="dossier-dialog" aria-labelledby="dossier-title">
     <header class="panel__header">
       <h2 class="panel__title" id="dossier-title">Dossiers</h2>
-      <button type="button" class="btn btn--ghost" data-close>Close</button>
+      <button type="button" class="btn" data-close>Close</button>
     </header>
     <div class="panel__body" id="dossier-body"></div>
   </dialog>
@@ -115,10 +131,10 @@
           </select>
         </label>
         <label class="field">
-          <span class="field__label">Play mode (applies when you begin or load a game)</span>
+          <span class="field__label">Play mode (Explore: walk the archive; Read: text only. Applies on Begin or Load.)</span>
           <select name="playMode">
-            <option value="explore">Explore: walk around a pixel archive</option>
-            <option value="read">Read: text only</option>
+            <option value="explore">Explore</option>
+            <option value="read">Read</option>
           </select>
         </label>
         <label class="field">
@@ -144,6 +160,64 @@
         <button type="submit" class="btn btn--primary">Done</button>
       </footer>
     </form>
+  </dialog>
+
+  <!-- In-game pause menu (js/gameMenu.js). Its buttons use the same data-action
+       values the old header used, so js/main.js handles them unchanged. -->
+  <dialog class="game-menu" id="game-menu" aria-labelledby="game-menu-title">
+    <div class="game-menu__window">
+      <header class="game-menu__header">
+        <h2 class="game-menu__title" id="game-menu-title">Menu</h2>
+        <button type="button" class="game-menu__close" data-menu-close>
+          <span aria-hidden="true">✕</span><span class="visually-hidden">Close menu</span>
+        </button>
+      </header>
+      <p class="game-menu__era" id="era-label" aria-live="polite">—</p>
+      <ul class="game-menu__list">
+        <li><button type="button" class="game-menu__item" data-menu-close>Resume</button></li>
+        <li><button type="button" class="game-menu__item" data-action="save">Save</button></li>
+        <li><button type="button" class="game-menu__item" data-action="load">Load</button></li>
+        <li><button type="button" class="game-menu__item" data-action="dossiers">Dossiers</button></li>
+        <li><button type="button" class="game-menu__item" data-action="settings">Settings</button></li>
+      </ul>
+      <p class="game-menu__keys" aria-hidden="true">Esc to close</p>
+    </div>
+  </dialog>
+
+  <!-- Credits (opened from the title menu by js/titleScreen.js).
+       Names and roles are copied from collaborators/*.md. -->
+  <dialog class="panel" id="credits-dialog" aria-labelledby="credits-title">
+    <header class="panel__header">
+      <h2 class="panel__title" id="credits-title">Credits</h2>
+      <button type="button" class="btn" data-close>Close</button>
+    </header>
+    <div class="panel__body credits">
+      <dl class="credits__list">
+        <dt>Lead Developer</dt>
+        <dd>Luis Philip Denis D. Bentoso</dd>
+        <dt>Frontend, UI &amp; Layout Developer</dt>
+        <dd>Clark Vincent D. Mula</dd>
+        <dt>Narrative Designers &amp; Ink Scripters</dt>
+        <dd>Marek John S. Balabat</dd>
+        <dd>Jeorge Elisha Aniel Llovit</dd>
+        <dt>Interactive Mechanics Developers</dt>
+        <dd>Charles Godwin P. Caas</dd>
+        <dd>Aernel Asa E. Gloria</dd>
+        <dd>Dawn Justine P. Remiscal</dd>
+        <dt>SVG Map &amp; Spatial UI Developer</dt>
+        <dd>Rizza Mae Wagas Colis</dd>
+        <dt>Historical Researchers</dt>
+        <dd>Sam Vincent N. Crisostomo</dd>
+        <dd>Edrian T. Yata</dd>
+        <dt>Audio &amp; Visual Assets Lead</dt>
+        <dd>Glennice Barbara Villena Saladaga</dd>
+      </dl>
+      <h3 class="credits__heading">Built with</h3>
+      <ul class="credits__tools">
+        <li>Press Start 2P and Pixelify Sans fonts (SIL Open Font License 1.1)</li>
+        <li>inkjs by inkle Ltd. and the inkjs contributors (MIT License)</li>
+      </ul>
+    </div>
   </dialog>
 </body>
 </html>

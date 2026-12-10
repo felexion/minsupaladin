@@ -25,8 +25,14 @@ import { buildCharacter, drawTile, drawWindowGlass, drawMarker, ERA_LIGHT } from
 import { OverworldEffects } from './effects.js';
 import { sceneForHeading, sceneById } from './scenes.js';
 
-const VIEW_W = 16 * TILE; // 256 × 176: a handheld-console sized view
-const VIEW_H = 11 * TILE;
+/**
+ * The view is the whole room: 24 × 11 tiles (384 × 176), on every screen. The
+ * camera never moves, like a classic RPG room, so the scene never slides as
+ * the player walks. The room's outer walls are solid, so collision already
+ * keeps the player inside the visible area.
+ */
+const VIEW_W = ARCHIVE.rows[0].length * TILE;
+const VIEW_H = ARCHIVE.rows.length * TILE;
 const STEP_MS = 170; // time to walk one tile
 const TURN_GRACE_MS = 90; // a quick tap turns in place instead of stepping
 const TYPE_MS = 22; // typewriter speed per character
@@ -85,6 +91,7 @@ export class Overworld {
     this.hint = null; // { text, goals: [{ label, target }] }
     this.examining = false;
 
+    this.camX = 0; // fixed camera: the view always starts at the room's left wall
     this.#buildDom();
     this.#bindInput();
     this.#loadMap(ARCHIVE);
@@ -320,6 +327,7 @@ export class Overworld {
 
     root.append(frame, hint, box, pad);
     this.canvas = canvas;
+    root.style.setProperty('--ow-view-w', String(VIEW_W)); // the room's shape, for css/overworld.css
     // Post-processing reads the frame back every frame (effects.js applyPost).
     this.ctx = canvas.getContext('2d', { willReadFrequently: true });
     this.ctx.imageSmoothingEnabled = false;
@@ -750,9 +758,7 @@ export class Overworld {
   #draw() {
     const { ctx, player: p } = this;
     const [ppx] = this.#pixelPos(p);
-    const maxX = this.width * TILE - VIEW_W;
-    this.camX = Math.max(0, Math.min(maxX, ppx + TILE / 2 - VIEW_W / 2));
-    const cam = this.camX;
+    const cam = this.camX; // always 0: the camera does not follow the player
 
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, VIEW_W, VIEW_H);
