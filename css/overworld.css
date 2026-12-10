@@ -22,17 +22,15 @@
 
 /* ---------- Full-window viewport ----------
  * While exploring, the page is exactly one window tall and the overworld takes
- * every pixel below the header. Nothing that appears or changes during the
- * story is allowed to change that height: */
+ * every pixel of it (there is no header: the menu is behind the ☰ button in
+ * the top-right corner, css/layout.css). Nothing that appears or changes
+ * during the story is allowed to change that height: */
 body:has(#screen-story[data-mode="explore"]:not([hidden])) {
   height: 100dvh;
   overflow: hidden;
 }
-body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-header {
-  grid-row: 1;
-}
 body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-main {
-  grid-row: 2; /* placed explicitly: the status line shares this row */
+  grid-row: 1; /* placed explicitly: the status line shares this row */
   grid-column: 1;
   display: flex;
   max-width: none;
@@ -42,7 +40,7 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-main {
 /* - The status line ("Game saved.", "Loaded save…") floats over the top of
  *   the scene instead of taking a row below it. */
 body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
-  grid-row: 2;
+  grid-row: 1;
   grid-column: 1;
   align-self: start;
   justify-self: center;
@@ -52,26 +50,11 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
   padding: 0 var(--space-3);
   pointer-events: none;
 }
-/* - The era label keeps its own line, so a longer era name never adds a header
- *   row mid-story. On phones that line is two rows tall, the most any era name
- *   needs. */
-@media (max-width: 75rem) {
-  body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-era {
-    order: 1;
-    flex-basis: 100%;
-  }
-}
-@media (max-width: 34rem) {
-  body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-era {
-    order: 0;
-    min-height: 2lh;
-  }
-}
 .screen--story[data-mode="explore"] {
   flex: 1;
   min-height: 0;
   gap: 0;
-  /* Lets .ow size its rows against the height left under the header (cqh). */
+  /* Lets .ow size its rows against the window height (cqh). */
   container-type: size;
 }
 
@@ -100,7 +83,7 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
   /* Fits the story's longest dialogue (measured on a 360 px phone) and scales
    * with Text size, but never takes more than 57% of the height. */
   --ow-panel: min(calc(18rem * var(--text-scale)), 57cqh);
-  --ow-pad-btn: 2.5rem;
+  --ow-pad-btn: 2.75rem;
   flex: 1;
   min-height: 0;
   display: grid;
@@ -127,7 +110,7 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
 }
 
 /* The scene: scaled as large as its area allows, never cropped or stretched.
- * The canvas keeps its exact 256:176 shape (world.js maps clicks with it) and
+ * The canvas keeps its exact view shape (world.js maps clicks with it) and
  * pixelated scaling; the space left over is the dark "bezel" around it. */
 .ow__frame {
   grid-row: 1;
@@ -142,9 +125,11 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
 }
 .ow__canvas {
   display: block;
-  width: min(100cqw, calc(100cqh * 256 / 176));
+  /* --ow-view-w: the view's width in art pixels, set by world.js. The view is
+   * the whole room (384 × 176) with a fixed camera, on every screen. */
+  width: min(100cqw, calc(100cqh * var(--ow-view-w, 384) / 176));
   height: auto;
-  aspect-ratio: 256 / 176;
+  aspect-ratio: var(--ow-view-w, 384) / 176;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   cursor: pointer;
@@ -170,12 +155,21 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
 }
 .ow__banner {
   left: var(--ow-edge);
-  max-width: calc(100% - 2 * var(--ow-edge));
+  max-width: calc(100% - 2 * var(--ow-edge) - var(--tap-target) - var(--space-2));
 }
+/* The toast keeps clear of the fixed ☰ menu button in the top-right corner. */
 .ow__toast {
-  right: var(--ow-edge);
-  max-width: min(24rem, calc(100% - 2 * var(--ow-edge)));
+  --ow-menu-gap: calc(var(--tap-target) + var(--space-2));
+  right: max(var(--ow-edge), calc(var(--space-2) + var(--ow-menu-gap)));
+  max-width: min(24rem, calc(100% - 2 * var(--ow-edge) - var(--ow-menu-gap)));
   background: var(--ow-gold);
+}
+
+/* A scene heading and its memory-scene notice can appear together. Keep each
+ * sign to one half of the frame so long labels wrap instead of overlapping. */
+.ow__frame:has(> .ow__banner:not([hidden])):has(> .ow__toast:not([hidden])) > .ow__banner,
+.ow__frame:has(> .ow__banner:not([hidden])):has(> .ow__toast:not([hidden])) > .ow__toast {
+  max-width: calc((100% - 3 * var(--ow-edge) - var(--tap-target) - var(--space-2)) / 2);
 }
 
 @keyframes ow-drop {
@@ -465,10 +459,10 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
   color: #fff;
 }
 
-/* Short screens: smaller pad buttons and a tighter window. */
+/* Short screens: keep the pad's touch targets at the 44px minimum. */
 @media (max-height: 44rem) {
   .ow {
-    --ow-pad-btn: 2.25rem;
+    --ow-pad-btn: 2.75rem;
   }
 }
 @media (max-height: 30rem) {
@@ -522,5 +516,25 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
   }
   .ow-box__choice {
     padding-block: var(--space-2);
+  }
+}
+
+/* ---------- PC: the dialogue window sits under the room ----------
+ * Desktop and laptop screens only (at least 60 rem wide AND a mouse or
+ * trackpad); phones and tablets never match. The layout is the stacked one
+ * above (room on top, one fixed-height window below), with two PC touches:
+ * - the window is exactly as wide as the room drawn above it, so their edges
+ *   line up (the room's shape comes from --ow-view-w, set by world.js);
+ * - the room sits right on top of the window, so any spare height (tall
+ *   windows) collects above the room instead of between room and dialogue. */
+@media (min-width: 60rem) and (hover: hover) and (pointer: fine) {
+  .ow {
+    --ow-box-w: min(
+      calc(100% - 2 * var(--ow-edge)),
+      calc((100cqh - var(--ow-panel) - var(--ow-edge)) * var(--ow-view-w, 384) / 176)
+    );
+  }
+  .ow__frame {
+    align-items: end;
   }
 }

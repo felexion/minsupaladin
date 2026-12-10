@@ -148,6 +148,21 @@
   --header-height: 3.5rem;
   --tap-target: 44px;        /* WCAG minimum touch target */
 
+  /* Buttons: one size per role, so equivalent buttons always match.
+   * - Action buttons (.btn: Done, Close, Continue, Skip…): --btn-*.
+   *   In a dialog's header or footer and in mechanic actions they also share
+   *   --btn-min-width; a footer's buttons split its width evenly.
+   * - Menu options (title menu, pause menu): --menu-item-*, full width.
+   * - Icon buttons (☰, ✕): --icon-btn-size square. */
+  --btn-height: var(--tap-target);
+  --btn-min-width: 9rem;
+  --btn-padding-y: var(--space-2);
+  --btn-padding-x: var(--space-4);
+  --btn-font: 600 var(--font-size-sm) / 1.2 var(--font-ui);
+  --menu-item-height: 3rem;
+  --menu-item-font: calc(var(--font-size-display-md) * 1.1) / 1.4 var(--font-display);
+  --icon-btn-size: var(--tap-target);
+
   /* Motion: stepped, like frame-by-frame sprite animation */
   --duration-fast: 120ms;
   --duration-base: 240ms;

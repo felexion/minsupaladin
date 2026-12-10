@@ -4,10 +4,11 @@
 
 /* ---------- Pixel cursor ----------
  * A stepped right-pointing triangle drawn with clip-path, so it stays pixel-sharp
- * in any font. Used by choices, menus and the title's Begin button. */
+ * in any font. Used by choices, the Explore menu, the title menu and the pause menu. */
 .choice::before,
 .ow-box__choice::before,
-.title-actions .btn--primary::before {
+.title-menu__item::before,
+.game-menu__item::before {
   content: "";
   flex: none;
   width: 8px;
@@ -31,13 +32,13 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: var(--tap-target);
-  padding: var(--space-2) var(--space-4);
+  min-height: var(--btn-height);
+  padding: var(--btn-padding-y) var(--btn-padding-x);
   border: var(--border-width) solid var(--color-border);
   border-radius: 0;
   background: var(--color-surface);
   color: var(--color-text);
-  font: 600 var(--font-size-sm) / 1.2 var(--font-ui);
+  font: var(--btn-font);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   box-shadow: var(--btn-bevel), var(--shadow-1);
@@ -81,6 +82,24 @@
 .btn--ghost:active:not(:disabled) {
   box-shadow: none;
 }
+/* Action buttons that play the same role share one width: dialog header and
+ * footer buttons, mechanic actions, Skip and "Return to title". Labels stay on
+ * one line where they fit and wrap (centred) rather than clip. */
+.panel__header .btn,
+.panel__footer .btn,
+.mechanic__actions .btn,
+.roll-skip,
+.choices .btn--primary {
+  min-width: var(--btn-min-width);
+  text-align: center;
+}
+/* A footer's buttons (Settings: Delete all saves / Done) split it evenly and
+ * share one height, even when a longer label wraps on a narrow screen. */
+.panel__footer .btn {
+  flex: 1 1 0;
+  align-self: stretch;
+  max-width: 16rem;
+}
 .btn--danger {
   border-color: currentColor;
   background: transparent;
@@ -88,40 +107,352 @@
   box-shadow: var(--shadow-1);
 }
 
-/* ---------- Title screen ---------- */
+/* ---------- Title screen: a game's start screen ----------
+ * Over the pixel scene (js/titleScreen.js). The scene is a night sky in both
+ * themes, so everything here uses fixed colours (like the Explore window):
+ * ink windows, paper text, lamp-gold cursor. Contrast on ink #1b1612:
+ * paper 16.6:1, gold 9.6:1, muted 9.0:1, disabled 4.6:1, focus 8.9:1. */
+.screen--title {
+  --title-ink: #1b1612;
+  --title-paper: #fbf6e9;
+  --title-gold: #e2b85a;
+  --title-muted: #c9b89a;
+  --color-focus: #7ab8f0;
+  color: var(--title-paper);
+}
+.title-bg {
+  position: fixed;
+  z-index: -1; /* inside .screen--title's own stacking context */
+  top: 0;
+  left: 0;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+}
+
+.title-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(var(--space-2), 1.6vh, var(--space-4));
+}
+.title-icon {
+  width: clamp(2.5rem, 8vh, 4.5rem);
+  height: auto;
+}
+.title-logo {
+  margin: 0;
+  line-height: 0;
+}
+.title-logo img {
+  /* The wordmark is 4261 × 1020: as wide as fits, never taller than ~22% of the screen. */
+  width: min(92vw, 42rem, 92vh);
+  height: auto;
+}
+/* Hard black pixel shadows keep the lines readable over the sky. */
 .title-heading {
   margin: 0;
-  font: clamp(calc(1rem * var(--text-scale)), calc(4vw * var(--text-scale)), calc(2rem * var(--text-scale))) / 1.5 var(--font-display);
+  max-width: 34rem;
+  font: clamp(calc(0.75rem * var(--text-scale)), calc(2.2vw * var(--text-scale)), calc(1.125rem * var(--text-scale))) / 1.6 var(--font-display);
+  color: var(--title-gold);
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0 #000;
   text-wrap: balance;
 }
 .title-lede {
   margin: 0;
-  font-size: var(--font-size-lg);
+  max-width: 34rem;
+  font: 500 var(--font-size-md) / 1.4 var(--font-body);
+  color: var(--title-muted);
+  text-shadow: 2px 2px 0 #000;
+  text-wrap: balance;
+}
+
+/* The menu: an NES-style double-lined window with one selected option. */
+.title-menu {
+  width: min(100%, 21rem);
+  padding: var(--space-3) var(--space-2);
+  border: var(--border-width) solid var(--title-paper);
+  background: var(--title-ink);
+  box-shadow:
+    inset 0 0 0 var(--pixel) var(--title-ink),
+    inset 0 0 0 calc(var(--pixel) + 2px) var(--title-gold),
+    calc(2 * var(--pixel)) calc(2 * var(--pixel)) 0 0 rgb(0 0 0 / 0.6);
+  animation: title-menu-in calc(var(--duration-base) * 2) steps(4, end) backwards;
+}
+@keyframes title-menu-in {
+  from { clip-path: inset(0 0 100% 0); }
+  to   { clip-path: inset(0); }
+}
+.title-menu__list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Menu options: shared by the title menu and the in-game pause menu. */
+.title-menu__item,
+.game-menu__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--menu-item-height);
+  padding: var(--space-2) var(--space-4) var(--space-2) calc(var(--space-6) + var(--space-3));
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--title-paper, #fbf6e9);
+  font: var(--menu-item-font);
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.title-menu__item:focus-visible,
+.game-menu__item:focus-visible {
+  outline: 3px solid #7ab8f0;
+  outline-offset: -3px;
+}
+/* The pixel cursor, hidden until the option is selected. */
+.title-menu__item::before,
+.game-menu__item::before {
+  position: absolute;
+  left: var(--space-4);
+  top: 50%;
+  translate: 0 -50%;
+  visibility: hidden;
+}
+/* Selected: gold text, a darker strip, and a cursor that nudges right and back.
+ * Title menu: .is-selected (hover, focus or arrow keys; js/titleScreen.js).
+ * Pause menu: focus (hover moves focus there too; js/gameMenu.js). */
+.title-menu__item.is-selected,
+.game-menu__item:focus {
+  background: #2e241b;
+  color: #e2b85a;
+  animation: menu-pick var(--duration-fast) steps(2, end);
+}
+.title-menu__item.is-selected::before,
+.game-menu__item:focus::before {
+  visibility: visible;
+  animation: cursor-nudge 0.6s steps(1, end) infinite;
+}
+.title-menu__item:active:not(:disabled),
+.game-menu__item:active {
+  translate: 2px 2px;
+}
+.title-menu__item:disabled {
+  color: #8f8270;
+  cursor: progress;
+}
+@keyframes menu-pick {
+  from { translate: 4px 0; }
+  to   { translate: 0 0; }
+}
+@keyframes cursor-nudge {
+  50% { translate: 3px -50%; }
+}
+:root[data-reduce-motion="true"] :is(.title-menu, .title-menu__item, .game-menu__item, .title-menu__item::before, .game-menu__item::before) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.title-menu, .title-menu__item, .game-menu__item, .title-menu__item::before, .game-menu__item::before) {
+    animation: none;
+  }
+}
+
+.title-keys {
+  margin: 0;
+  font: calc(0.5rem * var(--text-scale)) / 1.6 var(--font-display);
+  color: var(--title-muted);
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0 #000;
+  animation: pixel-blink 1.4s steps(1, end) infinite;
+}
+:root[data-reduce-motion="true"] .title-keys { animation: none; }
+@media (prefers-reduced-motion: reduce) { .title-keys { animation: none; } }
+/* Touch screens have no arrow keys. */
+@media (hover: none) and (pointer: coarse) {
+  .title-keys { display: none; }
+}
+
+.title-notice {
+  max-width: 38rem;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid #5a4632;
+  background: var(--title-ink);
+  font: calc(0.8125rem * var(--text-scale)) / 1.45 var(--font-ui);
+  color: var(--title-muted);
+}
+
+/* Short landscape screens (phones held sideways): brand on the left, menu on
+ * the right, so nothing needs scrolling. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .screen--title {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
+    align-content: center;
+    column-gap: var(--space-5);
+    row-gap: var(--space-3);
+    padding-block: var(--space-3);
+  }
+  .title-brand { grid-column: 1; grid-row: 1; }
+  .title-menu { grid-column: 2; grid-row: 1; align-self: center; }
+  .title-notice { grid-column: 1 / -1; justify-self: center; }
+  .title-icon, .title-keys { display: none; }
+  .title-logo img { width: min(100%, 26rem); }
+  .title-menu__item { font-size: calc(var(--font-size-display-md) * 0.95); }
+}
+
+/* ---------- In-game pause menu (#game-menu, js/gameMenu.js) ----------
+ * A window that unrolls from the ☰ corner. Fixed ink palette in both themes,
+ * like the title menu. The dialog element itself is a bare box (no padding),
+ * so a click that lands on it is a click on the backdrop. */
+.game-menu {
+  --title-paper: #fbf6e9;
+  --color-focus: #7ab8f0;
+  position: fixed;
+  inset: calc(env(safe-area-inset-top) + var(--space-2)) calc(env(safe-area-inset-right) + var(--space-2)) auto auto;
+  width: min(19rem, calc(100vw - 2 * var(--space-2)));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--space-2));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fbf6e9;
+  overflow: visible;
+}
+.game-menu[open] {
+  animation: game-menu-in var(--duration-base) steps(4, end) backwards;
+}
+.game-menu[data-closing] {
+  animation: game-menu-out var(--duration-base) steps(4, end) forwards;
+}
+.game-menu::backdrop {
+  background:
+    repeating-conic-gradient(rgb(0 0 0 / 0.3) 0% 25%, transparent 0% 50%) 0 0 / 4px 4px,
+    rgb(0 0 0 / 0.35);
+}
+@keyframes game-menu-in {
+  from { clip-path: inset(0 0 100% 30%); }
+  to   { clip-path: inset(0 -1rem -1rem 0); }
+}
+@keyframes game-menu-out {
+  from { clip-path: inset(0 -1rem -1rem 0); }
+  to   { clip-path: inset(0 0 100% 30%); }
+}
+:root[data-reduce-motion="true"] .game-menu { animation: none; }
+@media (prefers-reduced-motion: reduce) { .game-menu { animation: none; } }
+
+.game-menu__window {
+  max-height: calc(100dvh - 2 * var(--space-2) - 2 * var(--pixel));
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-2) var(--space-3);
+  border: var(--border-width) solid #fbf6e9;
+  background: #1b1612;
+  box-shadow:
+    inset 0 0 0 var(--pixel) #1b1612,
+    inset 0 0 0 calc(var(--pixel) + 2px) #e2b85a,
+    calc(2 * var(--pixel)) calc(2 * var(--pixel)) 0 0 rgb(0 0 0 / 0.6);
+}
+.game-menu__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 0 0 var(--space-4);
+}
+.game-menu__title {
+  margin: 0;
+  font: var(--font-size-display-md) / 1.4 var(--font-display);
+  text-transform: uppercase;
+}
+.game-menu__close {
+  display: grid;
+  place-items: center;
+  width: var(--icon-btn-size);
+  height: var(--icon-btn-size);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #fbf6e9;
+  font: 700 var(--font-size-md) / 1 var(--font-ui);
+  cursor: pointer;
+}
+.game-menu__close:hover {
+  color: #e2b85a;
+}
+.game-menu__close:focus-visible {
+  outline: 3px solid #7ab8f0;
+  outline-offset: -3px;
+}
+/* The era label (#era-label, set by main.js) shows where the story is. Era
+ * tints from the existing # era hook, on-dark values (8.1:1 or more on ink). */
+.game-menu__era {
+  margin: var(--space-1) var(--space-2) var(--space-2);
+  padding: 0 var(--space-2) var(--space-3);
+  border-bottom: 2px dashed #5a4632;
+  font: var(--font-size-display-sm) / 1.6 var(--font-display);
+  text-transform: uppercase;
+  color: #c9b89a;
+}
+body:has(#story[data-era="prologue"]) .game-menu__era { color: var(--era-prologue-on-dark); }
+body:has(#story[data-era="american"]) .game-menu__era { color: var(--era-american-on-dark); }
+body:has(#story[data-era="bridge"]) .game-menu__era   { color: var(--era-bridge-on-dark); }
+body:has(#story[data-era="japanese"]) .game-menu__era { color: var(--era-japanese-on-dark); }
+body:has(#story[data-era="epilogue"]) .game-menu__era { color: var(--era-epilogue-on-dark); }
+.game-menu__list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.game-menu__keys {
+  margin: var(--space-2) 0 0;
+  padding: 0 var(--space-4);
+  font: calc(0.5rem * var(--text-scale)) / 1.6 var(--font-display);
+  color: #c9b89a;
+  text-transform: uppercase;
+}
+@media (hover: none) and (pointer: coarse) {
+  .game-menu__keys { display: none; }
+}
+
+/* ---------- Credits (#credits-dialog) ---------- */
+.credits__list {
+  margin: 0;
+}
+.credits__list dt {
+  margin: var(--space-4) 0 var(--space-1);
+  font: var(--font-size-display-sm) / 1.6 var(--font-display);
+  text-transform: uppercase;
   color: var(--color-text-muted);
 }
-.title-actions {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-4);
-  flex-wrap: wrap;
+.credits__list dt:first-child {
+  margin-top: 0;
 }
-.title-actions .btn {
-  min-width: 10rem;
-  font: var(--font-size-display-md) / 1.4 var(--font-display);
+.credits__list dd {
+  margin: 0;
+  font-size: var(--font-size-md);
 }
-/* "Press start": the cursor beside Begin blinks like a game's start prompt. */
-.title-actions .btn--primary::before {
-  animation: pixel-blink 1s steps(1, end) infinite;
+.credits__heading {
+  margin: var(--space-6) 0 var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 2px dashed var(--color-text-muted);
+  font: var(--font-size-display-sm) / 1.6 var(--font-display);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
 }
-.title-notice {
-  margin-top: var(--space-6);
-  padding: var(--space-3) var(--space-4);
-  border: var(--border-width) solid var(--color-border);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-1);
-  font: var(--font-size-sm) / 1.5 var(--font-ui);
-  color: var(--color-text);
-  text-align: left;
+.credits__tools {
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--font-size-sm);
 }
 
 /* ---------- Story text ---------- */
@@ -380,6 +711,9 @@
 .field select {
   -webkit-appearance: none;
   appearance: none;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: var(--tap-target);
   padding: var(--space-2) calc(var(--space-6) + var(--space-2)) var(--space-2) var(--space-3);
   border: var(--border-width) solid var(--color-border);
@@ -630,13 +964,11 @@
 
 /* ---------- Reduce motion: no blinking cursors or stepped pops ---------- */
 :root[data-reduce-motion="true"] .choice::before,
-:root[data-reduce-motion="true"] .title-actions .btn--primary::before,
 :root[data-reduce-motion="true"] .status::after {
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .choice::before,
-  .title-actions .btn--primary::before,
   .status::after {
     animation: none;
   }
