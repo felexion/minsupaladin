@@ -170,4 +170,5 @@ Draft archive object. Guerrilla forces in Mindanao received emergency paper mone
 -
 // Source: Gowing, "The Japanese Occupation and Its After-Effects" (GEC110 pp. 116-117).
 After the war, Datu Salipada Pendatun, who had organized guerrilla forces in Cotabato, was appointed governor of the province. Back pay for recognized guerrillas brought cash to many families. Some used it for the pilgrimage to Mecca, and to build mosques and religious schools. # note
+Before the last boxes go back on the shelves, you check what you remember from the Commonwealth and war years. # mechanic: review japanese
 -> epilogue
