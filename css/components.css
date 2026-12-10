@@ -149,6 +149,11 @@
   color: var(--era-color);
   text-transform: uppercase;
 }
+/* Action lines: narration with no speaker. Set apart from spoken lines, which
+ * carry a speaker label and no quotation marks. */
+.story__line:not(.story__note):not(:has(> .story__speaker)) {
+  font-style: italic;
+}
 .story__heading {
   margin: var(--space-6) 0 var(--space-4);
   font: var(--font-size-display-lg) / 1.5 var(--font-display);
@@ -356,6 +361,40 @@
 .panel__body {
   padding: var(--space-4) var(--space-5);
   overflow-y: auto;
+}
+
+/* ---------- Volunteer sign-in (player name) ---------- */
+.signin {
+  width: min(30rem, calc(100vw - 2 * var(--space-4)));
+}
+.signin .field {
+  margin-bottom: var(--space-3);
+}
+.signin input[type="text"] {
+  min-height: var(--tap-target);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: 500 var(--font-size-md) / 1.3 var(--font-ui);
+  box-shadow: var(--shadow-1);
+}
+.signin input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+.signin__error {
+  margin: 0 0 var(--space-3);
+  font: 600 var(--font-size-sm) / 1.4 var(--font-ui);
+  color: var(--color-danger);
+}
+.signin__error:empty {
+  display: none;
+}
+.signin__privacy {
+  margin: 0;
+  font: var(--font-size-sm) / 1.5 var(--font-ui);
+  color: var(--color-text-muted);
 }
 
 /* ---------- Form fields ---------- */

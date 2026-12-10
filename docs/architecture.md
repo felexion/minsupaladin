@@ -46,7 +46,7 @@ These are the agreements between roles. **Changing any of them affects other peo
 | `# heading` | `1903 — The province on paper # heading` | `main.js` `renderLines()` |
 | `# note` | `Placeholder text. # note` | `main.js` |
 | `# divider` | `# divider` | `main.js` |
-| `# speaker: Name` | `"…" # speaker: Norhaya` | `main.js` |
+| `# speaker: Name` | `You let them talk. # speaker: Ramil` | `main.js`. The line is spoken: write only the words, with no quotation marks and no "says". A line with no speaker tag is an action or narration line. The name may be an ink expression, such as `# speaker: {player_name}`. See [Dialogue format](content-guidelines.md#dialogue-format). |
 | `# dossier: <id>` | `# dossier: act_787_1903` | `main.js` `unlock()` |
 | `# mechanic: <name> <dossier_id>` | `# mechanic: decree act_787_1903` | `main.js` `MECHANICS`. Names: `decree`, `archive`, `sanctuary`, `check`. |
 | `# mechanic: review <era>` | `# mechanic: review american` | `main.js` `MECHANICS`. End-of-era review; takes an era (`american`, `japanese`) instead of a dossier id. See [Archive Quiz](mechanics/archive-quiz.md). |
@@ -68,6 +68,7 @@ Declared in `narrative/main.ink`. JavaScript reads and writes them by name, so *
 | `archive_links` | int | Archival Bridge | Links supported by the archive |
 | `sanctuary_choice` | string | Sanctuary Map | Chosen site id |
 | `review_score` | int | Archive Quiz (era review) | Review answers that matched the archive, added up across both eras |
+| `player_name` | string | `main.js` `newGame()` (volunteer sign-in) | The player's name, or `"You"` if they skipped. Up to 20 letters, spaces, hyphens and apostrophes. Saved with the ink state. |
 
 ### Mechanic interface
 
@@ -121,7 +122,7 @@ CI fails if a tag, link, or bridge points to an id that doesn't exist, if a ques
 
 ### Element ids used by JavaScript
 
-`#story`, `#choices`, `#status`, `#era-label`, `#screen-title`, `#screen-story`, `#overworld`, `#mechanic-dialog`, `#mechanic-title`, `#mechanic-body`, `#dossier-dialog`, `#dossier-body`, `#settings-dialog`, `#settings-form`. Buttons are wired by `data-action` attributes.
+`#story`, `#choices`, `#status`, `#era-label`, `#screen-title`, `#screen-story`, `#overworld`, `#mechanic-dialog`, `#mechanic-title`, `#mechanic-body`, `#dossier-dialog`, `#dossier-body`, `#settings-dialog`, `#settings-form`, `#signin-dialog`, `#signin-form`, `#signin-error`. Buttons are wired by `data-action` attributes, except the sign-in sheet's Skip button, which uses `data-signin="skip"`. The sign-in form's name field is `name="playerName"`.
 
 ## Overworld (Explore mode)
 

@@ -46,6 +46,22 @@ Every piece of historical content passes these gates before release:
 - **Give dates as years** ("1903") unless the exact day matters.
 - **Avoid loaded words in narration** ("pacification", "rebels", "bandits"). If a source uses them, quote the source and frame it.
 
+### Dialogue format
+
+The game shows the speaker's name above each spoken line, like a script:
+
+```ink
+Norhaya slides a folder across the table.
+Careful with the edges. They break easily. # speaker: Norhaya
+```
+
+- **Spoken lines** hold only the words, with no quotation marks and no "says". They carry `# speaker:`.
+- **Action lines** go on their own line with no speaker tag. Use the character's name, not "he" or "she", because each line appears on its own.
+- **Recordings and documents** get their own label: `Elder (recording)`, `Great-grandmother's letter`.
+- **The player's own lines** use `# speaker: {player_name}`. Address the player by name rarely, and only through `{player_name != "You":, {player_name}}`, so the line still reads well when the player skipped the sign-in. Never use the name in scenes where the player takes the place of a family member in the past.
+- **Choices are what the player says.** Write a spoken choice without brackets and tag it, so it shows as the player's line once picked: `* Did the families get along? # speaker: {player_name}`. Choices that are actions keep their brackets and go in parentheses: `* [(Move on to the next box)]`. Questions about a recording are asked of Ramil, not of the tape.
+- **Sound like people, not a narrator.** Let characters react, hesitate and disagree. Don't end a beat on a moral or a neat summary; let the player draw the conclusion. Keep sentences short and plain.
+
 ## 6. Placeholder text
 
 Placeholder content is allowed during development, but it must be marked:

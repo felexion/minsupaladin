@@ -8,7 +8,9 @@
 //
 // Tag conventions (see js/inkBridge.js):
 //   # heading | # note | # divider
-//   # speaker: Name
+//   # speaker: Name                 the line is spoken: write only the words,
+//                                   no quotation marks and no "says"
+//   (no tag)                        an action or narration line
 //   # dossier: <id>                 unlock a dossier
 //   # mechanic: <name> <dossier_id> open decree | archive | sanctuary | check
 //   # mechanic: review <era>        end-of-era review (american | japanese)
@@ -31,24 +33,38 @@ VAR decree_insight = 0         // Decree Analyzer score
 VAR archive_links = 0          // Archival Bridge links supported by the archive
 VAR sanctuary_choice = ""      // Sanctuary Map site id
 VAR review_score = 0           // end-of-era review answers that matched the archive, both eras added up
+VAR player_name = "You"        // the volunteer's name, from the sign-in sheet; "You" if skipped
+
+// Dialogue style: a spoken line holds only the words and carries # speaker.
+// Actions go on their own line with no tag, and use the character's name
+// rather than "he" or "she". The player's own lines use # speaker: {player_name}.
+// To address the player by name only when they gave one:
+//   Take your time{player_name != "You":, {player_name}}.
+// Keep that rare. Never use the name in the scenes where the player takes
+// the place of a family member in the past (era 2, "You are the eldest child").
 
 -> prologue
 
 === prologue ===
 ~ current_era = "prologue"
 Prologue # heading
-Cotabato, present day. Rain drums on the roof of a small community archive.
-You volunteered to help digitize a collection of letters, land surveys, photographs, and recorded interviews. Two people are waiting for you at the long table. # walk: table
-Norhaya keeps a Maguindanaon family archive passed down from her great-grandparents along the Pulangi river.
+Cotabato, present day. It has been raining since morning. The community archive is one room, with a long table and too many boxes.
+You signed up to help digitize the collection: letters, land surveys, photographs, and recorded interviews. Two people are already at the long table. # walk: table
+Norhaya keeps a Maguindanaon family archive, passed down from her great-grandparents along the Pulangi river.
 Ramil records the stories of Manobo elders in the uplands, so the young people will know them.
-"Our families lived beside each other for a long time," Ramil says. "The documents say a lot about us. They rarely let us speak."
-"So we start with the people," Norhaya says. "Then we read the documents."
+Norhaya looks up from a folder.
+You're the volunteer{player_name != "You":, {player_name}}? Good. We need the help. # speaker: Norhaya
+Our families lived beside each other for a long time. # speaker: Ramil
+You'll find a lot of papers about us in these boxes. Not many written by us. # speaker: Ramil
+So we start with the people. The documents can wait. # speaker: Norhaya
 Placeholder characters. Final names and backstories will be set with community consultants. # note
 
-* [Begin with Norhaya's family on the Pulangi #at: norhaya]
+* [(Begin with Norhaya's family on the Pulangi) #at: norhaya]
     ~ lens = "moro"
-    Norhaya slides a folder of brittle papers toward you.
-* [Begin with Ramil's recordings from the uplands #at: ramil]
+    Norhaya slides a folder of brittle papers across the table.
+    Careful with the edges. They break easily. # speaker: Norhaya
+* [(Begin with Ramil's recordings from the uplands) #at: ramil]
     ~ lens = "manobo"
-    Ramil turns on an old recorder. An elder's voice fills the room.
+    Ramil puts a tape in an old recorder and turns the volume up.
+    She speaks quietly at the start. Wait a moment. # speaker: Ramil
 - -> era1_american

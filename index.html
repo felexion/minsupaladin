@@ -76,6 +76,28 @@
     <div class="panel__body" id="dossier-body"></div>
   </dialog>
 
+  <!-- Volunteer sign-in: the player's name, asked when a new game begins -->
+  <dialog class="panel signin" id="signin-dialog" aria-labelledby="signin-title" aria-describedby="signin-privacy">
+    <form class="signin__form" id="signin-form" novalidate>
+      <header class="panel__header">
+        <h2 class="panel__title" id="signin-title">Volunteer sign-in</h2>
+      </header>
+      <div class="panel__body">
+        <label class="field">
+          <span class="field__label">What should Norhaya and Ramil call you?</span>
+          <input type="text" name="playerName" id="signin-name" maxlength="20"
+                 autocomplete="nickname" spellcheck="false" aria-describedby="signin-error">
+        </label>
+        <p class="signin__error" id="signin-error" role="alert"></p>
+        <p class="signin__privacy" id="signin-privacy">Your name stays in this browser's save. It is never sent anywhere.</p>
+      </div>
+      <footer class="panel__footer">
+        <button type="button" class="btn btn--ghost" data-signin="skip">Skip</button>
+        <button type="submit" class="btn btn--primary">Sign in</button>
+      </footer>
+    </form>
+  </dialog>
+
   <!-- Settings -->
   <dialog class="panel" id="settings-dialog" aria-labelledby="settings-title">
     <form method="dialog" class="settings" id="settings-form">

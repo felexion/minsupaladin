@@ -66,7 +66,7 @@ const RIVER_1899 = {
   labels: { elders: 'the elders', traders: 'the traders', house: 'the house', boat: 'the boat', river: 'the river', hills: 'the trail to the hills', goods: 'the goods' },
   visit: { target: 'traders', hint: 'Walk to the traders at the landing.' },
   examine: {
-    traders: { speaker: 'Trader', text: '"Boats from the coast say the Spanish garrisons are leaving. New soldiers are coming, with a different flag."' },
+    traders: { speaker: 'Trader', text: 'Boats from the coast say the Spanish garrisons are leaving. New soldiers are coming, with a different flag.' },
     elders: { text: 'The elders talk quietly in the shade. They are in no hurry to decide anything.' },
     house: { text: `A house by the river. ${DRAFT}` },
     boat: { text: 'A trading boat. Forest goods go down the river. Salt, cloth, and news come back up.' },
@@ -107,10 +107,10 @@ const COLONY_1914 = {
   visit: { target: 'board', hint: 'Read the notice board.' },
   examine: {
     board: { text: 'Department of Mindanao and Sulu. Its first civilian governor, Frank W. Carpenter, was appointed in December 1913. The notice lists new schools, roads, clinics and farm programs: what the government called its "policy of attraction".' },
-    neighbor_a: { speaker: 'Colony farmer', text: '"My family prays at the mosque. The family on the next plot goes to church. We still share the same canal."' },
-    neighbor_b: { speaker: 'Colony farmer', text: '"We are new here. Our neighbors showed us when the water rises."' },
-    student: { speaker: 'Student', text: '"They chose me to study in Manila, as a pensionado. My mother says: come back the same person."' },
-    walker: { speaker: 'Traveler', text: '"The government cut a new trail to the hills. Traders come up it now. So do officials, and teachers."' },
+    neighbor_a: { speaker: 'Colony farmer', text: 'My family prays at the mosque. The family on the next plot goes to church. We still share the same canal.' },
+    neighbor_b: { speaker: 'Colony farmer', text: 'We are new here. Our neighbors showed us when the water rises.' },
+    student: { speaker: 'Student', text: 'They chose me to study in Manila, as a pensionado. My mother says: come back the same person.' },
+    walker: { speaker: 'Traveler', text: 'The government cut a new trail to the hills. Traders come up it now. So do officials, and teachers.' },
     clinic: { text: 'A small government dispensary. A report will say medical care came within reach of nearly everyone. Ask the people who had to walk here.' },
     fields: { text: 'Rice fields. In Cotabato, Muslim and Christian families farmed side by side in these colonies, at least for a few years.' },
     canal: { text: 'The canal that every family in the colony shares.' },
@@ -154,9 +154,9 @@ const SCHOOL_1923 = {
   visit: { target: 'roof', hint: 'Look at the schoolhouse roof.' },
   examine: {
     roof: { text: 'The roof leaks. The men were told to repair it. No one said who would pay them.' },
-    official: { speaker: 'School official', text: '"Attendance is required. The report must show the numbers."' },
-    workers: { speaker: 'Worker', text: '"We fix the school roof while our own fields wait."' },
-    children: { speaker: 'Child', text: '"Will the school teach us another religion?"' },
+    official: { speaker: 'School official', text: 'Attendance is required. The report must show the numbers.' },
+    workers: { speaker: 'Worker', text: 'We fix the school roof while our own fields wait.' },
+    children: { speaker: 'Child', text: 'Will the school teach us another religion?' },
     school: { text: 'A government schoolhouse. Under American rule, attendance was made compulsory.' },
     materials: { text: 'Materials for the roof repair.' },
     fence: { text: `The schoolyard fence. ${DRAFT}` },
@@ -182,9 +182,9 @@ const SCHOOL_1920 = {
   visit: { target: 'school', hint: 'Walk to the village school.' },
   examine: {
     school: { text: 'The new village school. Most of its benches are empty.' },
-    official: { speaker: 'School official', text: '"Every child comes to school. Young people of twenty too, starting in the first grade."' },
+    official: { speaker: 'School official', text: 'Every child comes to school. Young people of twenty too, starting in the first grade.' },
     policeman: { text: 'A policeman sent by the school official. He has come to ask one of the leaders why the children stay away.' },
-    parents: { speaker: 'Parent', text: '"If the children do not go, they say we parents will go to jail."' },
+    parents: { speaker: 'Parent', text: 'If the children do not go, they say we parents will go to jail.' },
     forest: { text: 'The young people are hiding in the forest close by. They come home at night to eat.' },
     materials: { text: 'School supplies, still in their crates.' },
     fence: { text: `The schoolyard fence. ${DRAFT}` },
@@ -223,9 +223,9 @@ const PLAZA_1926 = {
   examine: {
     newspaper: { text: 'A report of a 1926 speech by Gumbay Piang, son of Datu Piang. Paraphrase: he warned that many Christian Filipino officials wanted to erase Moro ways, and wanted Mindanao\'s land for their own growth. (Paraphrased from a historian\'s account. Not yet checked against the original speech.)' },
     office: { text: 'The provincial office. Since the Jones Law of 1916, more and more of the officials here are Christian Filipinos.' },
-    official: { speaker: 'Official', text: '"The law says independence will come. Until then, this office has work to do."' },
-    readers: { speaker: 'Townsperson', text: '"Some datus will sign a petition to stay under American rule. Others work with the new officials. My family argues about it every night."' },
-    vendor: { speaker: 'Newspaper seller', text: '"Newspaper! Datu Piang\'s son speaks out!"' },
+    official: { speaker: 'Official', text: 'The law says independence will come. Until then, this office has work to do.' },
+    readers: { speaker: 'Townsperson', text: 'Some datus will sign a petition to stay under American rule. Others work with the new officials. My family argues about it every night.' },
+    vendor: { speaker: 'Newspaper seller', text: 'Newspaper! Datu Piang\'s son speaks out!' },
     market: { text: `Market stalls. Today everyone is talking about the same speech. ${DRAFT}` },
   },
 };
@@ -269,8 +269,8 @@ const POLLS_1934 = {
   examine: {
     notice: { text: 'Results, July 1934. Delegates for Cotabato to the Constitutional Convention: Datu Minandang Piang and Datu Blah Sinsuat. Historians describe this as the first time Moros joined a nationwide vote.' },
     ballot: { text: 'Ballots for the delegates who will write a constitution for the coming Commonwealth.' },
-    clerk: { speaker: 'Clerk', text: '"Delegates today. They will write the constitution."' },
-    voters: { speaker: 'Voter', text: '"The first time we vote with the whole country," one voter says. "Or the first time they count us," says another.' },
+    clerk: { speaker: 'Clerk', text: 'Delegates today. They will write the constitution.' },
+    voters: { speaker: 'Voters', text: 'One voter: The first time we vote with the whole country.\nAnother voter: Or the first time they count us.' },
     hall: { text: `A polling place. ${DRAFT}` },
   },
 };
@@ -290,8 +290,8 @@ const POLLS_1935 = {
   examine: {
     notice: { text: 'Results, September 1935. National Assembly, Cotabato: Datu Sinsuat Balabaran is elected. Datu Minandang Piang, a delegate to the convention, loses.' },
     ballot: { text: 'A sample ballot. In the margin, someone has practiced writing a name in Arabic script.' },
-    clerk: { speaker: 'Clerk', text: '"Members of the new National Assembly today."' },
-    voters: { speaker: 'Voter', text: '"My cousin voted for the man who will speak for us in Manila," one voter says. "Mine voted for the man who knows Manila," says another.' },
+    clerk: { speaker: 'Clerk', text: 'Members of the new National Assembly today.' },
+    voters: { speaker: 'Voters', text: 'One voter: My cousin voted for the man who will speak for us in Manila.\nAnother voter: Mine voted for the man who knows Manila.' },
     hall: { text: `A polling place. ${DRAFT}` },
   },
 };
@@ -327,12 +327,12 @@ const VALLEY_1938 = {
   labels: { surveyors: 'the surveyors', settlers: 'the settlers', farmer: 'the farmer', poles: 'the survey poles', truck: 'the truck', notice: 'the notice board', fields: 'the fields', hills: 'the hills', house: 'the house' },
   visit: { target: 'surveyors', hint: 'Walk to the surveyors.' },
   examine: {
-    surveyors: { speaker: 'Surveyor', text: '"We mark the lots along the new road. Who farmed here before is not on our list."' },
+    surveyors: { speaker: 'Surveyor', text: 'We mark the lots along the new road. Who farmed here before is not on our list.' },
     poles: { text: 'Survey poles. The lines run straight across ground that families already use.' },
     truck: { text: 'A truck along the new road, loaded with families and their things.' },
-    settlers: { speaker: 'Settler', text: '"We paid our own way here. The road is new. The land office is far away."' },
+    settlers: { speaker: 'Settler', text: 'We paid our own way here. The road is new. The land office is far away.' },
     notice: { text: 'Paraphrase of President Manuel L. Quezon\'s address to the National Assembly, June 16, 1936: the time has come to settle and develop Mindanao, and to bring families from the crowded provinces of Luzon and the Visayas.' },
-    farmer: { speaker: 'Farmer', text: '"They measure our fields. Nobody asked the datu."' },
+    farmer: { speaker: 'Farmer', text: 'They measure our fields. Nobody asked the datu.' },
     fields: { text: 'Fields everyone knows belong to the families who work them. Few of those families have a title on paper.' },
     hills: { text: 'The uplands. An elder will remember surveyors coming with chains and poles.' },
     house: { text: `A house by the road. ${DRAFT}` },
@@ -373,8 +373,8 @@ const TOWN_1942 = {
     market: { text: 'The market is half empty. People buy what they can and go home early.' },
     house: { text: `Shutters closed, even in the daytime. ${DRAFT}` },
     river: { text: 'The river. Few boats go out now.' },
-    townspeople: { speaker: 'Neighbor', text: '"Keep your head down and your voice low."' },
-    family: { speaker: 'Neighbor', text: '"We are going inland, to relatives. Send word when you can."' },
+    townspeople: { speaker: 'Neighbor', text: 'Keep your head down and your voice low.' },
+    family: { speaker: 'Neighbor', text: 'We are going inland, to relatives. Send word when you can.' },
   },
 };
 
@@ -410,8 +410,8 @@ const HOME_1945 = {
     home: { text: 'The house is still standing. Inside, it smells of rain and dust.' },
     notice: { text: 'Notice: Datu Salipada Pendatun, who organized guerrilla forces in Cotabato during the war, is appointed governor of the province.' },
     fields: { text: 'Fields left untended for years. They will need clearing before anyone can plant.' },
-    walkers: { speaker: 'Neighbor', text: '"We are counting who came back."' },
-    relative: { speaker: 'Relative', text: '"Back pay for the guerrillas will come later," someone says. "Some want to use it for the pilgrimage to Mecca."' },
+    walkers: { speaker: 'Neighbor', text: 'We are counting who came back.' },
+    relative: { speaker: 'Relative', text: 'Back pay for the guerrillas will come later. Some want to use it for the pilgrimage to Mecca.' },
   },
 };
 

@@ -36,7 +36,73 @@ const ui = {
   settingsDialog: $('#settings-dialog'),
   settingsForm: $('#settings-form'),
   overworld: $('#overworld'),
+  signinDialog: $('#signin-dialog'),
+  signinForm: $('#signin-form'),
+  signinError: $('#signin-error'),
 };
+
+/* ---------- Player name ----------
+ * Asked on the volunteer sign-in sheet when a new game begins, and written to
+ * the ink variable `player_name`, so it is saved with the ink state.
+ */
+const PLAYER_NAME_DEFAULT = 'You';
+const PLAYER_NAME_MAX = 20;
+/** Letters (any script, with accents), spaces, hyphens and apostrophes; starts with a letter. */
+const PLAYER_NAME_PATTERN = /^\p{L}[\p{L}\p{M} '’-]*$/u;
+
+/**
+ * Cleans a typed name. Returns '' for an empty name, or null when it breaks the rules.
+ * @param {string} raw
+ */
+function cleanPlayerName(raw) {
+  const name = String(raw ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
+  if (!name) return '';
+  if ([...name].length > PLAYER_NAME_MAX || !PLAYER_NAME_PATTERN.test(name)) return null;
+  return name;
+}
+
+/** Shows the sign-in sheet. Resolves with the player's name, or the default when skipped. */
+function askPlayerName() {
+  const dialog = ui.signinDialog;
+  const form = ui.signinForm;
+  const input = form.elements.playerName;
+  return new Promise((resolve) => {
+    const finish = (name) => {
+      form.removeEventListener('submit', onSubmit);
+      form.removeEventListener('click', onClick);
+      dialog.removeEventListener('cancel', onCancel);
+      dialog.close();
+      resolve(name || PLAYER_NAME_DEFAULT);
+    };
+    const onSubmit = (event) => {
+      event.preventDefault();
+      const name = cleanPlayerName(input.value);
+      if (name === null) {
+        ui.signinError.textContent = `Use up to ${PLAYER_NAME_MAX} letters. Spaces, hyphens and apostrophes are fine.`;
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+        return;
+      }
+      finish(name);
+    };
+    const onClick = (event) => {
+      if (event.target.closest('[data-signin="skip"]')) finish('');
+    };
+    // Escape skips, the same as the Skip button.
+    const onCancel = (event) => {
+      event.preventDefault();
+      finish('');
+    };
+    form.reset();
+    ui.signinError.textContent = '';
+    input.removeAttribute('aria-invalid');
+    form.addEventListener('submit', onSubmit);
+    form.addEventListener('click', onClick);
+    dialog.addEventListener('cancel', onCancel);
+    dialog.showModal();
+    input.focus();
+  });
+}
 
 const ink = new InkBridge();
 /** @type {Map<string, object>} */
@@ -218,9 +284,13 @@ function saveSlot(slot) {
 
 function choose(choice) {
   ui.choices.replaceChildren();
-  const echo = { text: choice.text, kind: 'choice' };
-  appendLine(echo);
-  State.appendTranscript([echo]);
+  // A spoken choice (# speaker:, no brackets in the ink) comes back from ink as
+  // the player's own line, so only action choices get the "›" echo here.
+  if (!choice.tags?.some((t) => t.key === 'speaker')) {
+    const echo = { text: choice.text, kind: 'choice' };
+    appendLine(echo);
+    State.appendTranscript([echo]);
+  }
   ink.choose(choice.index);
   advance().catch(reportError);
 }
@@ -396,8 +466,10 @@ function showTitle() {
   ui.eraLabel.textContent = '—';
 }
 
-function newGame() {
+async function newGame() {
+  const playerName = await askPlayerName();
   ink.reset();
+  ink.setVar('player_name', playerName);
   State.resetGame();
   ui.story.replaceChildren();
   ui.choices.replaceChildren();
@@ -526,7 +598,7 @@ function bindUi() {
       return;
     }
     switch (target.dataset.action) {
-      case 'new-game': newGame(); break;
+      case 'new-game': newGame().catch(reportError); break;
       case 'continue': loadLatest(); break;
       case 'load': loadLatest(); break;
       case 'save': saveManual(); break;
