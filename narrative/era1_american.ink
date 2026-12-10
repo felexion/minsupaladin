@@ -16,35 +16,42 @@
 = pulangi
 The Spanish garrisons are leaving. Traders coming up the Pulangi say new soldiers will take their place. They speak a different language and fly a different flag.
 In the house of a local datu, the elders argue late into the night about what these strangers will want.
-* [Listen to the elders' counsel]
+* [(Listen to the elders)]
     ~ understanding += 1
-    They remember every power that came before: some wanted trade, some wanted souls, all wanted obedience. "We will see what this one wants," an elder says. "We will not rush."
-* [Ask what the traders have heard]
-    The traders bring rumors, not facts. One says the Americans will buy rice. Another says they will count every household.
+    The elders go through every power that came before. Some wanted trade. Some wanted souls. All of them wanted obedience.
+    We will see what this one wants. We will not rush. # speaker: Elder
+* What were the traders saying? # speaker: {player_name}
+    The traders have rumors, not facts, and they do not agree with each other.
+    The Americans will buy rice. You will see. # speaker: Trader
+    No. They will count every household. # speaker: Another trader
 - -> era1_american.moro_province
 
 = uplands
-The elder's voice on the recording is slow and careful.
-"In my grandfather's time, the lowland people sent word that the Kastila were leaving and new foreigners were coming. Up here the swidden still had to be cleared, and the rice still had to be planted."
-* [Ask how the upland families heard the news]
+The elder speaks slowly. She stops often to think.
+In my grandfather's time, the lowland people sent word. The Kastila were leaving, and new foreigners were coming. # speaker: Elder (recording)
+Up here, the swidden still had to be cleared. The rice still had to be planted. # speaker: Elder (recording)
+* Did the upland families hear about it? # speaker: {player_name}
     ~ understanding += 1
-    "Through trade," Ramil translates. "Forest goods went down to the river. Salt, cloth, and news came back up."
-* [Ask whether anyone expected the change to reach the hills]
-    "Not at first," Ramil says. "They thought the foreigners would stay by the sea."
+    Ramil winds the tape forward. He asked her the same thing that day.
+    Ramil translates as she talks.
+    Through trade. Forest goods went down to the river. Salt, cloth, and news came back up. # speaker: Elder (recording)
+* Did they think it would reach them up there? # speaker: {player_name}
+    Not at first. She says they thought the foreigners would stay by the sea. # speaker: Ramil
 - -> era1_american.moro_province
 
 = moro_province
 1903 — The province on paper # heading
-A typed copy of a law arrives in the archive box, its edges spotted with mold. # dossier: act_787_1903
+Next in the box is a typed copy of a law. Mold has spotted the edges. # dossier: act_787_1903
 It organizes a "Moro Province" governed by officials appointed from far away. # note
-Norhaya taps the page. "Read it carefully. Look at who it gives power to, and what it asks of the people." # speaker: Norhaya
+Norhaya taps the page.
+Read this one slowly. Look at who gets the power, and what it asks of the people. # speaker: Norhaya
 You unfold the copy and read it clause by clause. # mechanic: decree act_787_1903
 {
 - decree_insight >= 3:
-    "You see it," Norhaya says. "Every office is appointed. None is chosen by the people it governs."
+    Right. Every office is appointed. Not one is chosen by the people it governs. # speaker: Norhaya
     ~ understanding += 1
 - else:
-    "Read it again later," Norhaya says gently. "The silences in a law matter as much as its words."
+    Look again at who picks the officials. I missed it too, the first time I read it. # speaker: Norhaya
 }
 -> era1_american.land
 
@@ -52,17 +59,20 @@ You unfold the copy and read it clause by clause. # mechanic: decree act_787_190
 That same year another act sets out how public land will be classified, sold, and titled. # dossier: act_926_1903
 {
 - lens == "moro":
-    Norhaya's great-grandfather never filed a claim. Everyone already knew which fields his family worked. Why would anyone need a paper for that?
+    My great-grandfather never filed a claim. Everyone already knew which fields his family worked. # speaker: Norhaya
+    Why would anyone need a paper for that? That is what he thought, anyway. # speaker: Norhaya
 - else:
-    Ramil is quiet for a moment. "Our gardens moved with the seasons, from slope to slope. How do you put that on a survey map?"
+    Ramil does not answer right away.
+    Our gardens moved with the seasons, from slope to slope. How do you put that on a survey map? # speaker: Ramil
 }
-* [Write down the question for the archive notes]
+* [(Write it down in the archive notes)]
     ~ understanding += 1
     You add a note to the catalog: Customary land use versus title registration. Find the sources.
-* [Move on to the next box]
-    You close the folder. The question stays with you anyway.
+* [(Move on to the next box)]
+    You close the folder and reach for the next box. You are still thinking about the map.
 -
-{lens == "moro": Norhaya|Ramil} taps the folder. "Before it goes back in the box, what did this act set rules for?" # mechanic: check act_926_1903
+{lens == "moro": Norhaya|Ramil} holds the folder for a moment before it goes back in the box.
+What did this act set rules for? # speaker: {lens == "moro": Norhaya|Ramil} # mechanic: check act_926_1903
 The years pass in the documents. Offices change names, and new laws pile on top of old ones. # divider
 -> era1_american.attraction
 
@@ -93,18 +103,24 @@ After 1913, a civilian governor replaced the army officers. The Moro Province be
 
 // Moro lens. The great-uncle, the neighbors, and the cousin are placeholders.
 = colony
-Norhaya lays out two photographs. One shows a row of small houses beside new rice fields. The other shows a young man in a borrowed suit. # speaker: Norhaya
-"My great-grandfather's brother joined a government farm colony," she says. "Muslim and Christian families got plots side by side. They worked the same canal."
-"And the young man?"
-"His son. The government chose him as a pensionado, a student on a scholarship. He went to Manila to study."
+Norhaya lays out two photographs. One shows a row of small houses beside new rice fields. The other shows a young man in a borrowed suit.
+My great-grandfather's brother joined a government farm colony. # speaker: Norhaya
+Muslim and Christian families got plots side by side. They worked the same canal. # speaker: Norhaya
+And the young man? # speaker: {player_name}
+His son. The government chose him as a pensionado, a student on a scholarship. He went to Manila to study. # speaker: Norhaya
 Placeholder family, written for the game. The colonies and the scholarships are recorded for these years. # note
-* [Ask how the families in the colony got along]
+* Did the families get along? # speaker: {player_name}
     ~ understanding += 1
-    "Well enough, for a while," Norhaya says. "They shared tools at planting time. They argued about the water. Then they went home to different prayers and different food, and next morning they met at the canal again."
-    "A report says Muslim and Christian families took part successfully, at least for a few years," she adds. "Only a few years. It does not say why it stopped. That is a question for the archive."
-* [Ask what the family thought about the scholarship]
-    "They were proud," Norhaya says. "And afraid. Some of the elders said he would come back a stranger. He came back speaking English, and he still knew every prayer his mother taught him."
-    "The officials who sent him hoped he would change. The family hoped he would not change too much. Both got a little of what they wanted."
+    Well enough, for a while. They shared tools at planting time. They argued about the water. # speaker: Norhaya
+    Then they went home to different prayers and different food. Next morning, they met at the canal again. # speaker: Norhaya
+    Norhaya finds a page of typed notes and runs her finger down it.
+    A report says Muslim and Christian families took part successfully, at least for a few years. # speaker: Norhaya
+    Only a few years. It does not say why it stopped. I want to find that out. # speaker: Norhaya
+* How did the family feel about him leaving? # speaker: {player_name}
+    They were proud. And afraid. Some of the elders said he would come back a stranger. # speaker: Norhaya
+    Norhaya looks at the photograph of the young man in the borrowed suit.
+    He came back speaking English. He still knew every prayer his mother taught him. # speaker: Norhaya
+    The officials who sent him hoped he would change. The family hoped he would not change too much. # speaker: Norhaya
 -
 -> era1_american.schoolhouse
 
@@ -117,18 +133,28 @@ Placeholder family, written for the game. The colonies and the scholarships are 
 // TODO(research): find whether a road or trail reached the area where Ramil's
 // community lives in these years. Do not name a place until it is sourced.
 = trail
-Ramil plays a short recording. The elder laughs before she speaks. # speaker: Ramil
-"One year the government cut a trail along the river. Before that, we went down to the traders. After that, they came up to us. So did the officials, and then the teachers."
+Ramil plays a short recording. The elder laughs before she speaks.
+One year the government cut a trail along the river. Before that, we went down to the traders. After that, they came up to us. # speaker: Elder (recording)
+So did the officials. And then the teachers. # speaker: Elder (recording)
 Under the Moro Province, Cotabato had been divided into eighteen tribal wards, each with a headman the government named. The new trails carried those offices farther into the hills. # note
-Ramil opens a printed report from the same years. "Listen to this. It says the new clinics brought medical care within reach of nearly all the people."
+Ramil opens a printed report from the same years.
+Listen to this. It says the new clinics brought medical care within reach of nearly all the people. # speaker: Ramil
 Paraphrase of a government claim from these years, as reported by a historian. # note
-* [Ask the elder how far the nearest clinic was]
+* How far was the clinic, really? # speaker: {player_name}
     ~ understanding += 1
-    Ramil asks her, and she answers at length. "Two days' walk," he translates. "If the river was low. Her mother went once, when her brother was sick. Most families used the medicines they already knew."
-    "So 'within reach' depends on whose legs are walking," Ramil says.
-* [Ask what the trail changed]
-    "Salt got cheaper," Ramil translates. "Strangers got closer. Some families moved their houses away from the trail. Others moved closer to it, to trade."
-    "Both are true," Ramil says. "That is why I record more than one elder."
+    Ramil winds the tape forward. He asked her about the clinic that day, and she talked for a long time.
+    Two days' walk. If the river was low. # speaker: Ramil
+    Her mother went once, when her brother was sick. # speaker: Ramil
+    Ramil listens a little longer, then stops the tape.
+    The rest is about her brother. I will write that part down later. # speaker: Ramil
+    Most families used the medicines they already knew. # speaker: Ramil
+    Ramil taps the report.
+    Within reach. # speaker: Ramil
+* What changed after the trail came? # speaker: {player_name}
+    Ramil translates as the tape plays.
+    Salt got cheaper. Strangers got closer. # speaker: Elder (recording)
+    Some families moved their houses away from the trail. Others moved closer to it, to trade. # speaker: Elder (recording)
+    Away from it, or closer to it. Both happened. That is why I record more than one elder. # speaker: Ramil
 -
 -> era1_american.schoolhouse
 
@@ -153,16 +179,18 @@ Paraphrase of a government claim from these years, as reported by a historian. #
 // 1923-24, including unpaid repair of school buildings.
 = school_river
 1923 — The schoolhouse roof # heading
-Norhaya opens a thin bundle tied with string. On top is a note in her great-grandfather's hand. # speaker: Norhaya
-"The school official came again. He says the men must repair the schoolhouse roof. He did not say who will pay us."
+Norhaya opens a thin bundle tied with string. On top is a note in her great-grandfather's hand.
+The school official came again. He says the men must repair the schoolhouse roof. He did not say who will pay us. # speaker: Great-grandfather's note
 Placeholder letter, written for the game. It is based on complaints recorded near Parang in 1923 and 1924. # note
 Under the note is a printed school report. It counts new schools and new pupils, and it says attendance is required.
-* [Ask why the family kept the children home]
+* Why did they keep the children home? # speaker: {player_name}
     ~ understanding += 1
-    "They were afraid," Norhaya says. "Many families believed the school would teach the children a religion that was not ours. My great-grandfather wanted them to read. He did not want them taken away from who they were."
-* [Read the school report first]
+    Norhaya takes a moment before she answers.
+    They were afraid. Many families believed the school would teach the children a religion that was not ours. # speaker: Norhaya
+    My great-grandfather wanted them to read. He did not want them taken away from who they were. # speaker: Norhaya
+* [(Read the school report first)]
     The report is proud of its numbers. It does not mention the roof, or the men who fixed it without pay.
-    "Documents are not neutral," Norhaya says. "Read who is counting, and what they leave out."
+    See what is missing? Always check who is doing the counting, and what they leave out. # speaker: Norhaya
 -
 Near Parang, complaints like these piled up: the head tax, unpaid work on school buildings, and abuse by the Constabulary. In 1923 they became a year of armed conflict. Government forces ended it. The records say more than a hundred people died. # note
 -> era1_american.petition
@@ -174,14 +202,19 @@ Near Parang, complaints like these piled up: the head tax, unpaid work on school
 = petition
 1926 — A speech in the newspaper # heading
 In 1916, a new American law promised that the Philippines would become independent once a stable government was in place. In the years after, more and more of the officials sent to Mindanao were Christian Filipinos. # dossier: jones_law_1916
-Norhaya smooths out a newspaper clipping. "Gumbay Piang. The son of Datu Piang. He gave a speech in 1926."
+Norhaya smooths out a newspaper clipping.
+Gumbay Piang. The son of Datu Piang. He gave this speech in 1926. # speaker: Norhaya
 Paraphrase: Piang warned that many Christian Filipino officials wanted to erase Moro ways, and that they wanted Mindanao's land for their own growth. # note
-"Did everyone agree with him?" you ask.
-* [Ask how the family saw the American officials]
-    "They had fought the Americans, and lost," Norhaya says. "Some came to trust American promises more than they trusted the new officials from the north. That is a strange thing to feel about the people who defeated you."
-* [Ask whether the datus spoke with one voice]
+* What did your family think of the Americans? # speaker: {player_name}
+    They had fought the Americans, and lost. # speaker: Norhaya
+    Some came to trust American promises more than they trusted the new officials from the north. # speaker: Norhaya
+    Norhaya shakes her head slowly.
+    Trusting the people who defeated you. I still find that hard to understand. # speaker: Norhaya
+* Did the datus all agree? # speaker: {player_name}
     ~ understanding += 1
-    "Never," Norhaya says. "Some datus worked with the new officials and won offices. Many signed petitions asking to stay under American rule, or to be governed separately. Families argued about it at dinner."
+    Never. Some datus worked with the new officials and won offices. # speaker: Norhaya
+    Many signed petitions asking to stay under American rule, or to be governed separately. # speaker: Norhaya
+    Families argued about it at dinner. # speaker: Norhaya
 -
 Before you put the American-era folders back on the shelves, you check what you remember from them. # mechanic: review american
 The years pass in the documents. The talk turns to independence, and to who will govern the south when it comes. # divider
@@ -198,18 +231,27 @@ The years pass in the documents. The talk turns to independence, and to who will
 // that this fits where Ramil's community lives in the other eras.
 = school_uplands
 1920 — The village school # heading
-Ramil finds a recording he labeled years ago: "School." He presses play. # speaker: Ramil
-"An American school official started a new village near us," the elder says. "He built a school there. Every child had to go. Even young people of twenty had to start in the first grade."
-"Some children stayed away. The official sent a policeman for one of our leaders and asked him why."
-* [Ask why the children stayed away]
+Ramil finds a tape he labeled years ago: "School." He presses play.
+An American school official started a new village near us. He built a school there. Every child had to go. # speaker: Elder (recording)
+Even young people of twenty had to start in the first grade. # speaker: Elder (recording)
+Some children stayed away. The official sent a policeman for one of our leaders, and asked him why. # speaker: Elder (recording)
+* Why did the children stay away? # speaker: {player_name}
     ~ understanding += 1
-    "They were afraid of the school," Ramil translates. "And then the parents were afraid too. The official said that if the children did not come, the parents would go to jail."
-* [Ask what the official records say]
-    Ramil opens a folder of copies. "The colonial report gives a leader's name, a number of followers, and the word 'uprising.' It does not say why the young people were hiding in the forest."
+    Ramil stops the tape to translate a long part.
+    The children were afraid of the school. And then the parents were afraid too. # speaker: Ramil
+    The official said that if the children did not come, the parents would go to jail. # speaker: Ramil
+* What do the official records say? # speaker: {player_name}
+    Ramil opens a folder of copies.
+    The colonial report gives a leader's name, a number of followers, and the word "uprising." # speaker: Ramil
+    It does not say why the young people were hiding in the forest. # speaker: Ramil
 -
-"So the young men hid in the forest," the elder goes on. "Close by. They came home at night to eat. Everyone knew where they were."
-"Then a leader went up into the hills with his family, and many people followed him there. The villages with schools emptied out. Up in the hills there were too many people and too little food."
-Ramil stops the tape. "The government called it a rebellion. Our elders also remember a cruel government that forced the children into school, jailed the parents, and made everyone pay the head tax." # speaker: Ramil
+Ramil presses play again.
+So the young men hid in the forest. Close by. They came home at night to eat. Everyone knew where they were. # speaker: Elder (recording)
+Then a leader went up into the hills with his family, and many people followed him there. # speaker: Elder (recording)
+The villages with schools emptied out. Up in the hills there were too many people, and too little food. # speaker: Elder (recording)
+Ramil stops the tape.
+The government called it a rebellion. # speaker: Ramil
+Our elders also remember a cruel government. It forced the children into school, jailed the parents, and made everyone pay the head tax. # speaker: Ramil
 This scene follows Rodil's account of the 1926–1927 events in Cotabato. How the community remembers the leader and his teachings is left out until community consultants review it. # note
 Before you put the American-era folders back on the shelves, you check what you remember from them. # mechanic: review american
 The years pass in the documents. The talk turns to independence, and to who will govern the south when it comes. # divider

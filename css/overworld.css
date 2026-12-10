@@ -280,6 +280,10 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
   color: #5a4632;
   font-weight: 400;
 }
+/* Action lines: story narration with no speaker label. */
+.ow-box[data-kind="line"]:has(> .ow-box__speaker[hidden]) .ow-box__text {
+  font-style: italic;
+}
 .ow-box__speaker {
   grid-row: 1;
   margin: 0 0 var(--space-2);

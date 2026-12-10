@@ -67,8 +67,8 @@ export const ARCHIVE = {
    * to replace; nothing here is a historical or cultural claim.
    */
   examine: {
-    norhaya: { speaker: 'Norhaya', text: '"Take your time. The documents will wait for you."' },
-    ramil: { speaker: 'Ramil', text: '"Ready when you are."' },
+    norhaya: { speaker: 'Norhaya', text: 'Take your time. The documents will wait for you.' },
+    ramil: { speaker: 'Ramil', text: 'Ready when you are.' },
     table: { text: 'The long reading table, covered in folders.' },
     desk: { text: 'A reading desk with a lamp and a magnifying glass.' },
     recorder: { text: 'An old cassette recorder and a box of labeled tapes.' },
