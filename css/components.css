@@ -409,7 +409,8 @@
 
 /* Checkboxes and radios: a square box that fills with a solid pixel block. */
 .field input[type="checkbox"],
-.clause__tags input[type="radio"] {
+.clause__tags input[type="radio"],
+.quiz__options input[type="radio"] {
   -webkit-appearance: none;
   appearance: none;
   flex: none;
@@ -422,7 +423,8 @@
   cursor: pointer;
 }
 .field input[type="checkbox"]:checked,
-.clause__tags input[type="radio"]:checked {
+.clause__tags input[type="radio"]:checked,
+.quiz__options input[type="radio"]:checked {
   background: var(--color-primary);
   box-shadow: inset 0 0 0 3px var(--color-surface);
 }
@@ -489,72 +491,231 @@
   font-size: var(--font-size-sm);
 }
 
-/* ---------- Mechanic: Decree Analyzer ---------- */
+/* ---------- Mechanic: Decree Analyzer ----------
+ * One clause at a time: progress row, the clause, four choice tiles, Back / Next.
+ * After compare: summary, then a compact list of every clause with its reading. */
+.clause__progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.clause__counter {
+  margin: 0;
+  font: var(--font-size-display-sm) / 1.6 var(--font-display);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.clause__counter:focus { outline: none; }
+.clause__dots {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Each dot is a full tap target with a small square drawn in the middle. */
+.clause__dot {
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.clause__dot::before {
+  content: "";
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+}
+.clause__dot[data-state="done"]::before { background: var(--color-text-muted); }
+.clause__dot[data-state="current"]::before {
+  width: 1.125rem;
+  height: 1.125rem;
+  background: var(--color-primary);
+}
+.clause__dot:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -4px; }
+
 .clause {
-  margin: 0 0 var(--space-4);
-  padding: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
   border: var(--border-width) solid var(--color-border);
   background: var(--color-surface);
 }
 .clause__text {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-4);
   padding: 0; /* it's a <legend>; drop the browser's default padding */
+  font: var(--font-size-md) / 1.5 var(--font-body);
 }
 .clause__tags {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   gap: var(--space-2);
   border: 0;
   margin: 0;
   padding: 0;
 }
-.clause__tags label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
+.clause__choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
   min-height: var(--tap-target);
-  padding: 0 var(--space-3);
+  padding: var(--space-3);
   border: 2px solid var(--color-border);
-  border-radius: 0;
   background: var(--color-surface);
-  font: var(--font-size-sm) var(--font-ui);
+  font: var(--font-size-sm) / 1.4 var(--font-ui);
   cursor: pointer;
 }
-.clause__tags label:hover {
-  background: var(--color-surface-2);
+.clause__choice:hover { background: var(--color-surface-2); }
+.clause__choice:has(input:checked) {
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 2px var(--color-primary);
 }
-.clause__tags input:checked + span {
-  font-weight: 700;
-  color: var(--color-primary);
+.clause__choice-text { display: grid; gap: var(--space-1); }
+.clause__choice-label { font-weight: 700; }
+.clause__choice-hint { color: var(--color-text-muted); }
+.clause__tags input:checked + .clause__choice-text .clause__choice-label { color: var(--color-primary); }
+
+/* The dialog body becomes the scroll area, so the Back / Next row and Continue can
+ * stick to the bottom of the dialog when a clause is taller than the screen. */
+.panel[open]:has(.decree) { display: flex; flex-direction: column; }
+.panel:has(.decree) .panel__body { flex: 1 1 auto; min-height: 0; }
+.decree .mechanic__actions {
+  position: sticky;
+  bottom: calc(-1 * var(--space-4)); /* sit flush with the body's bottom padding */
+  margin-bottom: calc(-1 * var(--space-4));
+  padding: var(--space-3) 0 var(--space-4);
+  background: var(--color-surface);
+}
+.clause__nav { justify-content: space-between; }
+.clause__nav [hidden] { display: none; }
+.clause__nav .btn:disabled { visibility: hidden; } /* keeps Next on the right on the first clause */
+
+/* Results */
+.clause__results {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.clause__results .clause { padding: var(--space-3); }
+.clause__results .clause__text { margin-bottom: var(--space-2); font-size: var(--font-size-sm); }
+/* Inside a result card the feedback is plain text, not another box. */
+.clause__results .mechanic__feedback {
+  margin: 0;
+  padding: var(--space-2) 0 0;
+  border: 0;
+  border-top: 2px dotted var(--color-border);
+  background: none;
+}
+.clause__result-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-2);
+  font: var(--font-size-display-sm) / 1.6 var(--font-display);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.clause__verdict { color: var(--color-text); }
+.clause[data-result="match"] .clause__verdict { color: var(--color-primary); }
+.clause[data-result="miss"] .clause__verdict { color: var(--color-accent); }
+.clause__summary-title:focus { outline: none; }
+
+/* Phones: drop a layer of padding so a clause and its four choices fit with less scrolling. */
+@media (max-width: 30rem) {
+  .clause__progress { margin-bottom: var(--space-2); }
+  .clause:not(.clause__results .clause) { padding: var(--space-3) 0 0; border: 0; background: none; }
+  .clause__text { margin-bottom: var(--space-3); font-size: var(--font-size-sm); }
+  .clause__choice { padding: var(--space-2) var(--space-3); gap: var(--space-2); }
+  .clause__tags { gap: var(--space-1); }
 }
 .clause[data-result="match"] { border-color: var(--color-primary); }
 .clause[data-result="miss"]  { border-color: var(--color-accent); border-style: dashed; }
 .clause[data-result="unanswered"] { border-color: var(--color-border); }
-.clause__status > .mechanic__feedback { margin: var(--space-4) 0 0; }
-.clause__help {
-  margin-bottom: var(--space-3);
-}
-.clause__hints {
-  margin: var(--space-2) 0 0;
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-2);
-  font: var(--font-size-sm) / 1.5 var(--font-ui);
-}
-.clause__hints dt { font-weight: 700; }
-.clause__hints dd { margin: 0 0 var(--space-2); }
-.clause__hints dd:last-child { margin-bottom: 0; }
 .clause__reading,
 .clause__note { display: block; }
+.clause__reading { font-weight: 700; }
 .clause__note { margin-top: var(--space-1); }
+.clause__status > .mechanic__feedback { margin: 0 0 var(--space-4); }
 .clause__summary-title {
   margin: 0 0 var(--space-2);
   font: 700 var(--font-size-md) / 1.3 var(--font-ui);
 }
-.clause__summary p,
-.clause__summary ul { margin: 0 0 var(--space-2); }
-.clause__summary ul { padding-left: var(--space-5); }
+.clause__summary p { margin: 0 0 var(--space-2); }
+.clause__summary-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.clause__summary-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+}
+.clause__summary-label { font-weight: 700; }
+.clause__summary-list li[data-empty] { color: var(--color-text-muted); }
 .clause__summary > :last-child { margin-bottom: 0; }
+
+/* ---------- Mechanic: Archive Quiz (check + era review) ---------- */
+.quiz__progress {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font: var(--font-size-sm) / 1.4 var(--font-ui);
+}
+.quiz__progress:focus { outline: none; }
+.quiz__question {
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+}
+.quiz__options {
+  display: grid;
+  gap: var(--space-2);
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.quiz__prompt {
+  margin: 0 0 var(--space-2);
+  padding: 0; /* it's a <legend>; drop the browser's default padding */
+  font-weight: 700;
+}
+.quiz__options label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  font: var(--font-size-sm) / 1.4 var(--font-ui);
+  cursor: pointer;
+}
+.quiz__options label:hover { background: var(--color-surface-2); }
+.quiz__options input:checked + span {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+/* After checking: the archive's answer is marked in text by the feedback, and here by a solid border. */
+.quiz__options label[data-answer] { border-color: var(--color-primary); border-width: var(--border-width); }
+.quiz__question[data-result="match"] { border-color: var(--color-primary); }
+.quiz__question[data-result="miss"]  { border-color: var(--color-accent); border-style: dashed; }
+.quiz__status > .mechanic__feedback { margin: var(--space-4) 0 0; }
+.quiz__status p { margin: 0; }
+.quiz__status p + p { margin-top: var(--space-2); }
+.quiz__source { color: var(--color-text-muted); }
+/* The quick check is one question: keep it compact. */
+.quiz--check .quiz__question { padding: var(--space-2) var(--space-3); }
 
 /* ---------- Mechanic: Archival Bridge ---------- */
 .bridge {

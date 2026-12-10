@@ -44,6 +44,7 @@ That July, voters chose delegates to write a constitution. Historians say it was
         "Mostly it was busy with other things," Ramil says. "Roads, farms, settlers. We were not at the top of the list."
     }
 -
+You add the 1934 law to the catalog. One line asks what it set up until independence. # mechanic: check tydings_mcduffie_1934
 {lens == "moro": -> assembly_1935 | -> settlers}
 
 // DRAFT scene from the GEC110 readings (added 2026-12-08, second pass).
@@ -79,6 +80,7 @@ Placeholder family. The election result and the delegate's argument are recorded
 Norhaya shows you a government memo copied by hand. # dossier: quezon_memo_1938
 Paraphrase: Officials must deal directly with the common people. They should stop treating the datus as if they were part of the government. # note
 "After this, the papers stopped calling my great-grandfather 'Datu,'" Norhaya says. "Everyone on the river still did."
+"So what did the memo tell the officials to do?" Norhaya asks. # mechanic: check quezon_memo_1938
 -> settlers
 
 = settlers

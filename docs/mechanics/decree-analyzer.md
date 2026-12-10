@@ -19,11 +19,13 @@ The story opens the analyzer with the ink tag `# mechanic: decree <dossier_id>`.
 **Steps**
 
 1. A short intro names the decree.
-2. Above the clauses, a "What do the categories mean?" button opens and closes the four category hints (for example "Who governs, who appoints, who decides"). The hints belong to the categories, not the clauses, so there is one button instead of one per clause. The player can open it at any time, and it never changes the score.
-3. Each clause appears as a numbered card with its paraphrase text and four choices (the category labels).
-4. The player picks one choice per clause, in any order, and can change their mind. Clauses can be left blank.
-5. The player presses **Compare with the archive**. The choices lock, each clause shows its feedback, and the summary appears above the Continue button (see section 3).
+2. **One clause at a time.** A progress row shows "Clause 2 of 4" and one square per clause. A filled square means that clause has an answer. The squares are buttons, so the player can jump back to any clause.
+3. The clause's paraphrase text is shown with four choice tiles. Each tile shows the category label and, under it, the category hint (for example "Who governs, who appoints, who decides"). The hints are always visible, so there is no separate hints button.
+4. **Back** and **Next clause** move between clauses. The player can change any answer and leave clauses blank. On the last clause, Next becomes **Compare with the archive**. If a clause is taller than the screen, the button row stays pinned to the bottom of the dialog.
+5. After **Compare with the archive**, a results view replaces the clauses. The summary comes first (see section 3), then one card per clause with a short verdict ("Same reading", "Different reading", "Not answered"), the player's reading, and the clause's `note`.
 6. The player presses **Continue**. The dialog closes and the story continues.
+
+Redesigned on 2026-12-10. The old layout showed every clause at once, each with the same four choices, in a long scroll.
 
 **Still waiting**
 
@@ -33,14 +35,14 @@ There are **no fail states**. The player can always compare and continue.
 
 ## 3. Feedback
 
-- **While choosing:** the selected choice's label turns bold and changes color. Nothing says right or wrong before comparing.
+- **While choosing:** the selected tile gets a thick teal border and its label changes color, and the clause's square in the progress row fills in. Nothing says right or wrong before comparing.
 - **After comparing, per clause:** the player's reading next to the archive's, then the clause's `note`, which explains why:
   - same reading: "Your reading: *label*. Same as the archive."
   - different reading: "Your reading: *label*. Archive reading: *label*."
   - left blank: "Not answered. Archive reading: *label*."
 
   The card border also changes color (a neutral border for a blank clause), but the text always carries the meaning.
-- **Summary, after comparing:** "You matched *X* of *Y* archive readings.", then for each category how many clauses the archive put there and how many the player matched, then which clauses matched, which had a different reading and which were not answered. Categories with zero clauses are shown too, labelled "of the clauses shown" (for example, "Grants or recognizes rights: 0 of the clauses shown"), so the player notices what is absent without the game overstating it. Dropping that qualifier needs a Historical Researcher's sign-off on the full text. The summary uses only existing data.
+- **Summary, after comparing:** "You matched *X* of *Y* archive readings.", then for each category how many clauses the archive put there and how many the player matched. The clause cards below it show which clauses matched, which had a different reading and which were not answered. Categories with zero clauses are shown too, labelled "of the clauses shown" (for example, "Grants or recognizes rights: 0 of the clauses shown"), so the player notices what is absent without the game overstating it. Dropping that qualifier needs a Historical Researcher's sign-off on the full text. The summary uses only existing data.
 - **Tone:** never "wrong", "fail" or "incorrect". A different answer is a different reading, and the note explains the archive's reading.
 
 ## 4. Data
@@ -98,11 +100,12 @@ What changes is the meaning of `decree_insight`:
 **Working now**
 
 - Each clause's choices are in a real `<fieldset>` with the clause text as its `<legend>`. The radio buttons are real, inside `<label>`s, and none is marked `required`, because blanks are allowed. Tab moves between clauses and buttons, and the arrow keys move between choices within a clause.
-- The "What do the categories mean?" button is a real `<button>` with `aria-expanded` and `aria-controls`. Enter or Space opens and closes it. It replaced the old `title` tooltips, which keyboard, touch and most screen reader users couldn't reach.
+- The category hints are part of each choice's label, so screen readers read them with the choice, and keyboard and touch users see them without opening anything.
+- The progress squares are real `<button>`s. Each has a label such as "Clause 2, answered", and the current one has `aria-current="step"`. When the clause changes, focus moves to the "Clause N of M" line, so screen readers announce where the player is.
 - The summary goes into an `aria-live="polite"` region that is rendered empty with the form and filled on compare, so screen readers read it out.
 - Feedback is written in text, not shown by color alone.
 - Every choice and button is at least 44 px tall (`min-height: var(--tap-target)`).
-- After comparing, focus moves to the Continue button.
+- After comparing, focus moves to the summary title at the top of the results, so the player reads from the start. Continue comes after the clause cards.
 
 **Still to do:** the original wording toggle, when it is built, should be a real `<button>` with `aria-expanded`, and opening it shouldn't move focus.
 

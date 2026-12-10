@@ -6,6 +6,7 @@ import * as State from './state.js';
 import { run as runDecreeAnalyzer } from './mechanics/decreeAnalyzer.js';
 import { run as runArchivalBridge } from './mechanics/archivalBridge.js';
 import { run as runSanctuaryMap } from './mechanics/sanctuaryMap.js';
+import { run as runArchiveQuiz, checkQuestions, reviewQuestions } from './mechanics/archiveQuiz.js';
 import { Overworld } from './overworld/world.js';
 
 const ERA_LABELS = {
@@ -58,11 +59,14 @@ const MECHANIC_STATIONS = {
   decree: { target: 'desk', hint: 'Take the document to the reading desk.' },
   archive: { target: 'table', hint: 'Spread the documents out on the long table.' },
   sanctuary: { target: 'maptable', hint: 'Unfold the map on the map table.' },
+  // `check` has no station: it is a quick question in place, not a walk.
+  review: { target: 'shelves', hint: 'Put the documents back on the shelves.' },
 };
 
 /* ---------- Mechanics registry ----------
  * Each mechanic: title, run(id) → result, apply(result) writes back to ink.
  * Ink triggers one with a tag:  # mechanic: <name> <dossier_id>
+ * (`review` takes an era instead of a dossier id: # mechanic: review american)
  */
 const MECHANICS = {
   decree: {
@@ -79,6 +83,26 @@ const MECHANICS = {
     title: 'Sanctuary Map',
     run: (id) => runSanctuaryMap({ container: ui.mechanicBody, dossier: requireDossier(id) }),
     apply: (r) => ink.setVar('sanctuary_choice', r.siteId),
+  },
+  check: {
+    title: 'Archive notes',
+    run: (id) => runArchiveQuiz({ container: ui.mechanicBody, mode: 'check', questions: checkQuestions(requireDossier(id)) }),
+    // Kept in State.game.mechanicResults only; the era review uses it to revisit missed checks.
+    apply: () => {},
+  },
+  review: {
+    title: 'Archive review',
+    run: (era) => runArchiveQuiz({
+      container: ui.mechanicBody,
+      mode: 'review',
+      questions: reviewQuestions({
+        era,
+        dossiers,
+        unlocked: State.game.unlockedDossiers,
+        results: State.game.mechanicResults,
+      }),
+    }),
+    apply: (r) => ink.setVar('review_score', Number(ink.getVar('review_score')) + r.score),
   },
 };
 

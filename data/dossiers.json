@@ -45,6 +45,44 @@
           "note": "Verify which taxes were levied (for example, the cedula and road taxes) and how communities responded."
         }
       ],
+      "questions": [
+        {
+          "id": "r1",
+          "stage": "review",
+          "prompt": "Under Act No. 787, who governed the Moro Province?",
+          "options": [
+            { "id": "a", "text": "A governor and officials appointed by the colonial government" },
+            { "id": "b", "text": "Leaders elected by the people of the province" },
+            { "id": "c", "text": "No one. The act only drew a map." }
+          ],
+          "answer": "a",
+          "explain": "The act placed the province under a governor and chief officials appointed by the colonial government. None of them were chosen by the people they governed."
+        },
+        {
+          "id": "r2",
+          "stage": "review",
+          "prompt": "Who made the laws for the Moro Province?",
+          "options": [
+            { "id": "a", "text": "An assembly chosen by the communities" },
+            { "id": "b", "text": "A legislative council made up of the same appointed officials" },
+            { "id": "c", "text": "Each district made its own laws" }
+          ],
+          "answer": "b",
+          "explain": "The legislative council was made up of the appointed officials. The people who carried out the laws also wrote them."
+        },
+        {
+          "id": "r3",
+          "stage": "review",
+          "prompt": "Some clauses in the archive start with \"Paraphrase:\". What does that mean?",
+          "options": [
+            { "id": "a", "text": "The words are copied exactly from the original law" },
+            { "id": "b", "text": "The law is summarized in plain words, not quoted" },
+            { "id": "c", "text": "The clause was later cancelled" }
+          ],
+          "answer": "b",
+          "explain": "A paraphrase puts the law in plainer words. To know exactly what a law said, read the original text."
+        }
+      ],
       "links": []
     },
     {
@@ -57,6 +95,32 @@
       "summary": "Philippine Commission act setting rules for classifying, selling, leasing, and homesteading public lands, and for registering land claims.",
       "sources": [
         { "citation": "Philippine Commission, Act No. 926 (1903)", "note": "Verify provisions on homestead limits and on how unregistered land was treated." }
+      ],
+      "questions": [
+        {
+          "id": "c1",
+          "stage": "check",
+          "prompt": "What did Act No. 926, the Public Land Act, set rules for?",
+          "options": [
+            { "id": "a", "text": "Electing provincial officials" },
+            { "id": "b", "text": "Classifying, selling, leasing, and homesteading public land, and registering land claims" },
+            { "id": "c", "text": "Collecting taxes on trade along the river" }
+          ],
+          "answer": "b",
+          "explain": "All of its rules were about public land: how it was classified, and how people could buy, lease, homestead, or register a claim to it."
+        },
+        {
+          "id": "r1",
+          "stage": "review",
+          "prompt": "Which of these was NOT part of Act No. 926?",
+          "options": [
+            { "id": "a", "text": "Rules for registering land claims" },
+            { "id": "b", "text": "Rules for leasing public land" },
+            { "id": "c", "text": "Appointing a governor for the province" }
+          ],
+          "answer": "c",
+          "explain": "Act No. 926 was about public land: how it was classified, sold, leased, homesteaded, and claimed. Appointing the governor came from Act No. 787."
+        }
       ],
       "links": ["ca_141_1936", "ca_441_1939"]
     },
@@ -71,6 +135,20 @@
       "sources": [
         { "citation": "Commonwealth Act No. 141 (1936)", "note": "Verify relationship to Act No. 926 and later amendments." }
       ],
+      "questions": [
+        {
+          "id": "r1",
+          "stage": "review",
+          "prompt": "How did Commonwealth Act No. 141 relate to the 1903 land rules?",
+          "options": [
+            { "id": "a", "text": "It replaced them and built on the same framework" },
+            { "id": "b", "text": "It returned all public land to the communities" },
+            { "id": "c", "text": "It had nothing to do with land" }
+          ],
+          "answer": "a",
+          "explain": "The 1936 law replaced the 1903 framework for classifying and disposing of public land, and built on it."
+        }
+      ],
       "links": ["act_926_1903"]
     },
     {
@@ -84,6 +162,20 @@
       "sources": [
         { "citation": "Commonwealth Act No. 441 (1939)", "note": "Verify settlement areas and dates." }
       ],
+      "questions": [
+        {
+          "id": "r1",
+          "stage": "review",
+          "prompt": "What did Commonwealth Act No. 441 create?",
+          "options": [
+            { "id": "a", "text": "A court for land disputes" },
+            { "id": "b", "text": "A government agency to organize settlement in Mindanao" },
+            { "id": "c", "text": "A school system for Cotabato" }
+          ],
+          "answer": "b",
+          "explain": "The act created an agency to organize settlement in Mindanao, including the Koronadal and Allah valleys in Cotabato."
+        }
+      ],
       "links": ["act_926_1903", "ca_141_1936"]
     },
     {
@@ -96,6 +188,32 @@
       "summary": "A United States law for governing the Philippines. Its preamble promised independence once a stable government was in place. In Mindanao and Sulu it sped up the transfer of offices from American to Filipino officials, most of them Christian.",
       "sources": [
         { "citation": "Gowing, Peter Gordon. \"Moroland between the Jones Law and the Tydings-McDuffie Act.\" In GEC110 course module, pp. 103–105.", "note": "Secondary source. TODO(research): check the act itself (the module calls it Public Act No. 240, 64th U.S. Congress, signed in August 1916; confirm the exact date) and confirm the original publication of this reading." }
+      ],
+      "questions": [
+        {
+          "id": "r2",
+          "stage": "review",
+          "prompt": "What did the preamble of the Jones Law promise?",
+          "options": [
+            { "id": "a", "text": "Independence once a stable government was in place" },
+            { "id": "b", "text": "Independence right away" },
+            { "id": "c", "text": "That the Philippines would become a U.S. state" }
+          ],
+          "answer": "a",
+          "explain": "The preamble promised independence, but only once a stable government was in place."
+        },
+        {
+          "id": "r1",
+          "stage": "review",
+          "prompt": "In Mindanao and Sulu, what did the Jones Law speed up?",
+          "options": [
+            { "id": "a", "text": "The return of land to the datus" },
+            { "id": "b", "text": "The transfer of offices from American to Filipino officials, most of them Christian" },
+            { "id": "c", "text": "The arrival of more American soldiers" }
+          ],
+          "answer": "b",
+          "explain": "Fewer Americans and more Christian Filipino officials now governed Mindanao and Sulu. In the story, this is the change Gumbay Piang's 1926 speech responds to."
+        }
       ],
       "links": []
     },
@@ -111,6 +229,44 @@
         { "citation": "Gowing, Peter Gordon. \"Moroland between the Jones Law and the Tydings-McDuffie Act.\" In GEC110 course module, p. 105.", "note": "Secondary source. TODO(research): check the text of the act and its exact approval date (the module says May 1934)." },
         { "citation": "Gowing, Peter Gordon. \"Moros under the Commonwealth Government.\" In GEC110 course module, p. 106.", "note": "July 1934 delegate election; Cotabato delegates Datu Minandang Piang and Datu Blah Sinsuat; described as the first time Moros joined a nationwide vote." }
       ],
+      "questions": [
+        {
+          "id": "c1",
+          "stage": "check",
+          "prompt": "Under the Tydings-McDuffie Act, what would run the country until independence?",
+          "options": [
+            { "id": "a", "text": "An American military governor" },
+            { "id": "b", "text": "A Commonwealth government with nearly full power over internal affairs" },
+            { "id": "c", "text": "A council of provincial governors" }
+          ],
+          "answer": "b",
+          "explain": "The act called for a Commonwealth government with nearly full power over internal affairs until independence."
+        },
+        {
+          "id": "r1",
+          "stage": "review",
+          "prompt": "Under the Tydings-McDuffie Act, who would write the new constitution?",
+          "options": [
+            { "id": "a", "text": "The United States Congress" },
+            { "id": "b", "text": "An elected convention" },
+            { "id": "c", "text": "The President alone" }
+          ],
+          "answer": "b",
+          "explain": "The act called for an elected convention to write a constitution."
+        },
+        {
+          "id": "r2",
+          "stage": "review",
+          "prompt": "What date did the Tydings-McDuffie Act set for independence?",
+          "options": [
+            { "id": "a", "text": "July 4, 1946" },
+            { "id": "b", "text": "July 4, 1936" },
+            { "id": "c", "text": "May 1934" }
+          ],
+          "answer": "a",
+          "explain": "The Commonwealth would govern until independence on July 4, 1946."
+        }
+      ],
       "links": []
     },
     {
@@ -123,6 +279,32 @@
       "summary": "Paraphrase: In September 1938, President Quezon told the Secretary of the Interior that officials should deal directly with ordinary people and stop treating datus as if they were part of the government. Around the same time, the government ended official recognition of datu titles.",
       "sources": [
         { "citation": "Gowing, Peter Gordon. \"Moros under the Commonwealth Government.\" In GEC110 course module, pp. 109–110.", "note": "Secondary source; Gowing quotes the memorandum. TODO(research): find the original memorandum (date, file) before quoting it." }
+      ],
+      "questions": [
+        {
+          "id": "c1",
+          "stage": "check",
+          "prompt": "What did the 1938 memorandum tell officials to do?",
+          "options": [
+            { "id": "a", "text": "Deal directly with ordinary people, not through the datus" },
+            { "id": "b", "text": "Appoint datus as provincial governors" },
+            { "id": "c", "text": "Collect taxes through the datus" }
+          ],
+          "answer": "a",
+          "explain": "The memorandum said officials should deal directly with ordinary people and stop treating datus as if they were part of the government."
+        },
+        {
+          "id": "r1",
+          "stage": "review",
+          "prompt": "Around the time of the 1938 memorandum, what did the government do about datu titles?",
+          "options": [
+            { "id": "a", "text": "It made them official ranks in the government" },
+            { "id": "b", "text": "It ended official recognition of them" },
+            { "id": "c", "text": "Nothing changed" }
+          ],
+          "answer": "b",
+          "explain": "The government ended official recognition of datu titles. In the story, Norhaya's family kept using the title anyway."
+        }
       ],
       "links": []
     },

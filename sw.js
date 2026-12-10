@@ -20,6 +20,7 @@ const PRECACHE_URLS = [
   './js/mechanics/decreeAnalyzer.js',
   './js/mechanics/archivalBridge.js',
   './js/mechanics/sanctuaryMap.js',
+  './js/mechanics/archiveQuiz.js',
   './js/overworld/world.js',
   './js/overworld/maps.js',
   './js/overworld/scenes.js',

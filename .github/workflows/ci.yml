@@ -70,11 +70,23 @@ jobs:
             for (const link of d.links ?? []) if (!ids.has(link)) fail(`${d.id}: unknown link "${link}"`);
             for (const c of d.clauses ?? []) if (!categoryIds.has(c.category)) fail(`${d.id}/${c.id}: unknown category "${c.category}"`);
             if (d.bridge) for (const ref of [...d.bridge.from, ...d.bridge.to]) if (!ids.has(ref)) fail(`${d.id}: bridge references unknown "${ref}"`);
+            const questionIds = new Set();
+            for (const q of d.questions ?? []) {
+              const where = `${d.id}/${q.id}`;
+              if (questionIds.has(q.id)) fail(`${where}: duplicate question id`);
+              questionIds.add(q.id);
+              if (!['check', 'review'].includes(q.stage)) fail(`${where}: stage must be "check" or "review"`);
+              if (!q.prompt || !q.explain) fail(`${where}: needs a prompt and an explain`);
+              if (!(q.options ?? []).some((o) => o.id === q.answer)) fail(`${where}: answer "${q.answer}" is not one of its options`);
+            }
+            if ((d.questions ?? []).filter((q) => q.stage === 'check').length > 1) fail(`${d.id}: more than one check question`);
           }
+          const byId = new Map(data.dossiers.map((d) => [d.id, d]));
+          const reviewEras = new Set(['american', 'japanese']); // REVIEW_ERAS in js/mechanics/archiveQuiz.js
 
           // Every dossier / mechanic tag in the ink points at a real dossier
           const inkFiles = ['main', 'era1_american', 'bridge_1938', 'era2_japanese', 'epilogue'];
-          const mechanics = new Set(['decree', 'archive', 'sanctuary']);
+          const mechanics = new Set(['decree', 'archive', 'sanctuary', 'check', 'review']);
           for (const name of inkFiles) {
             const file = `narrative/${name}.ink`;
             readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
@@ -83,7 +95,13 @@ jobs:
               for (const m of line.matchAll(/#\s*dossier:\s*(\S+)/g)) if (!ids.has(m[1])) fail(`${where}: unknown dossier "${m[1]}"`);
               for (const m of line.matchAll(/#\s*mechanic:\s*(\S+)\s+(\S+)/g)) {
                 if (!mechanics.has(m[1])) fail(`${where}: unknown mechanic "${m[1]}"`);
-                if (!ids.has(m[2])) fail(`${where}: unknown dossier "${m[2]}"`);
+                if (m[1] === 'review') {
+                  if (!reviewEras.has(m[2])) fail(`${where}: unknown review era "${m[2]}"`);
+                } else if (!ids.has(m[2])) {
+                  fail(`${where}: unknown dossier "${m[2]}"`);
+                } else if (m[1] === 'check' && !(byId.get(m[2]).questions ?? []).some((q) => q.stage === 'check')) {
+                  fail(`${where}: dossier "${m[2]}" has no check question`);
+                }
               }
             });
           }
