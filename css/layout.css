@@ -1,5 +1,6 @@
 /* Page layout — reset, app shell grid, responsive breakpoints.
- * 8-bit direction: a HUD bar on top, game windows below, stepped transitions. */
+ * 8-bit direction: full-screen game screens (no website header), game windows,
+ * stepped transitions. During a game the menu lives behind the ☰ button. */
 *,
 *::before,
 *::after {
@@ -15,7 +16,7 @@ body {
   margin: 0;
   min-height: 100dvh;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: minmax(0, 1fr) auto; /* main, status line */
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-body);
@@ -59,52 +60,47 @@ svg {
   top: var(--space-2);
 }
 
-/* Header: the HUD bar. Dark in both themes, so the menu buttons get light ink. */
-.app-header {
-  --color-text: var(--color-on-header);
-  --color-text-muted: var(--color-header-muted);
-  --color-border: var(--color-on-header);
-  --color-surface-2: rgb(255 255 255 / 0.12);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-  min-height: var(--header-height);
-  padding: var(--space-2) var(--space-4);
+/* In-game menu button (☰): fixed in the top-right corner while a game is
+ * open, in place of the old header bar. It opens the pause menu (#game-menu,
+ * js/gameMenu.js). Dark in both themes, like the old HUD, so it reads over the
+ * pixel scene and over Read-mode text. */
+.hud-menu-btn {
+  display: none;
+  position: fixed;
+  z-index: 20; /* above the overworld and the Read-mode roll */
+  top: calc(env(safe-area-inset-top) + var(--space-2));
+  right: calc(env(safe-area-inset-right) + var(--space-2));
+  width: var(--icon-btn-size);
+  height: var(--icon-btn-size);
+  place-items: center;
+  padding: 0;
+  border: var(--border-width) solid var(--color-on-header);
+  border-radius: 0;
   background: var(--color-header);
   color: var(--color-on-header);
-  border-bottom: var(--border-width) solid var(--color-accent-2);
-  font-family: var(--font-ui);
+  box-shadow: var(--pixel) var(--pixel) 0 0 rgb(0 0 0 / 0.55);
+  cursor: pointer;
+  --color-focus: #7ab8f0; /* 8.9:1 on the ink button and the dark scene */
 }
-
-.app-title {
-  margin: 0;
-  font: var(--font-size-display-md) / 1.4 var(--font-display);
-  letter-spacing: 0;
+body:has(#screen-story:not([hidden])) .hud-menu-btn {
+  display: grid;
 }
-
-.app-era {
-  margin: 0;
-  font: var(--font-size-display-sm) / 1.4 var(--font-display);
-  text-transform: uppercase;
-  color: var(--color-header-muted);
+.hud-menu-btn:hover,
+.hud-menu-btn[aria-expanded="true"] {
+  background: #33291f;
+  color: var(--color-accent-2);
+  border-color: currentColor;
 }
-/* During a game the era label takes the era's accent. It reads the existing
- * # era hook (#story[data-era], set by main.js), in both play modes. */
-body:has(#screen-story:not([hidden]) > #story[data-era="prologue"]) .app-era { color: var(--era-prologue-on-dark); }
-body:has(#screen-story:not([hidden]) > #story[data-era="american"]) .app-era { color: var(--era-american-on-dark); }
-body:has(#screen-story:not([hidden]) > #story[data-era="bridge"]) .app-era   { color: var(--era-bridge-on-dark); }
-body:has(#screen-story:not([hidden]) > #story[data-era="japanese"]) .app-era { color: var(--era-japanese-on-dark); }
-body:has(#screen-story:not([hidden]) > #story[data-era="epilogue"]) .app-era { color: var(--era-epilogue-on-dark); }
-
-.app-menu {
-  display: flex;
-  gap: var(--space-1);
-  margin-left: auto;
-  flex-wrap: wrap;
+.hud-menu-btn:active {
+  translate: 2px 2px;
+  box-shadow: none;
+}
+/* Three pixel bars, drawn with box-shadow so they stay sharp. */
+.hud-menu-btn__icon {
+  width: 18px;
+  height: 4px;
+  background: currentColor;
+  box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor;
 }
 
 /* Main */
@@ -126,14 +122,38 @@ body:has(#screen-story:not([hidden]) > #story[data-era="epilogue"]) .app-era { c
   to   { opacity: 1; }
 }
 
-/* Title screen: centred, like a cartridge's start screen. */
+/* Title screen: a full-screen start screen over the pixel scene
+ * (#title-bg, js/titleScreen.js). The main column drops its width limit and
+ * padding while it shows, and the status line floats at the bottom. */
+body:has(#screen-title:not([hidden])) .app-main {
+  grid-row: 1;
+  grid-column: 1;
+  max-width: none;
+  padding: 0;
+}
+body:has(#screen-title:not([hidden])) .app-footer {
+  grid-row: 1;
+  grid-column: 1;
+  align-self: end;
+  justify-self: center;
+  z-index: 2;
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--space-3));
+  pointer-events: none;
+}
 .screen--title {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: clamp(var(--space-3), 3vh, var(--space-6));
+  /* Body padding already holds the safe areas. */
+  padding: var(--space-6) var(--space-4);
   text-align: center;
-  gap: var(--space-5);
-  padding-top: var(--space-7);
+  overflow: hidden;
+  background: #0d0c1c; /* the scene's top sky colour, until the canvas draws */
 }
 
 .screen--story {
@@ -156,6 +176,10 @@ body:has(#screen-story:not([hidden]) > #story[data-era="epilogue"]) .app-era { c
   color: var(--color-text);
   font-family: var(--font-body);
 }
+/* Read mode leaves room at the top for the ☰ button. */
+body:has(#screen-story[data-mode="read"]:not([hidden])) .app-main {
+  padding-top: calc(var(--tap-target) + var(--space-4));
+}
 .screen--story[data-mode="read"]:has(> .story[data-era="american"]) { --era-paper: var(--era-american-paper); }
 .screen--story[data-mode="read"]:has(> .story[data-era="bridge"])   { --era-paper: var(--era-bridge-paper); }
 .screen--story[data-mode="read"]:has(> .story[data-era="japanese"]) { --era-paper: var(--era-japanese-paper); }
@@ -171,24 +195,10 @@ body:has(#screen-story:not([hidden]) > #story[data-era="epilogue"]) .app-era { c
   color: var(--color-text);
 }
 
-/* Small screens: menu moves to its own row and stretches */
+/* Small screens */
 @media (max-width: 34rem) {
-  .app-menu {
-    width: 100%;
-    margin-left: 0;
-    justify-content: space-between;
-  }
-  .app-menu {
-    gap: 2px;
-  }
-  /* No letter spacing and thin padding: all four fit on one row down to 320px. */
-  .app-menu .btn {
-    flex: 1;
-    padding-inline: 2px;
-    letter-spacing: 0;
-  }
   .screen--title {
-    padding-top: var(--space-5);
+    padding: var(--space-5) var(--space-3);
   }
   /* The story window runs edge to edge on phones so the text keeps its width. */
   .screen--story[data-mode="read"] {

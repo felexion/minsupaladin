@@ -29,7 +29,7 @@ The occupiers hold Cotabato town and the new farm settlements in the south. Most
 // Scene 2.1, Norhaya's path
 = letters
 Norhaya opens a folder of letters on the long table. # walk: table
-"My great-grandmother kept these in a small brass box," Norhaya says. # speaker: Norhaya
+My great-grandmother kept these in a small brass box. # speaker: Norhaya
 // TODO(research): consultant review of the brass box (outline suggests a brass betel box). Marek has been asked to mention the box earlier in the story.
 -> era2_japanese.two_answers
 
@@ -40,17 +40,23 @@ Norhaya opens a folder of letters on the long table. # walk: table
 // Placeholder elders. This does not change the outline's scenes 2.1-2.3
 // (docs/narrative/outline-era2-epilogue.md).
 = two_answers
-Norhaya finds a page in her great-grandmother's hand, dated 1942. The elders of the family have met. They do not agree. # speaker: Norhaya
-One elder will stay in town and work with the new officials. "If I refuse, they will burn houses," he says. "If I stay, I can protect some of us."
-Another will take her household inland, where the guerrillas are. "If we stay, we feed the occupiers," she says. "Inland, we feed our own."
-* [Listen to the elder who stays in town]
+Norhaya finds a page in her great-grandmother's hand, dated 1942. The elders of the family have met. They do not agree.
+One elder will stay in town and work with the new officials.
+If I refuse, they will burn houses. If I stay, I can protect some of us. # speaker: Elder who stays
+Another will take her household inland, where the guerrillas are.
+If we stay, we feed the occupiers. Inland, we feed our own. # speaker: Elder who goes inland
+* [(Read what the elder who stays wrote)]
     ~ understanding += 1
-    You read his words twice. He is not choosing the occupiers. He is choosing which risk his people can survive.
-* [Listen to the elder who goes inland]
+    You read his words twice.
+    He did not want the occupiers. He wanted his people to come through it alive. # speaker: Norhaya
+* [(Read what the elder who goes inland wrote)]
     ~ understanding += 1
-    You read her words twice. She is not choosing a fight. She is choosing whom her rice will feed.
+    You read her words twice.
+    She was not looking for a fight. She was deciding whom her rice would feed. # speaker: Norhaya
 -
-"After the war, people still voted for some of the leaders who stayed," Norhaya says. "They understood why. That is not the story people expect."
+People in my family still argue about this page. # speaker: Norhaya
+Norhaya does not say which side she is on.
+After the war, people still voted for some of the leaders who stayed. They understood why. # speaker: Norhaya
 Placeholder elders, written for the game. The two choices follow patterns historians describe across Moro communities. # note
 -> era2_japanese.neighbors
 
@@ -63,27 +69,34 @@ Placeholder elders, written for the game. The two choices follow patterns histor
 // Violence stays off-screen. The settler family and the letter are placeholders.
 // It ties back to the settler and land-claim lines in bridge_1938.ink.
 = neighbors
-Under the elders' page is a second sheet, in the same hand. # speaker: Norhaya
-"In the first weeks, there was no law at all. Armed men raided the lonely farms. The settler family from the homestead by the road came to our house at night, with their children. We hid them in the rice store until the men had gone."
-"Settlers?" you ask. "The same people who took up land near the river?"
-"Maybe the same family," Norhaya says. "Maybe the ones on the next plot. She does not say."
-* [Ask whether everyone in the house agreed]
+Under the elders' page is a second sheet, in the same hand.
+In the first weeks, there was no law at all. Armed men raided the lonely farms. # speaker: Great-grandmother's letter
+The settler family from the homestead by the road came to our house at night, with their children. We hid them in the rice store until the men had gone. # speaker: Great-grandmother's letter
+Settlers? The same people who took up land near the river? # speaker: {player_name}
+Maybe the same family. Maybe the ones on the next plot. She does not say. # speaker: Norhaya
+* Did everyone in the house agree? # speaker: {player_name}
     ~ understanding += 1
-    Norhaya reads on. "My great-grandfather's cousin was angry. He still remembered the land claim that was never answered. But the children were frightened, and my great-grandmother opened the door."
-    "So both things were true in one house," you say. "The old quarrel, and the open door."
-* [Ask what happened to the settler family]
-    "They stayed two days," Norhaya says. "Then they went back to their farm. After the war, one of their sons came to visit every year at harvest. That is all the letters say."
+    Norhaya reads on.
+    My great-grandfather's cousin was angry. He still remembered the land claim that was never answered. # speaker: Norhaya
+    But the children were frightened, and my great-grandmother opened the door. # speaker: Norhaya
+    Norhaya puts the page down and is quiet for a while.
+* What happened to the settler family? # speaker: {player_name}
+    They stayed two days. Then they went back to their farm. # speaker: Norhaya
+    After the war, one of their sons came to visit every year at harvest. # speaker: Norhaya
+    That is all the letters say. # speaker: Norhaya
 -
 Historians record both sides of those first months. There were raids on isolated settlers and revenge on innocent people. There were also Moros who protected Christian settlers, and many cases of Muslims and Christians helping each other in the shared hardship. # note
 Placeholder letter, written for the game. # note
-Norhaya's great-grandmother wrote only a few lines more that year. "We are leaving the house by the river. We will send word when it is safe."
+Norhaya's great-grandmother wrote only a few lines more that year.
+We are leaving the house by the river. We will send word when it is safe. # speaker: Great-grandmother's letter
 -> era2_japanese.map
 
 = map
-"Where would you have gone?" Ramil asks. "Every place had its own risks." # speaker: Ramil
+Ramil leans over the folder.
+Where would you have gone? Every place had its own risks. # speaker: Ramil
 A hand-drawn map is tucked in the folder. Small marks show places where families took refuge. # dossier: sanctuary_sites_1942
 You trace the marks with your finger and think about each one. # mechanic: sanctuary sanctuary_sites_1942
-* [Read the letters as if you were there #at: table]
+* [(Read the letters as if you were there) #at: table]
     -> era2_japanese.refuge
 
 // Scene 2.1, Ramil's path
@@ -92,10 +105,11 @@ You trace the marks with your finger and think about each one. # mechanic: sanct
 // exist, this path has no map. See docs/mechanics/sanctuary-map.md.
 = recording
 Ramil puts a tape into the old recorder. # walk: recorder
-"I recorded this with an elder in the uplands," Ramil says. "I translate as she speaks." # speaker: Ramil
-The elder's recording slows down. "Families from the lowland came up to us. We had little. We shared it."
-"Where would they all stay?" Ramil asks. "Every house had its limits." # speaker: Ramil
-* [Listen as if you were there #at: recorder]
+I recorded this with an elder in the uplands. I will translate as she speaks. # speaker: Ramil
+The elder speaks more slowly here.
+Families from the lowland came up to us. We had little. We shared it. # speaker: Elder (recording)
+Where would they all stay? Every house had its limits. # speaker: Ramil
+* [(Listen as if you were there) #at: recorder]
     -> era2_japanese.guests
 
 // Scene 2.2a, Norhaya's path
@@ -117,11 +131,11 @@ You are the eldest child. Your mother wrote the letters, and she carries the bra
 // TODO(research): food shortage and barter in Cotabato, 1942 to 1943. Gowing 1980 (GEC110 module p. 117) supports a barter economy; details need sources.
 By the second month the rice is almost gone. Then a family from your old street arrives with a sleeping child and a cooking pot, and nothing else.
 Your mother looks at the sack, then at you.
-* [Share the rice with them]
+* [(Share the rice with them)]
     ~ understanding += 1
     // PROPOSED, not added: ~ traded_box = true
     You divide the rice into smaller portions, and it runs out weeks early. Your mother takes the letters out of the brass box and trades the box to a farmer for rice. The letters stay with you.
-* [Keep the rice for the family]
+* [(Keep the rice for the family)]
     // PROPOSED, not added: traded_box stays false
     You keep the rice, and the other family moves on the next morning. Weeks later, when a patrol comes near, no one sends word ahead. You leave at night with only what you can carry, and most of your things stay behind. Your mother keeps the brass box tucked inside her clothes.
 - -> era2_japanese.ending_1945
@@ -134,11 +148,11 @@ You are the eldest child in an upland family. Families from the lowland arrive i
 // TODO(research): what upland families saved as seed. Do not name crops until sourced.
 The harvest was small this year. In the corner of the house is the seed saved for the next planting.
 Your father counts the guests, then the sacks.
-* [Share the seed so the guests can eat now]
+* [(Share the seed so the guests can eat now)]
     ~ understanding += 1
     // PROPOSED, not added: ~ shared_seed = true
     Everyone eats tonight. When the rains come there is less to plant, and the next harvest will be smaller for everyone in the house.
-* [Keep the seed and share what is left]
+* [(Keep the seed and share what is left)]
     // PROPOSED, not added: shared_seed stays false
     You keep the seed and share the rest of the harvest. The meals get thinner for everyone. The fields are planted on time, but some of the guests leave to look for food farther away.
 - -> era2_japanese.ending_1945
@@ -160,12 +174,15 @@ News comes up the river and down from the hills: the occupation is ending. Peopl
 - else:
     In Ramil's folder of wartime papers is a small, soft paper note, kept flat inside a schoolbook.
 }
-"Emergency money," {lens == "moro": Norhaya|Ramil} says. "Printed for the resistance during the war. It came in by submarine, with other supplies. The guerrillas paid for what they needed with it."
+Emergency money. Printed for the resistance during the war. # speaker: {lens == "moro": Norhaya|Ramil}
+It came in by submarine, with other supplies. The guerrillas paid for what they needed with it. # speaker: {lens == "moro": Norhaya|Ramil}
 Draft archive object. Guerrilla forces in Mindanao received emergency paper money by submarine. Which notes were used in Cotabato still needs a source. # note
-* [Ask why someone kept it]
+* Why would someone keep this? # speaker: {player_name}
     ~ understanding += 1
-    "After the war it was worth almost nothing," {lens == "moro": Norhaya|Ramil} says. "But someone kept it for eighty years. Maybe it was the wages for a season of carrying rice. Maybe it was proof they had been part of it."
-* [Add it to the catalog]
+    {lens == "moro": Norhaya|Ramil} turns the note over.
+    After the war it was worth almost nothing. But someone kept it for eighty years. # speaker: {lens == "moro": Norhaya|Ramil}
+    Maybe it was the wages for a season of carrying rice. Maybe it was proof they had been part of it. # speaker: {lens == "moro": Norhaya|Ramil}
+* [(Add it to the catalog)]
     You write a label: Emergency paper money, wartime. Owner unknown. Find the source.
 -
 // Source: Gowing, "The Japanese Occupation and Its After-Effects" (GEC110 pp. 116-117).
