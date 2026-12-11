@@ -146,9 +146,23 @@
             <option value="faster">Very fast</option>
           </select>
         </label>
+        <label class="field">
+          <span class="field__label">Music</span>
+          <select name="musicVolume">
+            <option value="0">Off</option>
+            <option value="0.25">Low</option>
+            <option value="0.5">Medium</option>
+            <option value="0.75">High</option>
+            <option value="1">Full</option>
+          </select>
+        </label>
         <label class="field field--inline">
           <input type="checkbox" name="reduceMotion">
           <span class="field__label">Reduce motion</span>
+        </label>
+        <label class="field field--inline">
+          <input type="checkbox" name="dialogueSound">
+          <span class="field__label">Dialogue sounds (Explore mode)</span>
         </label>
         <label class="field field--inline">
           <input type="checkbox" name="autosave">
@@ -179,13 +193,15 @@
         <li><button type="button" class="game-menu__item" data-action="load">Load</button></li>
         <li><button type="button" class="game-menu__item" data-action="dossiers">Dossiers</button></li>
         <li><button type="button" class="game-menu__item" data-action="settings">Settings</button></li>
+        <li><button type="button" class="game-menu__item" data-action="save-quit">Save and quit</button></li>
       </ul>
       <p class="game-menu__keys" aria-hidden="true">Esc to close</p>
     </div>
   </dialog>
 
   <!-- Credits (opened from the title menu by js/titleScreen.js).
-       Names and roles are copied from collaborators/*.md. -->
+       Names and roles are copied from collaborators/*.md, except the Frontend
+       Designers (design contributors with no collaborators/ file yet). -->
   <dialog class="panel" id="credits-dialog" aria-labelledby="credits-title">
     <header class="panel__header">
       <h2 class="panel__title" id="credits-title">Credits</h2>
@@ -197,6 +213,9 @@
         <dd>Luis Philip Denis D. Bentoso</dd>
         <dt>Frontend, UI &amp; Layout Developer</dt>
         <dd>Clark Vincent D. Mula</dd>
+        <dt>Frontend Designers</dt>
+        <dd>Danielle Gil Santiago</dd>
+        <dd>Manuela Mae Ranque</dd>
         <dt>Narrative Designers &amp; Ink Scripters</dt>
         <dd>Marek John S. Balabat</dd>
         <dd>Jeorge Elisha Aniel Llovit</dd>
@@ -216,6 +235,10 @@
       <ul class="credits__tools">
         <li>Press Start 2P and Pixelify Sans fonts (SIL Open Font License 1.1)</li>
         <li>inkjs by inkle Ltd. and the inkjs contributors (MIT License)</li>
+      </ul>
+      <h3 class="credits__heading">Music</h3>
+      <ul class="credits__tools">
+        <li>“Forgotten Path” by johndekale (CC0)</li>
       </ul>
     </div>
   </dialog>

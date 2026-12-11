@@ -8,6 +8,7 @@ import { run as runArchivalBridge } from './mechanics/archivalBridge.js';
 import { run as runSanctuaryMap } from './mechanics/sanctuaryMap.js';
 import { run as runArchiveQuiz, checkQuestions, reviewQuestions } from './mechanics/archiveQuiz.js';
 import { Overworld } from './overworld/world.js';
+import { playMusic, stopMusic, setMusicVolume } from './audio/music.js';
 
 const ERA_LABELS = {
   prologue: 'Prologue',
@@ -189,6 +190,7 @@ async function boot() {
     world = null;
   }
   applySettings(settings);
+  playMusic('title'); // starts on the player's first click or key press
   registerServiceWorker();
   bindUi();
 
@@ -450,6 +452,7 @@ function showStory() {
   ui.storyScreen.dataset.mode = playMode;
   ui.titleScreen.hidden = true;
   ui.storyScreen.hidden = false;
+  stopMusic(); // title music only, for now
   if (exploring()) {
     world.setEra(State.game.era);
     world.start(State.game.overworld);
@@ -462,6 +465,7 @@ function showTitle() {
   world?.stop();
   ui.storyScreen.hidden = true;
   ui.titleScreen.hidden = false;
+  playMusic('title');
   ui.continueBtn.hidden = !(State.hasSave(State.SLOTS.AUTO) || State.hasSave(State.SLOTS.MANUAL));
   ui.eraLabel.textContent = '—';
 }
@@ -532,6 +536,23 @@ function saveManual() {
   setStatus(persisted ? 'Game saved.' : 'Saved for this session only (browser storage is unavailable).', { clearAfter: NOTICE_MS });
 }
 
+/**
+ * Saves to the manual slot and goes back to the title screen. Continue there
+ * loads the newest save, so the player picks up at the same line and spot.
+ * The story loop left waiting on the overworld is dropped: world.start() on the
+ * next game discards its unanswered prompt.
+ */
+function saveAndQuit() {
+  if (ui.storyScreen.hidden) return;
+  const persisted = saveSlot(State.SLOTS.MANUAL); // before showTitle(): it stops the overworld
+  showTitle();
+  ui.continueBtn.focus({ preventScroll: true });
+  setStatus(
+    persisted ? 'Game saved. Choose Continue to pick up where you left off.' : 'Saved for this session only (browser storage is unavailable).',
+    { clearAfter: NOTICE_MS },
+  );
+}
+
 /* ---------- Dossiers ---------- */
 
 function openDossiers() {
@@ -576,6 +597,8 @@ function applySettings(s) {
   ui.root.style.setProperty('--text-scale', String(s.textScale));
   ui.root.dataset.reduceMotion = String(Boolean(s.reduceMotion));
   world?.setReduceMotion(s.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches);
+  world?.setDialogueSound(s.dialogueSound !== false);
+  setMusicVolume(s.musicVolume ?? State.DEFAULT_SETTINGS.musicVolume);
 }
 
 function openSettings() {
@@ -584,6 +607,8 @@ function openSettings() {
   form.elements.playMode.value = settings.playMode === 'read' ? 'read' : 'explore';
   form.elements.reduceMotion.checked = settings.reduceMotion;
   form.elements.autosave.checked = settings.autosave;
+  form.elements.dialogueSound.checked = settings.dialogueSound !== false;
+  form.elements.musicVolume.value = String(settings.musicVolume ?? State.DEFAULT_SETTINGS.musicVolume);
   ui.settingsDialog.showModal();
 }
 
@@ -602,6 +627,7 @@ function bindUi() {
       case 'continue': loadLatest(); break;
       case 'load': loadLatest(); break;
       case 'save': saveManual(); break;
+      case 'save-quit': saveAndQuit(); break;
       case 'dossiers': openDossiers(); break;
       case 'settings': openSettings(); break;
       case 'reset':
@@ -620,6 +646,8 @@ function bindUi() {
       textScale: Number(form.elements.textScale.value),
       reduceMotion: form.elements.reduceMotion.checked,
       autosave: form.elements.autosave.checked,
+      dialogueSound: form.elements.dialogueSound.checked,
+      musicVolume: Number(form.elements.musicVolume.value),
       playMode: form.elements.playMode.value,
     };
     applySettings(settings);
