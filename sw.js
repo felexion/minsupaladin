@@ -42,8 +42,11 @@ const PRECACHE_URLS = [
   './narrative/epilogue.ink',
   './data/dossiers.json',
   './assets/maps/mindanao.svg',
-  './assets/logos/ICON_MINSU_DARK%20MODE.svg',
-  './assets/logos/TYPOG_MINSU_DARK%20MODE.svg',
+  // Written with a plain space (not %20) so the CI "file exists" check finds them.
+  // The browser encodes the space itself, so the cache still matches the page requests.
+  // (No apostrophes in comments inside this list: CI reads quoted text here as file paths.)
+  './assets/logos/ICON_MINSU_DARK MODE.svg',
+  './assets/logos/TYPOG_MINSU_DARK MODE.svg',
   './assets/fonts/press-start-2p-latin.woff2',
   './assets/fonts/press-start-2p-latin-ext.woff2',
   './assets/fonts/pixelify-sans-latin-wght.woff2',
