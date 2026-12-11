@@ -21,6 +21,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   textScale: 1,
   reduceMotion: false,
   autosave: true,
+  dialogueSound: true,
+  musicVolume: 0.5,
 });
 
 /* ---------- Storage wrapper (falls back to memory in private mode / quota errors) ---------- */

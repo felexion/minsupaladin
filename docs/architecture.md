@@ -134,6 +134,15 @@ Explore is the default play mode. It is a top-down pixel map of the present-day 
 - **Scenes are drafts.** Scene buildings, people and objects are generic placeholders with no Maguindanaon or Manobo house style, dress or motif. Historical figures are named only on notices, newspapers and signs, never as walking characters. Scene text follows the sources in `docs/research/verification-gec110-2026-12-08.md`.
 - **Art is placeholder and drawn in code** (`js/overworld/sprites.js`). There are no image files. Cultural detail needs consultant review before anyone adds it.
 - **Controls.** Arrow keys or WASD walk, and Space, Enter or Z talks or continues. Players can also click or tap a spot to walk there, or use the "Go there" buttons, which walk automatically. Touch screens get a D-pad. The dialogue box reads each line to screen readers once (`aria-live`), and Reduce motion turns off the typewriter, the bobbing marker and the rain.
+- **Dialogue sounds.** While the typewriter runs, each letter plays a short retro blip made with the Web Audio API (`js/audio/blip.js`, no audio files). Each speaker name gets its own voice, and lines with no speaker use a soft narrator voice. Audio starts on the player's first click or key press. Settings → "Dialogue sounds" (`dialogueSound`, on by default) turns it off, and Reduce motion has no typewriter, so no blips. `tools/blip-demo.html` is a developer page for trying voices.
+
+## Audio
+
+`js/audio/engine.js` owns the one Web Audio context. It unlocks on the player's first click or key press (browsers block sound before that) and suspends while the tab is hidden. `js/audio/blip.js` (dialogue blips, above) and `js/audio/music.js` both play through it.
+
+- **Music.** `music.js` loops tracks listed in its `TRACKS` table. `main.js` calls `playMusic('title')` on the title screen and `stopMusic()` when a game starts. Music fades in and out over about a second. Settings → "Music" (`musicVolume`: 0, 0.25, 0.5, 0.75 or 1; default 0.5) sets the volume, and Off stops playback.
+- **Files.** Each track is stored in `assets/audio/music/` twice, as `.ogg` and `.mp3`, and the browser plays the one it supports. Music isn't in `PRECACHE_URLS`, because caching both formats would double the download. The service worker caches the played file on first play. Replacing a music file still needs a `CACHE_VERSION` bump, or returning players keep the old one.
+- **Credits.** Every audio file needs an entry in `assets/audio/CREDITS.md` (title, author, license, source) before it ships.
 - **Files.** `world.js` has the engine, input, dialogue box and path finding. `maps.js` has the archive's tile grid, people, targets and examine text. `scenes.js` has the memory scenes. `sprites.js` has the pixel art and era light.
 
 ## Saves

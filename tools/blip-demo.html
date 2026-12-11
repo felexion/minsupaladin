@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dialogue blip demo</title>
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <style>
+    body { max-width: 44rem; margin: 2rem auto; padding: 0 1rem; font-family: var(--font-body); background: var(--color-bg, #f4ecd8); color: var(--color-text, #1b1612); }
+    h1 { font-family: var(--font-display); font-size: 1rem; line-height: 1.6; }
+    .row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: .75rem 0; }
+    label { display: flex; gap: .5rem; align-items: center; }
+    input[type="text"], textarea { font: inherit; padding: .4rem; border: 2px solid currentColor; background: #fffdf6; }
+    textarea { width: 100%; min-height: 4rem; }
+    .box { margin-top: 1rem; padding: 1rem; min-height: 6rem; border: 4px solid #1b1612; background: #1b1612; color: #fbf6e9; }
+    .box__speaker { margin: 0 0 .5rem; color: #e2b85a; font-family: var(--font-display); font-size: .75rem; }
+    .box__text { margin: 0; font-size: 1.25rem; line-height: 1.5; white-space: pre-wrap; }
+    .samples button { font-size: .9rem; }
+    small { opacity: .75; }
+  </style>
+</head>
+<body>
+  <h1>Dialogue blip demo</h1>
+  <p>Try out <code>js/audio/blip.js</code>. Each speaker name gets its own voice. Leave the name empty for narration. <small>This page is a developer tool, not part of the game.</small></p>
+
+  <div class="row">
+    <label>Speaker <input id="speaker" type="text" value="Archivist" placeholder="(narration)"></label>
+    <label>Volume <input id="volume" type="range" min="0" max="1" step="0.05" value="0.5"></label>
+    <label><input id="mute" type="checkbox"> Mute</label>
+    <label>Speed <input id="speed" type="range" min="10" max="60" step="2" value="22"> <span id="speedOut">22</span> ms</label>
+  </div>
+
+  <label for="line">Line</label>
+  <textarea id="line">The boxes on this shelf haven't been opened in years. Shall we start with the letters?</textarea>
+
+  <div class="row">
+    <button id="play" class="btn btn--primary" type="button">Play line</button>
+    <button id="skip" class="btn" type="button">Skip typing</button>
+  </div>
+
+  <div class="row samples" aria-label="Sample speakers">
+    <span>Quick speakers:</span>
+    <button class="btn btn--ghost" type="button" data-name="">Narration</button>
+    <button class="btn btn--ghost" type="button" data-name="Archivist">Archivist</button>
+    <button class="btn btn--ghost" type="button" data-name="Visitor">Visitor</button>
+    <button class="btn btn--ghost" type="button" data-name="Guide">Guide</button>
+    <button class="btn btn--ghost" type="button" data-name="You">You</button>
+  </div>
+
+  <div class="box" aria-live="polite">
+    <p class="box__speaker" id="boxSpeaker"></p>
+    <p class="box__text" id="boxText" aria-hidden="true"></p>
+  </div>
+  <p><small>Voice: <code id="voiceInfo"></code></small></p>
+
+  <script type="module">
+    import { unlockAudio, voiceFor, blip, setBlipVolume, setBlipMuted } from '../js/audio/blip.js';
+
+    const $ = (id) => document.getElementById(id);
+    let timer = null;
+    let full = '';
+
+    function showVoice() {
+      const v = voiceFor($('speaker').value.trim());
+      $('voiceInfo').textContent = `${v.wave}, base ${Math.round(v.base)} Hz, ${Math.round(v.length * 1000)} ms notes, gap ${Math.round(v.gap * 1000)} ms`;
+    }
+
+    function finish() {
+      clearInterval(timer);
+      timer = null;
+      $('boxText').textContent = full;
+    }
+
+    function play() {
+      unlockAudio(); // inside the click: browsers only allow audio after a gesture
+      finish();
+      const name = $('speaker').value.trim();
+      const voice = voiceFor(name);
+      full = $('line').value;
+      $('boxSpeaker').textContent = name;
+      $('boxText').textContent = '';
+      let shown = 0;
+      // Same pattern as the overworld typewriter (js/overworld/world.js #say).
+      timer = setInterval(() => {
+        shown += 1;
+        $('boxText').textContent = full.slice(0, shown);
+        blip(full[shown - 1], voice);
+        if (shown >= full.length) finish();
+      }, Number($('speed').value));
+    }
+
+    $('play').addEventListener('click', play);
+    $('skip').addEventListener('click', finish);
+    $('speaker').addEventListener('input', showVoice);
+    $('volume').addEventListener('input', (e) => setBlipVolume(e.target.value));
+    $('mute').addEventListener('change', (e) => setBlipMuted(e.target.checked));
+    $('speed').addEventListener('input', (e) => { $('speedOut').textContent = e.target.value; });
+    for (const b of document.querySelectorAll('[data-name]')) {
+      b.addEventListener('click', () => { $('speaker').value = b.dataset.name; showVoice(); play(); });
+    }
+    showVoice();
+  </script>
+</body>
+</html>

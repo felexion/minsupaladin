@@ -1,7 +1,7 @@
 /* MINSUPaladin Service Worker — offline asset caching.
  * Bump CACHE_VERSION whenever any precached file changes so clients pick up the update.
  */
-const CACHE_VERSION = 'v5';
+const CACHE_VERSION = 'v6'; // v6 hasn't shipped yet, so this change rides on the same bump
 const CACHE_NAME = `minsupaladin-${CACHE_VERSION}`;
 
 /* The app shell is cached as './' only. Do not add './index.html': many static
@@ -17,6 +17,9 @@ const PRECACHE_URLS = [
   './js/main.js',
   './js/state.js',
   './js/inkBridge.js',
+  './js/titleScreen.js',
+  './js/gameMenu.js',
+  './js/creditsRoll.js',
   './js/mechanics/decreeAnalyzer.js',
   './js/mechanics/archivalBridge.js',
   './js/mechanics/sanctuaryMap.js',
@@ -25,6 +28,13 @@ const PRECACHE_URLS = [
   './js/overworld/maps.js',
   './js/overworld/scenes.js',
   './js/overworld/sprites.js',
+  './js/overworld/effects.js',
+  './js/audio/engine.js',
+  './js/audio/blip.js',
+  './js/audio/music.js',
+  // Music files are not precached: the browser plays either .ogg or .mp3, so
+  // caching both would double the download. The one it plays is cached on first
+  // play (cacheFirst below) and works offline after that.
   './narrative/main.ink',
   './narrative/era1_american.ink',
   './narrative/bridge_1938.ink',
@@ -32,6 +42,15 @@ const PRECACHE_URLS = [
   './narrative/epilogue.ink',
   './data/dossiers.json',
   './assets/maps/mindanao.svg',
+  // Written with a plain space (not %20) so the CI "file exists" check finds them.
+  // The browser encodes the space itself, so the cache still matches the page requests.
+  // (No apostrophes in comments inside this list: CI reads quoted text here as file paths.)
+  './assets/logos/ICON_MINSU_DARK MODE.svg',
+  './assets/logos/TYPOG_MINSU_DARK MODE.svg',
+  './assets/fonts/press-start-2p-latin.woff2',
+  './assets/fonts/press-start-2p-latin-ext.woff2',
+  './assets/fonts/pixelify-sans-latin-wght.woff2',
+  './assets/fonts/pixelify-sans-latin-ext-wght.woff2',
 ];
 
 self.addEventListener('install', (event) => {

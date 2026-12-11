@@ -24,6 +24,7 @@ import { ARCHIVE, TILE, SOLID_TILES, validateMap } from './maps.js';
 import { buildCharacter, drawTile, drawWindowGlass, drawMarker, ERA_LIGHT } from './sprites.js';
 import { OverworldEffects } from './effects.js';
 import { sceneForHeading, sceneById } from './scenes.js';
+import { voiceFor, blip, setBlipMuted } from '../audio/blip.js'; // audio unlocks itself on first input (engine.js)
 
 /**
  * The view is the whole room: 24 × 11 tiles (384 × 176), on every screen. The
@@ -143,6 +144,11 @@ export class Overworld {
 
   setReduceMotion(value) {
     this.reduceMotion = Boolean(value);
+  }
+
+  /** Turns the typewriter's dialogue blips on or off (on by default). */
+  setDialogueSound(on) {
+    setBlipMuted(!on);
   }
 
   /** Position to store in the save. */
@@ -367,12 +373,14 @@ export class Overworld {
       Object.assign(this.box, { mode: 'typing', resolve, full: text, shown: 0 });
       ui.next.hidden = true;
       if (this.reduceMotion) {
-        this.#finishTyping();
+        this.#finishTyping(); // the whole line at once, so no blips
       } else {
         ui.text.textContent = '';
+        const voice = voiceFor(speaker); // no speaker (narration, notes) → the soft narrator voice
         this.box.timer = setInterval(() => {
           this.box.shown += 1;
           ui.text.textContent = text.slice(0, this.box.shown);
+          blip(text[this.box.shown - 1], voice);
           if (this.box.shown >= text.length) this.#finishTyping();
         }, TYPE_MS);
       }
