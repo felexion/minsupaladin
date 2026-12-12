@@ -34,8 +34,6 @@
 
 export const SCENE_SOLID_TILES = ['~', 't', 'F', 'A', 'r', 'H', 'h', 'n', 'N', 'f', 'b', 'q', 'v', 'j', 'c', 'u'];
 
-const DRAFT = 'Draft scene, placeholder art.';
-
 /* ---------- 1899: the river landing (both lenses) ---------- */
 
 const RIVER_1899 = {
@@ -68,7 +66,7 @@ const RIVER_1899 = {
   examine: {
     traders: { speaker: 'Trader', text: 'Boats from the coast say the Spanish garrisons are leaving. New soldiers are coming, with a different flag.' },
     elders: { text: 'The elders talk quietly in the shade. They are in no hurry to decide anything.' },
-    house: { text: `A house by the river. ${DRAFT}` },
+    house: { text: `A house by the river.` },
     boat: { text: 'A trading boat. Forest goods go down the river. Salt, cloth, and news come back up.' },
     river: { text: 'The Pulangi river.' },
     hills: { text: 'The trail climbs toward the uplands, where Manobo families clear their fields and plant rice.' },
@@ -114,7 +112,7 @@ const COLONY_1914 = {
     clinic: { text: 'A small government dispensary. A report will say medical care came within reach of nearly everyone. Ask the people who had to walk here.' },
     fields: { text: 'Rice fields. In Cotabato, Muslim and Christian families farmed side by side in these colonies, at least for a few years.' },
     canal: { text: 'The canal that every family in the colony shares.' },
-    house: { text: `A colony house. ${DRAFT}` },
+    house: { text: `A colony house.` },
     hills: { text: 'The uplands. The new trail climbs this way.' },
   },
 };
@@ -159,7 +157,7 @@ const SCHOOL_1923 = {
     children: { speaker: 'Child', text: 'Will the school teach us another religion?' },
     school: { text: 'A government schoolhouse. Under American rule, attendance was made compulsory.' },
     materials: { text: 'Materials for the roof repair.' },
-    fence: { text: `The schoolyard fence. ${DRAFT}` },
+    fence: { text: `The schoolyard fence.` },
   },
 };
 
@@ -187,7 +185,7 @@ const SCHOOL_1920 = {
     parents: { speaker: 'Parent', text: 'If the children do not go, they say we parents will go to jail.' },
     forest: { text: 'The young people are hiding in the forest close by. They come home at night to eat.' },
     materials: { text: 'School supplies, still in their crates.' },
-    fence: { text: `The schoolyard fence. ${DRAFT}` },
+    fence: { text: `The schoolyard fence.` },
   },
 };
 
@@ -221,12 +219,13 @@ const PLAZA_1926 = {
   labels: { newspaper: 'the newspaper on the board', office: 'the provincial office', market: 'the market stalls', vendor: 'the newspaper seller', readers: 'the townspeople', official: 'the official' },
   visit: { target: 'newspaper', hint: 'Read the newspaper on the board.' },
   examine: {
-    newspaper: { text: 'A report of a 1926 speech by Gumbay Piang, son of Datu Piang. Paraphrase: he warned that many Christian Filipino officials wanted to erase Moro ways, and wanted Mindanao\'s land for their own growth. (Paraphrased from a historian\'s account. Not yet checked against the original speech.)' },
+    // TODO(research): check the Gumbay Piang paraphrase against the original 1926 speech.
+    newspaper: { text: 'A report of a 1926 speech by Gumbay Piang, son of Datu Piang. Paraphrase: he warned that many Christian Filipino officials wanted to erase Moro ways, and wanted Mindanao\'s land for their own growth. (Paraphrased from a historian\'s account.)' },
     office: { text: 'The provincial office. Since the Jones Law of 1916, more and more of the officials here are Christian Filipinos.' },
     official: { speaker: 'Official', text: 'The law says independence will come. Until then, this office has work to do.' },
     readers: { speaker: 'Townsperson', text: 'Some datus will sign a petition to stay under American rule. Others work with the new officials. My family argues about it every night.' },
     vendor: { speaker: 'Newspaper seller', text: 'Newspaper! Datu Piang\'s son speaks out!' },
-    market: { text: `Market stalls. Today everyone is talking about the same speech. ${DRAFT}` },
+    market: { text: `Market stalls. Today everyone is talking about the same speech.` },
   },
 };
 
@@ -271,7 +270,7 @@ const POLLS_1934 = {
     ballot: { text: 'Ballots for the delegates who will write a constitution for the coming Commonwealth.' },
     clerk: { speaker: 'Clerk', text: 'Delegates today. They will write the constitution.' },
     voters: { speaker: 'Voters', text: 'One voter: The first time we vote with the whole country.\nAnother voter: Or the first time they count us.' },
-    hall: { text: `A polling place. ${DRAFT}` },
+    hall: { text: `A polling place.` },
   },
 };
 
@@ -292,7 +291,7 @@ const POLLS_1935 = {
     ballot: { text: 'A sample ballot. In the margin, someone has practiced writing a name in Arabic script.' },
     clerk: { speaker: 'Clerk', text: 'Members of the new National Assembly today.' },
     voters: { speaker: 'Voters', text: 'One voter: My cousin voted for the man who will speak for us in Manila.\nAnother voter: Mine voted for the man who knows Manila.' },
-    hall: { text: `A polling place. ${DRAFT}` },
+    hall: { text: `A polling place.` },
   },
 };
 
@@ -335,7 +334,7 @@ const VALLEY_1938 = {
     farmer: { speaker: 'Farmer', text: 'They measure our fields. Nobody asked the datu.' },
     fields: { text: 'Fields everyone knows belong to the families who work them. Few of those families have a title on paper.' },
     hills: { text: 'The uplands. An elder will remember surveyors coming with chains and poles.' },
-    house: { text: `A house by the road. ${DRAFT}` },
+    house: { text: `A house by the road.` },
   },
 };
 
@@ -371,7 +370,7 @@ const TOWN_1942 = {
     inland: { text: 'The road leads inland. The occupiers hold Cotabato town and the farm settlements in the south. The interior is beyond their reach. Guerrilla forces of Muslims and Christians, organized by Datu Salipada Pendatun and his brother-in-law Datu Udtog Matalam, hold it.' },
     notice: { text: 'A notice from the new authorities. People read it quickly and walk on.' },
     market: { text: 'The market is half empty. People buy what they can and go home early.' },
-    house: { text: `Shutters closed, even in the daytime. ${DRAFT}` },
+    house: { text: `Shutters closed, even in the daytime.` },
     river: { text: 'The river. Few boats go out now.' },
     townspeople: { speaker: 'Neighbor', text: 'Keep your head down and your voice low.' },
     family: { speaker: 'Neighbor', text: 'We are going inland, to relatives. Send word when you can.' },

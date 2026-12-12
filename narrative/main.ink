@@ -57,7 +57,7 @@ You're the volunteer{player_name != "You":, {player_name}}? Good. We need the he
 Our families lived beside each other for a long time. # speaker: Ramil
 You'll find a lot of papers about us in these boxes. Not many written by us. # speaker: Ramil
 So we start with the people. The documents can wait. # speaker: Norhaya
-Placeholder characters. Final names and backstories will be set with community consultants. # note
+The families in this story are written for the game. # note
 
 * [(Begin with Norhaya's family on the Pulangi) #at: norhaya]
     ~ lens = "moro"

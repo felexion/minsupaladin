@@ -1,7 +1,8 @@
 /* Overworld — the pixel "Explore" play mode (js/overworld/world.js).
- * Handheld-RPG layout, CSS only (world.js and its handlers are unchanged), the
- * same on every screen: the scene on top and one fixed-height dialogue window
- * at the bottom. Both keep the same size for the whole story.
+ * Handheld-RPG layout, the same on every screen: the scene on top and one
+ * fixed-height dialogue window at the bottom. Both keep the same size for the
+ * whole story. (On phones held upright world.js also shows half the room at a
+ * time, data-view="half"; see .ow__canvas.)
  * Only token values from tokens.css, so dark mode and Text size keep working.
  */
 
@@ -123,10 +124,18 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
   background: var(--ow-ink);
   container-type: size;
 }
+/* Phones held upright show half the room at a time (data-view="half", set by
+ * world.js #fitView). The room sits right on top of the dialogue window, so
+ * the two read as one unit; any spare height collects above, behind the area
+ * banner and the ☰ button, instead of splitting into two dark bands. */
+.ow[data-view="half"] .ow__frame {
+  align-items: end;
+}
 .ow__canvas {
   display: block;
   /* --ow-view-w: the view's width in art pixels, set by world.js. The view is
-   * the whole room (384 × 176) with a fixed camera, on every screen. */
+   * the whole room (384 × 176) with a fixed camera, except on phones held
+   * upright, where it is half the room (208 × 176, see world.js). */
   width: min(100cqw, calc(100cqh * var(--ow-view-w, 384) / 176));
   height: auto;
   aspect-ratio: var(--ow-view-w, 384) / 176;
@@ -488,6 +497,18 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
 @media (pointer: coarse) and (orientation: landscape) {
   .ow {
     --ow-pad-side: calc(var(--ow-edge) + 3 * var(--ow-pad-btn) + 4px + var(--space-3));
+    /* Sideways, the window is about twice as wide as on an upright phone, so
+     * the longest line needs about half the rows: a shorter window leaves the
+     * scene more of the little height there is. Measured at 740 × 360: the
+     * story's longest line and a two-line prompt over four choices (in two
+     * columns, below) both fit without scrolling. */
+    --ow-panel: min(calc(18rem * var(--text-scale)), 50cqh);
+  }
+  /* Choices in two columns: the window is wide but short. */
+  .ow-box__menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-2);
+    margin-top: var(--space-1);
   }
   .ow__frame {
     padding-inline: var(--ow-pad-side);
@@ -498,6 +519,14 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
     width: 100%;
     margin: 0;
     padding: 0 var(--ow-edge);
+    /* A on the bottom row, clear of the ☰ button in the top-right corner. */
+    grid-template-areas:
+      ".    up   .     . ."
+      "left .    right . ."
+      ".    down .     . a";
+  }
+  .ow__pad-btn--a {
+    align-self: end;
   }
 }
 
