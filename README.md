@@ -7,6 +7,8 @@ MINSUPaladin is a non-combat, story-driven web game set among Moro (Maguindanaon
 
 The player is a volunteer at a community archive. They listen to family records and recorded interviews, then read colonial and Commonwealth documents and compare them with what the people in those documents remember.
 
+> **Student project.** MINSUPaladin is a class submission for GEC110. The families and places in the story are fictional composites based on published sources. It hasn't been reviewed by the Manobo or Maguindanaon communities it depicts, and it isn't an authority on their history or culture. To report an error or ask for something to be removed, [open an issue](https://github.com/felexion/minsupaladin/issues).
+
 > **Draft content.** All narrative and dossier text is placeholder material for prototyping. Every historical claim must be checked against primary sources, and every portrayal of Maguindanaon and Manobo life must be reviewed with community cultural consultants before release. Each dossier has `"verified": false` until that review is done.
 
 If you are new to the team, start with [`docs/`](docs/README.md). It covers setup, architecture, content rules, and a guide for each role.
