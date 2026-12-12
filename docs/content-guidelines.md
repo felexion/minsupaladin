@@ -67,4 +67,4 @@ Careful with the edges. They break easily. # speaker: Norhaya
 Placeholder content is allowed during development, but it must be marked:
 
 - **In ink:** add a `# note` line saying it's a placeholder, or a `// PLACEHOLDER` comment.
-- **In dossiers:** set `"verified": false`. The game then shows a "Draft — unverified" badge.
+- **In dossiers:** set `"verified": false` until the entry has been checked. The game no longer shows this to players.

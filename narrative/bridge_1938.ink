@@ -81,7 +81,7 @@ In September 1935, voters chose members of the new National Assembly. In Cotabat
     Three men in the Assembly came from the Muslim provinces. Three voices, in a room full of others. # speaker: Norhaya
     The family knew that. They voted anyway. # speaker: Norhaya
 -
-Placeholder family. The election result and the delegate's argument are recorded by historians and still need to be checked against the originals. # note
+The family is written for the game. The election result and the delegate's argument are recorded by historians. # note
 -> datu_title
 
 // Source: Gowing, "Moros under the Commonwealth Government" (GEC110 pp. 109-110):

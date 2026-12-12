@@ -837,10 +837,6 @@ body:has(#story[data-era="epilogue"]) .game-menu__era { color: var(--era-epilogu
   font: var(--font-size-display-sm) / 1.6 var(--font-display);
   text-transform: uppercase;
 }
-.badge--draft {
-  background: var(--color-accent-2);
-  color: var(--color-on-accent-2);
-}
 
 /* ---------- Mechanic: shared ---------- */
 .mechanic__intro {

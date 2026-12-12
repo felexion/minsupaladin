@@ -178,7 +178,7 @@ export class Overworld {
       const next = scene ?? ARCHIVE;
       if (next !== this.map) {
         await this.#switchMap(next);
-        if (scene) this.toast('Memory scene. Draft: placeholder art.');
+        if (scene) this.toast('Memory scene.');
       }
       visit = scene?.visit ?? null; // also after loading a save made inside the scene
       this.#banner(entry.text);

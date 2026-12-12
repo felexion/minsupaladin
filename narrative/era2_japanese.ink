@@ -57,7 +57,7 @@ If we stay, we feed the occupiers. Inland, we feed our own. # speaker: Elder who
 People in my family still argue about this page. # speaker: Norhaya
 Norhaya does not say which side she is on.
 After the war, people still voted for some of the leaders who stayed. They understood why. # speaker: Norhaya
-Placeholder elders, written for the game. The two choices follow patterns historians describe across Moro communities. # note
+The elders are written for the game. The two choices follow patterns historians describe across Moro communities. # note
 -> era2_japanese.neighbors
 
 // DRAFT scene from the GEC110 readings (added 2026-12-08, second pass).
@@ -86,7 +86,7 @@ Maybe the same family. Maybe the ones on the next plot. She does not say. # spea
     That is all the letters say. # speaker: Norhaya
 -
 Historians record both sides of those first months. There were raids on isolated settlers and revenge on innocent people. There were also Moros who protected Christian settlers, and many cases of Muslims and Christians helping each other in the shared hardship. # note
-Placeholder letter, written for the game. # note
+The letter is written for the game. # note
 Norhaya's great-grandmother wrote only a few lines more that year.
 We are leaving the house by the river. We will send word when it is safe. # speaker: Great-grandmother's letter
 -> era2_japanese.map
