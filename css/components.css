@@ -679,6 +679,26 @@ body:has(#story[data-era="epilogue"]) .game-menu__era { color: var(--era-epilogu
 }
 .panel[open] {
   animation: panel-in var(--duration-base) steps(3, end) backwards;
+  /* Header, body, footer in a column: when the content is taller than the
+   * screen (phones), only the body scrolls. The header (title and Close) and
+   * the footer stay in view, and nothing runs past the dialog's bottom edge. */
+  display: flex;
+  flex-direction: column;
+}
+/* Settings and sign-in wrap header, body and footer in a form. */
+.panel > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.panel__header,
+.panel__footer {
+  flex: none;
+}
+.panel__body {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 @keyframes panel-in {
   from { opacity: 0; scale: 0.9; }
@@ -971,10 +991,9 @@ body:has(#story[data-era="epilogue"]) .game-menu__era { color: var(--era-epilogu
 .clause__choice-hint { color: var(--color-text-muted); }
 .clause__tags input:checked + .clause__choice-text .clause__choice-label { color: var(--color-primary); }
 
-/* The dialog body becomes the scroll area, so the Back / Next row and Continue can
- * stick to the bottom of the dialog when a clause is taller than the screen. */
-.panel[open]:has(.decree) { display: flex; flex-direction: column; }
-.panel:has(.decree) .panel__body { flex: 1 1 auto; min-height: 0; }
+/* The dialog body is the scroll area (.panel[open], above), so the Back / Next row
+ * and Continue can stick to the bottom of the dialog when a clause is taller
+ * than the screen. */
 .decree .mechanic__actions {
   position: sticky;
   bottom: calc(-1 * var(--space-4)); /* sit flush with the body's bottom padding */

@@ -27,13 +27,20 @@ import { sceneForHeading, sceneById } from './scenes.js';
 import { voiceFor, blip, setBlipMuted } from '../audio/blip.js'; // audio unlocks itself on first input (engine.js)
 
 /**
- * The view is the whole room: 24 × 11 tiles (384 × 176), on every screen. The
- * camera never moves, like a classic RPG room, so the scene never slides as
- * the player walks. The room's outer walls are solid, so collision already
- * keeps the player inside the visible area.
+ * The view is the whole room: 24 × 11 tiles (384 × 176). The camera never
+ * slides, like a classic RPG room. The room's outer walls are solid, so
+ * collision already keeps the player inside the visible area.
+ *
+ * Phones held upright are the exception: there the whole room would be drawn
+ * at about 1 screen pixel per art pixel. They show one half of the room at a
+ * time (HALF_VIEW_TILES wide, about twice as large) and the view jumps to the
+ * other half when the player crosses the middle ("screen flip", #updateCamera).
+ * The two halves overlap by two columns. In the archive the left half is the
+ * reading room and the right half is the whole stacks room.
  */
 const VIEW_W = ARCHIVE.rows[0].length * TILE;
 const VIEW_H = ARCHIVE.rows.length * TILE;
+const HALF_VIEW_TILES = 13;
 const STEP_MS = 170; // time to walk one tile
 const TURN_GRACE_MS = 90; // a quick tap turns in place instead of stepping
 const TYPE_MS = 22; // typewriter speed per character
@@ -60,6 +67,23 @@ const KEY_DIRS = {
 const ACTION_KEYS = new Set([' ', 'Enter', 'z', 'Z']);
 
 const el = (tag, className, attrs = {}) => Object.assign(document.createElement(tag), { className, ...attrs });
+
+/**
+ * A pixel arrow (ink outline, paper fill, the "!" marker's colours) whose tip
+ * is at (x, y), pointing left (dir -1) or right (dir 1). Shown at the edge of
+ * the view when the story's goal is in the other half of the room.
+ */
+function drawEdgeArrow(ctx, x, y, dir) {
+  for (let i = 0; i <= 5; i += 1) {
+    const col = x - dir * i;
+    ctx.fillStyle = '#1b1612';
+    ctx.fillRect(col, y - i - 1, 1, 2 * i + 3);
+    if (i >= 1 && i <= 4) {
+      ctx.fillStyle = '#fff8e6';
+      ctx.fillRect(col, y - i + 1, 1, 2 * i - 1);
+    }
+  }
+}
 
 export class Overworld {
   /**
@@ -92,7 +116,9 @@ export class Overworld {
     this.hint = null; // { text, goals: [{ label, target }] }
     this.examining = false;
 
-    this.camX = 0; // fixed camera: the view always starts at the room's left wall
+    this.camX = 0; // left edge of the view: 0, or the right half's start on upright phones
+    this.viewW = VIEW_W; // view width in art pixels (#fitView)
+    this.halves = false; // true on upright phones: one half of the room at a time
     this.#buildDom();
     this.#bindInput();
     this.#loadMap(ARCHIVE);
@@ -107,6 +133,7 @@ export class Overworld {
     this.fade = 0;
     const ok = saved && Number.isInteger(saved.x) && Number.isInteger(saved.y) && this.#walkable(saved.x, saved.y);
     if (ok) Object.assign(this.player, { x: saved.x, y: saved.y, dir: DIRS[saved.dir] ? saved.dir : 'up' });
+    this.#updateCamera(true);
     this.path = [];
     this.gate = null;
     this.worldChoices = null;
@@ -245,10 +272,58 @@ export class Overworld {
     this.#renderTiles();
     this.canvas.setAttribute('aria-label', map === ARCHIVE ? ARCHIVE_LABEL : `${map.description} ${CONTROLS_LABEL}`);
     Object.assign(this.player, { ...map.start, moving: null });
+    this.#updateCamera(true);
     this.path = [];
     this.afterPath = null;
     this.held = [];
     this.tap = null;
+  }
+
+  /* ---------- Camera ---------- */
+
+  /**
+   * Picks the view width for the scene's area (the frame's content box, in CSS
+   * px). Half the room when that makes it at least 1.5× larger and the whole
+   * room would be drawn under 1.5×: that is phones held upright. Tablets,
+   * PCs and phones held sideways keep the whole room.
+   */
+  #fitView(w, h) {
+    if (!w || !h) return; // hidden
+    const halfW = HALF_VIEW_TILES * TILE;
+    const full = Math.min(w / VIEW_W, h / VIEW_H);
+    const half = Math.min(w / halfW, h / VIEW_H);
+    const halves = full < 1.5 && half >= full * 1.5;
+    const viewW = halves ? halfW : VIEW_W;
+    if (viewW === this.viewW) return;
+    this.halves = halves;
+    this.viewW = viewW;
+    this.canvas.width = viewW; // resizing clears the canvas and its settings
+    this.ctx.imageSmoothingEnabled = false;
+    this.root.style.setProperty('--ow-view-w', String(viewW)); // the view's shape, for css/overworld.css
+    this.root.dataset.view = halves ? 'half' : 'room'; // css/overworld.css
+    this.#updateCamera(true);
+  }
+
+  /**
+   * Screen flip: on upright phones the view shows the left half (columns
+   * 0–12) or the right half (columns 11–23). It jumps, never slides. Leaving
+   * the left half's last column flips right; stepping off the right half's
+   * first column flips left. The overlap stops it flipping back and forth on
+   * the boundary. `snap` picks the half the player is in (new map, load).
+   */
+  #updateCamera(snap = false) {
+    if (!this.halves || this.width <= HALF_VIEW_TILES) {
+      this.camX = 0;
+      return;
+    }
+    const p = this.player;
+    const x = p.moving ? p.moving.tx : p.x; // flip as a step starts, not after it
+    const rightStart = this.width - HALF_VIEW_TILES; // first column of the right half
+    let right;
+    if (snap) right = x * 2 + 1 > this.width;
+    else if (this.camX > 0) right = x >= rightStart;
+    else right = x >= HALF_VIEW_TILES - 1;
+    this.camX = right ? rightStart * TILE : 0;
   }
 
   /** Fades out, swaps the map, fades in. Instant with Reduce motion. */
@@ -333,10 +408,14 @@ export class Overworld {
 
     root.append(frame, hint, box, pad);
     this.canvas = canvas;
-    root.style.setProperty('--ow-view-w', String(VIEW_W)); // the room's shape, for css/overworld.css
+    root.style.setProperty('--ow-view-w', String(VIEW_W)); // the view's shape, for css/overworld.css
+    root.dataset.view = 'room'; // or 'half' on upright phones (#fitView)
     // Post-processing reads the frame back every frame (effects.js applyPost).
     this.ctx = canvas.getContext('2d', { willReadFrequently: true });
     this.ctx.imageSmoothingEnabled = false;
+    // The frame's size comes from the page layout, never from the canvas, so
+    // resizing the canvas here cannot loop back into this observer.
+    new ResizeObserver(([entry]) => this.#fitView(entry.contentRect.width, entry.contentRect.height)).observe(frame);
     this.ui = { banner, toast, hint, hintText, hintGoals, box, speaker, text, live, next, menu };
 
     next.addEventListener('click', () => this.#action());
@@ -541,7 +620,7 @@ export class Overworld {
     if (this.box.mode === 'typing' || this.box.mode === 'waiting') return this.#action();
     if (this.box.mode !== 'idle') return;
     const r = this.canvas.getBoundingClientRect();
-    const x = Math.floor(((event.clientX - r.left) / r.width * VIEW_W + this.camX) / TILE);
+    const x = Math.floor(((event.clientX - r.left) / r.width * this.viewW + this.camX) / TILE);
     const y = Math.floor(((event.clientY - r.top) / r.height * VIEW_H) / TILE);
     if (this.#idsAt(x, y).length) {
       this.#walkTo([[x, y]], true);
@@ -766,10 +845,12 @@ export class Overworld {
   #draw() {
     const { ctx, player: p } = this;
     const [ppx] = this.#pixelPos(p);
-    const cam = this.camX; // always 0: the camera does not follow the player
+    this.#updateCamera();
+    const cam = this.camX; // 0, except on the right half on upright phones
+    const viewW = this.viewW;
 
     ctx.globalCompositeOperation = 'source-over';
-    ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+    ctx.clearRect(0, 0, viewW, VIEW_H);
     ctx.drawImage(this.tileLayer, -cam, 0);
 
     const indoors = this.map === ARCHIVE;
@@ -805,7 +886,7 @@ export class Overworld {
     } else {
       ctx.globalCompositeOperation = 'multiply';
       ctx.fillStyle = this.outdoorTint;
-      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      ctx.fillRect(0, 0, viewW, VIEW_H);
       ctx.globalCompositeOperation = 'source-over';
     }
     this.fx.applyPost(ctx); // bloom, vignette and era grading work on any map
@@ -816,12 +897,19 @@ export class Overworld {
       const t = this.targets.get(target);
       if (!t) continue;
       const spots = t.tiles.length ? [this.#topCentre(t.tiles)] : t.entities.map((e) => [e.x, e.y - 1]);
-      for (const [mx, my] of spots) drawMarker(ctx, Math.round(mx * TILE + TILE / 2 - cam), Math.round(my * TILE - 2 + bob));
+      for (const [mx, my] of spots) {
+        const sx = Math.round(mx * TILE + TILE / 2 - cam);
+        const sy = Math.round(my * TILE - 2 + bob);
+        if (sx >= 0 && sx < viewW) drawMarker(ctx, sx, sy);
+        // In the other half of the room (upright phones): "!" and an arrow at that edge.
+        else if (sx < 0) { drawEdgeArrow(ctx, 1, sy + 4, -1); drawMarker(ctx, 12, sy); }
+        else { drawEdgeArrow(ctx, viewW - 2, sy + 4, 1); drawMarker(ctx, viewW - 13, sy); }
+      }
     }
 
     if (this.fade > 0) {
       ctx.fillStyle = `rgb(14 11 9 / ${this.fade})`;
-      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+      ctx.fillRect(0, 0, viewW, VIEW_H);
     }
   }
 
