@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="MINSUPaladin — a non-combat, story-driven historical game about Moro and Cotabato Manobo communities, 1899–1945.">
   <meta name="theme-color" content="#1b1612">
+  <!-- Class submission: keep the game out of search results. -->
+  <meta name="robots" content="noindex">
   <title>MINSUPaladin</title>
 
   <link rel="stylesheet" href="css/tokens.css">
@@ -53,11 +55,17 @@
           <li><button type="button" class="title-menu__item" data-action="continue" hidden>Continue</button></li>
           <li><button type="button" class="title-menu__item" data-action="settings">Settings</button></li>
           <li><button type="button" class="title-menu__item" data-open="credits-dialog">Credits</button></li>
+          <li><button type="button" class="title-menu__item" data-open="privacy-dialog">Privacy</button></li>
         </ul>
       </nav>
       <p class="title-keys" aria-hidden="true">↑ ↓ Select · Enter Confirm</p>
 
-      <p class="title-notice">The families in this story are written for the game.</p>
+      <p class="title-notice">
+        A student project for GEC110. The families and places in this story are fictional composites based on published sources.
+        It hasn't been reviewed by the Manobo or Maguindanaon communities it depicts, and it isn't an authority on their history or culture.
+        To report an error or ask for something to be removed,
+        <a href="https://github.com/felexion/minsupaladin/issues" target="_blank" rel="noopener">open an issue on GitHub</a>.
+      </p>
     </section>
 
     <!-- Story screen -->
@@ -216,6 +224,8 @@
         <dt>Frontend Designers</dt>
         <dd>Danielle Gil Santiago</dd>
         <dd>Manuela Mae Ranque</dd>
+        <dt>Logo</dt>
+        <dd>Danielle Gil Santiago</dd>
         <dt>Narrative Designers &amp; Ink Scripters</dt>
         <dd>Marek John S. Balabat</dd>
         <dd>Jeorge Elisha Aniel Llovit</dd>
@@ -231,15 +241,55 @@
         <dt>Audio &amp; Visual Assets Lead</dt>
         <dd>Glennice Barbara Villena Saladaga</dd>
       </dl>
+      <h3 class="credits__heading">Sources</h3>
+      <p class="credits__note">The story and documents paraphrase these sources. Families and places are fictional composites.</p>
+      <ul class="credits__tools">
+        <li>Peter Gordon Gowing, “Muslim-American Relations in the Philippines, 1899–1920”; “Moroland between the Jones Law and the Tydings-McDuffie Act”; “Moros under the Commonwealth Government”; “The Japanese Occupation and Its After-Effects”. Readings in the GEC110 course module.</li>
+        <li>Philippine Commission, Act No. 787 (1903) and Act No. 926 (1903)</li>
+        <li>Commonwealth Act No. 141 (1936) and Commonwealth Act No. 441 (1939)</li>
+        <li>Philippine Autonomy Act (Jones Law, 1916) and Philippine Independence Act (Tydings–McDuffie Act, 1934)</li>
+      </ul>
       <h3 class="credits__heading">Built with</h3>
       <ul class="credits__tools">
         <li>Press Start 2P and Pixelify Sans fonts (SIL Open Font License 1.1)</li>
         <li>inkjs by inkle Ltd. and the inkjs contributors (MIT License)</li>
+        <li>Map of Mindanao: a schematic drawing made for the game, not to scale</li>
       </ul>
       <h3 class="credits__heading">Music</h3>
       <ul class="credits__tools">
         <li>“Forgotten Path” by johndekale (CC0)</li>
       </ul>
+      <h3 class="credits__heading">About this game</h3>
+      <p class="credits__note">A student project for GEC110. It hasn't been reviewed by the Manobo or Maguindanaon communities it depicts, and it isn't an authority on their history or culture. To report an error or ask for something to be removed, <a href="https://github.com/felexion/minsupaladin/issues" target="_blank" rel="noopener">open an issue on GitHub</a>.</p>
+      <p class="credits__note">The game's code is released under the MIT License. The font and library licenses are included with the game's files. See also the <button type="button" class="credits__link" data-open="privacy-dialog">privacy notice</button>.</p>
+    </div>
+  </dialog>
+
+  <!-- Privacy notice (opened by data-open="privacy-dialog", handled in js/titleScreen.js).
+       Keep it in step with what js/state.js and js/creditsRoll.js actually store. -->
+  <dialog class="panel" id="privacy-dialog" aria-labelledby="privacy-title">
+    <header class="panel__header">
+      <h2 class="panel__title" id="privacy-title">Privacy</h2>
+      <button type="button" class="btn" data-close>Close</button>
+    </header>
+    <div class="panel__body credits">
+      <p class="credits__note">This game doesn't collect your personal information. It has no accounts, ads, cookies or analytics, and it never sends anything you type or do to the team or to anyone else.</p>
+      <h3 class="credits__heading">What stays in your browser</h3>
+      <ul class="credits__tools">
+        <li>Your saved games, including the name you give at volunteer sign-in</li>
+        <li>Your settings, such as text size, music volume and play mode</li>
+        <li>A copy of the game's files, so it can load faster and work offline</li>
+      </ul>
+      <p class="credits__note">This data is stored only on this device. The team can't see it.</p>
+      <h3 class="credits__heading">Deleting it</h3>
+      <ul class="credits__tools">
+        <li><strong>Settings → Delete all saves</strong> removes your saved games and the name in them.</li>
+        <li>To remove everything, including settings, clear this site's data in your browser's settings.</li>
+      </ul>
+      <h3 class="credits__heading">Hosting</h3>
+      <p class="credits__note">The game is hosted on GitHub Pages. GitHub may keep its own records of visits, such as IP addresses, under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub General Privacy Statement</a>. The team doesn't receive these records.</p>
+      <h3 class="credits__heading">Questions</h3>
+      <p class="credits__note"><a href="https://github.com/felexion/minsupaladin/issues" target="_blank" rel="noopener">Open an issue on GitHub</a>. Please don't post personal information there, because issues are public.</p>
     </div>
   </dialog>
 </body>

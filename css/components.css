@@ -287,6 +287,7 @@
   font: calc(0.8125rem * var(--text-scale)) / 1.45 var(--font-ui);
   color: var(--title-muted);
 }
+.title-notice a { color: var(--title-gold); }
 
 /* Short landscape screens (phones held sideways): brand on the left, menu on
  * the right, so nothing needs scrolling. */
@@ -453,6 +454,26 @@ body:has(#story[data-era="epilogue"]) .game-menu__era { color: var(--era-epilogu
   margin: 0;
   padding-left: var(--space-5);
   font-size: var(--font-size-sm);
+}
+.credits__tools li + li {
+  margin-top: var(--space-1);
+}
+.credits__note {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-sm);
+}
+.credits__tools + .credits__note {
+  margin-top: var(--space-2);
+}
+/* A button that looks like a link (opens another dialog). */
+.credits__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 /* ---------- Story text ---------- */
