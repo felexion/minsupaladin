@@ -151,9 +151,7 @@ export function run({ container, mode = 'review', questions = [], intro }) {
           h('p', {}, `${reading} ${q.explain ?? ''}`.trim()),
         );
         if (!single) {
-          const source = h('p', { class: 'quiz__source' }, `From the dossier: ${q.dossier.title} `);
-          if (!q.dossier.verified) source.append(h('span', { class: 'badge badge--draft' }, 'Draft — unverified'));
-          feedback.append(source);
+          feedback.append(h('p', { class: 'quiz__source' }, `From the dossier: ${q.dossier.title}`));
         }
         status.replaceChildren(feedback);
 

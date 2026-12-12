@@ -116,7 +116,7 @@ CI fails if a tag, link, or bridge points to an id that doesn't exist, if a ques
 
 `main.js` and the mechanics create elements with these classes. Restyle them freely, but don't rename them without updating the JS:
 
-`story__line`, `story__speaker`, `story__heading`, `story__note`, `story__divider`, `choice`, `panel`, `dossier-card*`, `badge`, `badge--draft`, `mechanic__intro`, `mechanic__actions`, `mechanic__feedback`, `clause*`, `bridge*`, `sanctuary*`, `quiz*`, `ow*` and `ow-box*` (overworld), `visually-hidden`.
+`story__line`, `story__speaker`, `story__heading`, `story__note`, `story__divider`, `choice`, `panel`, `dossier-card*`, `badge`, `mechanic__intro`, `mechanic__actions`, `mechanic__feedback`, `clause*`, `bridge*`, `sanctuary*`, `quiz*`, `ow*` and `ow-box*` (overworld), `visually-hidden`.
 
 `main.js` sets `data-mode="explore"` or `data-mode="read"` on `#screen-story`. `css/overworld.css` uses it to hide the text log in Explore mode.
 

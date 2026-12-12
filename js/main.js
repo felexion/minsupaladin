@@ -573,13 +573,7 @@ function openDossiers() {
         <p class="dossier-card__summary"></p>
         <p class="dossier-card__meta dossier-card__sources"></p>`;
       const meta = li.querySelector('.dossier-card__meta');
-      meta.textContent = `${d.year} · ${d.type.replace('_', ' ')} `;
-      if (!d.verified) {
-        const badge = document.createElement('span');
-        badge.className = 'badge badge--draft';
-        badge.textContent = 'Draft — unverified';
-        meta.append(badge);
-      }
+      meta.textContent = `${d.year} · ${d.type.replace('_', ' ')}`;
       li.querySelector('.dossier-card__title').textContent = d.title;
       li.querySelector('.dossier-card__summary').textContent = d.summary;
       li.querySelector('.dossier-card__sources').textContent =

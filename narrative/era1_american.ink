@@ -108,7 +108,7 @@ My great-grandfather's brother joined a government farm colony. # speaker: Norha
 Muslim and Christian families got plots side by side. They worked the same canal. # speaker: Norhaya
 And the young man? # speaker: {player_name}
 His son. The government chose him as a pensionado, a student on a scholarship. He went to Manila to study. # speaker: Norhaya
-Placeholder family, written for the game. The colonies and the scholarships are recorded for these years. # note
+The family is written for the game. The colonies and the scholarships are recorded for these years. # note
 * Did the families get along? # speaker: {player_name}
     ~ understanding += 1
     Well enough, for a while. They shared tools at planting time. They argued about the water. # speaker: Norhaya
@@ -181,7 +181,7 @@ Paraphrase of a government claim from these years, as reported by a historian. #
 1923 — The schoolhouse roof # heading
 Norhaya opens a thin bundle tied with string. On top is a note in her great-grandfather's hand.
 The school official came again. He says the men must repair the schoolhouse roof. He did not say who will pay us. # speaker: Great-grandfather's note
-Placeholder letter, written for the game. It is based on complaints recorded near Parang in 1923 and 1924. # note
+The letter is written for the game. It is based on complaints recorded near Parang in 1923 and 1924. # note
 Under the note is a printed school report. It counts new schools and new pupils, and it says attendance is required.
 * Why did they keep the children home? # speaker: {player_name}
     ~ understanding += 1
@@ -252,7 +252,7 @@ The villages with schools emptied out. Up in the hills there were too many peopl
 Ramil stops the tape.
 The government called it a rebellion. # speaker: Ramil
 Our elders also remember a cruel government. It forced the children into school, jailed the parents, and made everyone pay the head tax. # speaker: Ramil
-This scene follows Rodil's account of the 1926–1927 events in Cotabato. How the community remembers the leader and his teachings is left out until community consultants review it. # note
+This scene follows Rodil's account of the 1926–1927 events in Cotabato. It leaves out how the community remembers the leader and his teachings. # note
 Before you put the American-era folders back on the shelves, you check what you remember from them. # mechanic: review american
 The years pass in the documents. The talk turns to independence, and to who will govern the south when it comes. # divider
 -> bridge_1938
