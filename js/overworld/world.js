@@ -131,6 +131,8 @@ export class Overworld {
 
   /** Shows the overworld and places the player. Drops any unfinished prompt from a previous game. */
   start(saved) {
+    this.#gen += 1; // map switches still running from before this start are dropped (m16)
+    this.lastSaid = null; // the menu prompt; not carried over from the last game
     this.#loadMap((saved?.map && sceneById(saved.map)) || ARCHIVE);
     this.fade = 0;
     const ok = saved && Number.isInteger(saved.x) && Number.isInteger(saved.y) && this.#walkable(saved.x, saved.y);
@@ -255,7 +257,7 @@ export class Overworld {
       const names = [...byTarget.keys()].map((t) => this.#label(t));
       const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : names[0];
       this.#setHint({
-        text: `Talk to ${list} to choose.`,
+        text: `Go to ${list} to choose.`,
         goals: [...byTarget.keys()].map((target) => ({ label: `Go to ${this.#label(target)}`, target })),
       });
       this.root.focus({ preventScroll: true });
@@ -333,11 +335,13 @@ export class Overworld {
 
   /** Fades out, swaps the map, fades in. Instant with Reduce motion. */
   async #switchMap(map) {
+    const gen = this.#gen;
     this.gate = null;
     this.worldChoices = null;
     this.#setHint(null);
     const animate = this.active && !this.reduceMotion && !document.hidden;
     if (animate) await this.#fadeTo(1);
+    if (gen !== this.#gen) return; // the game was quit or restarted during the fade
     this.#loadMap(map);
     if (animate) await this.#fadeTo(0);
     else this.fade = 0;
@@ -820,6 +824,9 @@ export class Overworld {
   }
 
   /* ---------- Simulation ---------- */
+
+  /** Bumped by start(), so a fade begun in the last game can't change the new one's map. */
+  #gen = 0;
 
   #frame = (now) => {
     if (!this.active) return;

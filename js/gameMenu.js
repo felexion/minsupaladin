@@ -15,6 +15,9 @@
 
 import { isMusicMuted, setMusicMuted, musicState, setMusicVolume, onMusicChange } from './audio/music.js';
 
+const overworld = document.getElementById('overworld');
+const choices = document.getElementById('choices');
+
 const button = document.getElementById('game-menu-button');
 const bgmButton = document.getElementById('bgm-toggle-button');
 const menu = document.getElementById('game-menu');
@@ -110,6 +113,18 @@ window.addEventListener('keydown', (event) => {
   open();
 });
 
+// When the last open dialog closes during a game, focus goes back to the game,
+// so arrow keys walk and Space talks instead of reopening the menu from ☰.
+document.addEventListener('close', () => {
+  setTimeout(() => {
+    if (storyScreen.hidden || document.querySelector('dialog[open]')) return;
+    const a = document.activeElement;
+    if (a && a !== document.body && a !== button && a !== bgmButton) return;
+    if (overworld && !overworld.hidden) overworld.focus({ preventScroll: true });
+    else choices?.querySelector('button')?.focus({ preventScroll: true });
+  }, 0);
+}, true); // close doesn't bubble; capture sees it for every dialog
+
 // Back on the title screen (e.g. "Return to title"): make sure the menu is shut.
 new MutationObserver(() => {
   if (storyScreen.hidden) close({ instant: true });
@@ -123,14 +138,15 @@ if (bgmButton) {
     bgmButton.setAttribute('aria-label', label);
     bgmButton.title = label;
   };
+  let lastOn = musicState().volume || 0.5; // the volume to come back to
   bgmButton.addEventListener('click', () => {
     const currentlyOff = isMusicMuted() || musicState().volume === 0;
-    if (currentlyOff) {
-      if (musicState().volume === 0) setMusicVolume(0.5);
-      setMusicMuted(false);
-    } else {
-      setMusicMuted(true);
-    }
+    if (!currentlyOff) lastOn = musicState().volume;
+    const volume = currentlyOff ? lastOn : 0;
+    setMusicMuted(false);
+    setMusicVolume(volume);
+    // main.js saves it, so the choice lasts and Settings shows it.
+    document.dispatchEvent(new CustomEvent('musicvolumechange', { detail: volume }));
     syncBgmButton();
   });
   onMusicChange(syncBgmButton);

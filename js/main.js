@@ -9,7 +9,7 @@ import { run as runSanctuaryMap } from './mechanics/sanctuaryMap.js';
 import { run as runArchiveQuiz, checkQuestions, reviewQuestions } from './mechanics/archiveQuiz.js';
 import { Overworld } from './overworld/world.js';
 import { playMusic, setMusicVolume } from './audio/music.js';
-import { playSfx, setSfxVolume } from './audio/sfx.js';
+import { playSfx, setSfxMuted } from './audio/sfx.js';
 
 const ERA_LABELS = {
   prologue: 'Prologue',
@@ -101,6 +101,8 @@ function askPlayerName() {
     form.addEventListener('submit', onSubmit);
     form.addEventListener('click', onClick);
     dialog.addEventListener('cancel', onCancel);
+    // A held Enter (from Start game) would submit the empty form at once.
+    input.onkeydown = (event) => { if (event.key === 'Enter' && event.repeat) event.preventDefault(); };
     dialog.showModal();
     input.focus();
   });
@@ -242,7 +244,9 @@ async function advance() {
   }
 
   if (exploring()) {
-    if (settings.autosave) saveSlot(State.SLOTS.AUTO);
+    // A finished game leaves nothing to Continue: drop the autosave instead of saving the end.
+    if (ended) State.deleteSave(State.SLOTS.AUTO);
+    else if (settings.autosave) saveSlot(State.SLOTS.AUTO);
     if (ended) {
       await world.pick([{ index: -1, text: 'Return to title' }]);
       showTitle();
@@ -253,8 +257,10 @@ async function advance() {
   }
 
   renderChoices(choices);
-  if (ended) renderEnd();
-  if (settings.autosave) saveSlot(State.SLOTS.AUTO);
+  if (ended) {
+    renderEnd();
+    State.deleteSave(State.SLOTS.AUTO);
+  } else if (settings.autosave) saveSlot(State.SLOTS.AUTO);
 }
 
 /** Plays queued story lines in the overworld dialogue box, one at a time. */
@@ -623,7 +629,8 @@ function applySettings(s) {
   world?.setReduceMotion(s.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches);
   world?.setDialogueSound(s.dialogueSound !== false);
   setMusicVolume(s.musicVolume ?? State.DEFAULT_SETTINGS.musicVolume);
-  setSfxVolume(s.musicVolume ?? State.DEFAULT_SETTINGS.musicVolume);
+  // Sound effects have their own switch (with the dialogue sounds), so Music Off doesn't silence them.
+  setSfxMuted(s.dialogueSound === false);
 }
 
 function openSettings() {
@@ -676,6 +683,12 @@ function bindUi() {
       playMode: form.elements.playMode.value,
     };
     applySettings(settings);
+    State.saveSettings(settings);
+  });
+
+  // The music button in the top bar (js/gameMenu.js) changes the volume; keep it for next time.
+  document.addEventListener('musicvolumechange', (event) => {
+    settings = { ...settings, musicVolume: event.detail };
     State.saveSettings(settings);
   });
 
