@@ -60,16 +60,23 @@ svg {
   top: var(--space-2);
 }
 
-/* In-game menu button (☰): fixed in the top-right corner while a game is
- * open, in place of the old header bar. It opens the pause menu (#game-menu,
- * js/gameMenu.js). Dark in both themes, like the old HUD, so it reads over the
- * pixel scene and over Read-mode text. */
-.hud-menu-btn {
+/* In-game HUD buttons (BGM toggle + ☰): fixed in the top-right corner while a
+ * game is open, in place of the old header bar. Dark in both themes, like the
+ * old HUD, so they read over the pixel scene and over Read-mode text. */
+.hud-bar {
   display: none;
   position: fixed;
   z-index: 20; /* above the overworld and the Read-mode roll */
   top: calc(env(safe-area-inset-top) + var(--space-2));
   right: calc(env(safe-area-inset-right) + var(--space-2));
+  gap: var(--space-2);
+  align-items: center;
+}
+body:has(#screen-story:not([hidden])) .hud-bar {
+  display: flex;
+}
+.hud-menu-btn {
+  display: grid;
   width: var(--icon-btn-size);
   height: var(--icon-btn-size);
   place-items: center;
@@ -81,9 +88,6 @@ svg {
   box-shadow: var(--pixel) var(--pixel) 0 0 rgb(0 0 0 / 0.55);
   cursor: pointer;
   --color-focus: #7ab8f0; /* 8.9:1 on the ink button and the dark scene */
-}
-body:has(#screen-story:not([hidden])) .hud-menu-btn {
-  display: grid;
 }
 .hud-menu-btn:hover,
 .hud-menu-btn[aria-expanded="true"] {
@@ -101,6 +105,19 @@ body:has(#screen-story:not([hidden])) .hud-menu-btn {
   height: 4px;
   background: currentColor;
   box-shadow: 0 -6px 0 currentColor, 0 6px 0 currentColor;
+}
+.hud-bgm-btn__icon {
+  display: block;
+  fill: currentColor;
+}
+.hud-bgm-btn__slash {
+  display: none;
+}
+.hud-bgm-btn[aria-pressed="true"] .hud-bgm-btn__note {
+  opacity: 0.45;
+}
+.hud-bgm-btn[aria-pressed="true"] .hud-bgm-btn__slash {
+  display: block;
 }
 
 /* Main */
