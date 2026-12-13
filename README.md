@@ -24,7 +24,7 @@ The player is a volunteer at a community archive. They listen to family records 
 
 > **Student project.** MINSUPaladin is a class submission for GEC110. The families and places in the story are fictional composites based on published sources. It hasn't been reviewed by the Manobo or Maguindanaon communities it depicts, and it isn't an authority on their history or culture. To report an error or ask for something to be removed, [open an issue](https://github.com/felexion/minsupaladin/issues).
 
-> **Draft content.** All narrative and dossier text is placeholder material for prototyping. Every historical claim must be checked against primary sources, and every portrayal of Maguindanaon and Manobo life must be reviewed with community cultural consultants before release. Each dossier has `"verified": false` until that review is done.
+> **About the content.** The story and dossiers are fictional composites based on published sources. Every historical claim must be checked against primary sources, and every portrayal of Maguindanaon and Manobo life must be reviewed with community cultural consultants before release. Each dossier has `"verified": false` until that review is done.
 
 If you are new to the team, start with [`docs/`](docs/README.md). It covers setup, architecture, content rules, and a guide for each role.
 
@@ -132,10 +132,6 @@ Add an entry to `data/dossiers.json`. Depending on its use it needs `clauses` (D
 1. Use GitHub Desktop for all Git work. Create one branch per task from the latest `develop`, named `<type>/<short-description>` (see [`docs/branching.md`](docs/branching.md)).
 2. Open a pull request into `develop`. CI must pass.
 3. `develop` is merged into `main` for releases.
-
-AI coding agents may edit files, run Git and GitHub CLI commands, and review pull requests, but they must not commit, open pull requests, or approve or merge them. See [`docs/ai-agents.md`](docs/ai-agents.md) and [`AGENTS.md`](AGENTS.md).
-
-Team roles are listed in [`collaborators/`](collaborators/).
 
 ## License
 

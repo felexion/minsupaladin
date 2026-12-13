@@ -1,6 +1,6 @@
 # Visual direction
 
-This document describes the look of MINSUPaladin. It started as a proposal by the Frontend Developer (Clark Vincent D. Mula) for an "archive and paper" look with the Literata typeface. It should be read alongside [`css/tokens.css`](../../css/tokens.css) and the [content guidelines](../content-guidelines.md). Parts of it touch work owned by Rizza (map colours), the Mechanics Developers (dialogs) and Glennice (assets, see [`asset-requirements-glennice.md`](asset-requirements-glennice.md)).
+This document describes the look of MINSUPaladin. It started as a proposal by the Frontend Developer (Clark Vincent D. Mula) for an "archive and paper" look with the Literata typeface. It should be read alongside [`css/tokens.css`](../../css/tokens.css) and the [content guidelines](../content-guidelines.md). Parts of it touch work owned by Rizza (map colours), the Mechanics Developers (dialogs) and Glennice (assets).
 
 **Status (branch `feature/story-screen-style`).** The interface is now built in an **8-bit, handheld-RPG style** that uses the same palette as the pixel overworld. This was requested explicitly during this branch's work and replaced the proposal's typography (Literata and the system sans) and its light-theme colour values. The proposal's frame, principles, era colour arc, dark-mode approach, motif rules and texture ideas still apply. Sections 3, 4, 5 and 8 now describe what is built, and each one says what changed from the proposal and why. Whether Read mode should go back to Literata is an open decision (section 14, question 1).
 
@@ -8,7 +8,7 @@ No cultural motif is used anywhere in the interface. Motifs the final look might
 
 **Title screen and in-game menu (December 2026).** The page no longer has a website-style header bar.
 
-- **Title screen** (`#screen-title`): a full-screen start screen. Behind it, `js/titleScreen.js` draws a pixel scene in code on `#title-bg`: a river valley under the uplands at dusk, with palm silhouettes and a few fireflies. It is a generic landscape with no buildings, people or cultural motifs, and makes no historical claim. The scene is drawn at low resolution and scaled by a whole number (2–6 CSS px per art pixel), so it stays sharp and is never stretched; it is redrawn for the window's shape on resize. Motion is deliberately calm, so it never competes with the logo and menu: the dithered sky slowly shifts between two close dusk palettes over 48 seconds (only the colours change, the dither pattern stays still), soft ripple lines slide along the river, and six to nine fireflies wander and fade in and out through four dim steps. The sky is deliberately empty: no moon, clouds or stars, and no flashes or other particles. Every effect is periodic in time, so the loop has no seam. It runs at 12 frames a second, stops while hidden or in a background tab, and is a still picture with Reduce motion. On top sit the team's logos from `assets/logos/` (the dark-mode icon and wordmark, because the scene is a night sky in both themes), the subtitle, and an NES-style menu window: Start game, Continue (only when a save exists), Settings and Credits. One option is always selected (gold text and a nudging pixel cursor); hover, focus and the arrow keys move it, and Enter picks it. Credits lists the team from `collaborators/` and the font and inkjs licences.
+- **Title screen** (`#screen-title`): a full-screen start screen. Behind it, `js/titleScreen.js` draws a pixel scene in code on `#title-bg`: a river valley under the uplands at dusk, with palm silhouettes and a few fireflies. It is a generic landscape with no buildings, people or cultural motifs, and makes no historical claim. The scene is drawn at low resolution and scaled by a whole number (2–6 CSS px per art pixel), so it stays sharp and is never stretched; it is redrawn for the window's shape on resize. Motion is deliberately calm, so it never competes with the logo and menu: the dithered sky slowly shifts between two close dusk palettes over 48 seconds (only the colours change, the dither pattern stays still), soft ripple lines slide along the river, and six to nine fireflies wander and fade in and out through four dim steps. The sky is deliberately empty: no moon, clouds or stars, and no flashes or other particles. Every effect is periodic in time, so the loop has no seam. It runs at 12 frames a second, stops while hidden or in a background tab, and is a still picture with Reduce motion. On top sit the team's logos from `assets/logos/` (the dark-mode icon and wordmark, because the scene is a night sky in both themes), the subtitle, and an NES-style menu window: Start game, Continue (only when a save exists), Settings and Credits. One option is always selected (gold text and a nudging pixel cursor); hover, focus and the arrow keys move it, and Enter picks it. Credits lists the team and the font and inkjs licences.
 - **During a game**, a ☰ button in the top-right corner opens a pause menu (`#game-menu`, `js/gameMenu.js`) with Resume, Save, Load, Dossiers, Settings and Save and quit (`data-action="save-quit"`: saves to the manual slot and returns to the title screen, where Continue resumes at the same line). Escape also opens it, unless a Read-mode passage is rolling (there Escape still skips). The menu holds the era label (`#era-label`, era-tinted with the on-dark tokens). Its buttons use the same `data-action` values as before, so `js/main.js` is unchanged. While it is open, the overworld and the Read-mode roll pause, because both ignore input while a dialog is open. In Explore the scene now fills the whole window; the area banner and dossier toast keep clear of the ☰ button.
 - **Logo motifs.** The logo artwork (the icon and the ornaments around the wordmark) is the team's own asset and is used unchanged. Whether it draws on a community motif is for the consultants to confirm (section 9).
 - Sections 5, 7 and 8 below still mention the header; their contrast figures were measured with it on 8 December 2026. The title screen and pause menu use fixed colours on ink `#1b1612`: paper text 16.6:1, gold 9.6:1, muted 9.0:1, disabled 4.6:1, focus ring `#7ab8f0` 8.9:1 (calculated from the colour values, not yet measured on the rendered page).
@@ -63,7 +63,7 @@ Six decisions shape the look:
 | `--color-border`, `--color-border-strong`, `--color-shadow` | `#1b1612` | `#e6d9bc` (shadow `#000000`) | Every frame and hard shadow |
 | `--color-primary` / `--color-primary-contrast` | `#2a5f73` / `#fbf6e9` | `#7cc4d4` / `#15110e` | Main actions (deep teal) |
 | `--color-accent` | `#a5341b` | `#f0805f` | Choice cursor, "miss" states (cursor red) |
-| `--color-accent-2` / `--color-on-accent-2` | `#c9a35a` / `#1b1612` | `#e2b85a` / `#15110e` | Draft badge, header rule, selection (lamp gold) |
+| `--color-accent-2` / `--color-on-accent-2` | `#c9a35a` / `#1b1612` | `#e2b85a` / `#15110e` | Badges, header rule, selection (lamp gold) |
 | `--color-danger` | `#9b2c2c` | `#f07272` | Delete actions |
 | `--color-focus` | `#1d6fb8` | `#7ab8f0` | Focus rings |
 | `--color-header` / `--color-on-header` / `--color-header-muted` | `#1b1612` / `#fbf6e9` / `#c9b89a` | `#0b0907` / `#fbf6e9` / `#c9b89a` | The HUD header, dark in both themes |
@@ -133,7 +133,7 @@ All textures are meant to be drawn with CSS or tiny inline SVG, controlled by to
 3. **Survey grid.** Two crossed gradients, used only in the bridge-era story area, with the same limits as ruled lines.
 4. **Archive label chips.** Monospace text with letter spacing, a 1 px outline and a small radius, for dossier metadata and the era label. The text must still meet 4.5:1. (In the 8-bit style the outline would be 4 px ink and the radius 0.)
 5. **Folder tabs.** A tab shape on the top edge of dossier and mechanic dialogs, provided the layout still fits at 360 px.
-6. **Stamp rings.** An outlined, slightly rotated circle as an optional frame for the "Draft — unverified" badge. The words always stay as real text.
+6. **Stamp rings.** An outlined, slightly rotated circle as an optional frame for a badge. The words always stay as real text.
 
 In dark mode the grain uses a lighter noise colour at lower opacity, and lines use the dark `--color-border`. The occupation era has no texture at all, by design.
 
@@ -163,7 +163,7 @@ Thresholds: text needs 4.5:1, or 3:1 at 24 px and above ([text contrast](https:/
 | Dialog muted text (mechanic intros, Bridge column headings) | 8.26:1 | 8.65:1 | Pass |
 | Mechanic feedback boxes (`surface-2`) | 14.43:1 | 13.17:1 | Pass |
 | Primary colour used as text (Decree tags) | 6.52:1 | 8.56:1 | Pass |
-| Draft badge (`on-accent-2` on gold) | 7.58:1 | 10.05:1 | Pass |
+| Badge (`on-accent-2` on gold) | 7.58:1 | 10.05:1 | Pass |
 | Dossier metadata and sources | 6.37:1 | 9.66:1 | Pass |
 | Sanctuary Map SVG labels | 14.43:1 | 13.17:1 | Pass |
 | Settings selects and labels, status message, Skip button, skip link | 16.63:1 | 15.57:1 | Pass |
@@ -282,7 +282,7 @@ Archive materials, all on Wikimedia Commons:
 6. [Typewritten documents](https://commons.wikimedia.org/wiki/Category:Typewritten_documents) is a reference for margins, spacing, typed labels and paper tone. It is used for layout only, not content.
 7. [Ledgers](https://commons.wikimedia.org/wiki/Category:Ledgers) informs the ruled-line texture for the American-era paper.
 8. [Archive boxes](https://commons.wikimedia.org/wiki/Category:Archive_boxes) shows box labels and numbering, the model for the `BOX 3 · 1903 · DECREE` chip.
-9. [Rubber stamp imprints](https://commons.wikimedia.org/wiki/Category:Rubber_stamp_imprints) is a reference for the stamp ring around the draft badge. Official seals and emblems should be avoided.
+9. [Rubber stamp imprints](https://commons.wikimedia.org/wiki/Category:Rubber_stamp_imprints) is a reference for the stamp ring around a badge. Official seals and emblems should be avoided.
 10. [Paper textures](https://commons.wikimedia.org/wiki/Category:Paper_textures) shows the grain scale and tone to imitate in CSS.
 
 Games, each linked to its Wikipedia article and used as a reference for interface tone only:
@@ -297,8 +297,7 @@ Games, each linked to its Wikipedia article and used as a reference for interfac
 2. The Lead Developer updates `sw.js`: adds `./js/creditsRoll.js`, `./js/overworld/effects.js`, `./js/titleScreen.js`, `./js/gameMenu.js`, the two logos the title screen loads (`./assets/logos/ICON_MINSU_DARK%20MODE.svg`, `./assets/logos/TYPOG_MINSU_DARK%20MODE.svg`) and the four pixel font files in `assets/fonts/` to `PRECACHE_URLS`, and bumps `CACHE_VERSION` (currently `'v4'`). Until then, returning players can be served stale files by the cache-first service worker.
 3. The Historical Researchers send section 9, including the question about colour meanings, to consultants.
 4. Rizza decides on the map site-marker token (section 10).
-5. Glennice reviews the [asset requirements](asset-requirements-glennice.md).
-6. Once question 3 is answered, the Frontend Developer builds the textures and re-runs the contrast checks in section 7 with them switched on, at 360, 768 and 1280 px, in both themes.
+5. Once question 3 is answered, the Frontend Developer builds the textures and re-runs the contrast checks in section 7 with them switched on, at 360, 768 and 1280 px, in both themes.
 
 ## 14. Open questions for the team
 

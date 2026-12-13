@@ -6,17 +6,16 @@
  * archive when the story needs it again (a mechanic station, a `# walk:` to the
  * long table, or a heading with no scene).
  *
- * DRAFT SCENES, PLACEHOLDER ART. Buildings, people and objects are generic and
+ * Generic art. Buildings, people and objects are generic and
  * drawn in code (sprites.js). They show no Maguindanaon or Manobo house style,
  * dress or motif: those need community cultural consultants first
  * (docs/content-guidelines.md). People differ only by colour.
  *
  * Historical figures are named only on notices, newspapers and signs, never as
  * walking characters, because the sources do not say where they stood or what
- * they said beyond what is paraphrased here. Facts follow the GEC110 readings;
- * see docs/research/verification-gec110-2026-12-08.md for sources and open checks.
- * The Manobo leader of 1926-1927 in Rodil's account is NOT named until the
- * consultants decide (verification doc, section 4).
+ * they said beyond what is paraphrased here. Facts follow the GEC110 readings
+ * (docs/research/bibliography.md). The Manobo leader of 1926-1927 in Rodil's
+ * account is NOT named until the consultants decide.
  *
  * `headings` must match the ink heading text exactly (narrative/*.ink).
  * Target names must not reuse the archive's targets (norhaya, ramil, table,

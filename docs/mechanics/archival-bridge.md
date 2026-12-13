@@ -98,7 +98,7 @@ All historical text, hints, and explanations come from `dossiers.json` (never ha
 
 ### Multi-Era Chain Support (Jeorge's Idea 4: "The land laws, then and now")
 
-The current bridge schema in `data/dossiers.json` supports a two-column `from` → `to` match (`bridge_land_1903_1939`). To support **Jeorge's idea 4** in the Epilogue (`docs/narrative/mechanic-ideas.md`), the Archival Bridge needs an optional multi-era chain structure that lets players link documents across **three or more eras** and explain *why* they connect without breaking existing two-column puzzles.
+The current bridge schema in `data/dossiers.json` supports a two-column `from` → `to` match (`bridge_land_1903_1939`). To support **Jeorge's idea** for the Epilogue, the Archival Bridge needs an optional multi-era chain structure that lets players link documents across **three or more eras** and explain *why* they connect without breaking existing two-column puzzles.
 
 #### Proposed Additional Fields (all optional on `type: "bridge"` dossiers)
 - `bridge.mode` *(string, proposed)* — `"two-column"` (default for existing puzzles) or `"chain"` for 3+ era sequences.

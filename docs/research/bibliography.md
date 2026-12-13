@@ -163,7 +163,7 @@ Full citations for every source the team uses: author, title, publisher or archi
 
 ### GEC110 course module readings (all eras)
 
-The project lead received these course readings on 2026-12-08. They are reproductions of secondary sources, with typing errors. Use them for leads and context. Before any fact goes into a dossier as checked, confirm it in the original publication or in a primary source. Page numbers are the module's printed page numbers. The story check is in [`verification-gec110-2026-12-08.md`](verification-gec110-2026-12-08.md).
+The project lead received these course readings on 2026-12-08. They are reproductions of secondary sources, with typing errors. Use them for leads and context. Before any fact goes into a dossier as checked, confirm it in the original publication or in a primary source. Page numbers are the module's printed page numbers.
 
 - `TODO(research)`: Find the module's full citation (course title, university, compiler, year).
 

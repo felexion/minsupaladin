@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "notice": "DRAFT placeholder content. Clause texts are paraphrases written for prototyping, not quotations. Every entry must be checked against primary sources (Official Gazette, Public Laws of the Philippine Commission, Commonwealth Acts) and reviewed by community cultural consultants before release. Set \"verified\": true only after that review.",
+  "notice": "Clause texts are paraphrases, not quotations. Every entry must be checked against primary sources (Official Gazette, Public Laws of the Philippine Commission, Commonwealth Acts) and reviewed by community cultural consultants before release. Set \"verified\": true only after that review.",
   "categories": [
     { "id": "authority", "label": "Claims or assigns power", "hint": "Who governs, who appoints, who decides" },
     { "id": "land", "label": "Controls land or resources", "hint": "Classification, titling, sale, settlement" },

@@ -20,7 +20,7 @@ It comes in two parts:
 - One question at a time. The player picks an answer and clicks **Check answer**. They then see the archive's answer and an explanation.
 - The player can check without choosing anything. There is no fail state and no penalty.
 - **Check:** one question, then **Continue**. It opens in place, and in Explore mode the player doesn't walk anywhere.
-- **Review:** shows "Question 1 of N". Each explanation names the dossier it comes from, with a draft badge if that dossier is unverified. A summary line at the end says how many answers matched the archive. In Explore mode the player first walks to the `shelves`.
+- **Review:** shows "Question 1 of N". Each explanation names the dossier it comes from. A summary line at the end says how many answers matched the archive. In Explore mode the player first walks to the `shelves`.
 
 ## 3. Which questions a player gets
 
@@ -52,7 +52,7 @@ The quiz must never add a historical claim of its own.
 - Wrong options must be clearly wrong from the dossier's text. They are not claims, but they should not be misleading or loaded.
 - Explanations may point back to the story ("In the story, Norhaya's family…"), but must not add new facts.
 - Questions about lens-specific impact (how a law affected Maguindanaon versus Manobo communities) need a source first. Until then, write `TODO(research)`.
-- Questions inherit their dossier's `verified` status. The review shows the draft badge.
+- Questions inherit their dossier's `verified` status.
 
 ## 5. Data shape
 

@@ -24,11 +24,7 @@
 /.github/                           @felexion
 /js/vendor/                         @felexion
 
-# AI agent rules and settings
-/AGENTS.md                          @felexion
-/CLAUDE.md                          @felexion
-/.claude/                           @felexion
-/docs/ai-agents.md                  @felexion
+# Team workflow
 /docs/branching.md                  @felexion
 
 # Narrative: the other writer reviews, a researcher checks the history

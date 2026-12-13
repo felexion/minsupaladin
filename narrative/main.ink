@@ -1,7 +1,7 @@
 // =============================================================
 // MINSUPaladin — main story entry point
 // -------------------------------------------------------------
-// DRAFT NARRATIVE. Every historical statement must be checked
+// Every historical statement must be checked
 // against primary sources. Every portrayal of Maguindanaon and
 // Cotabato Manobo life must be reviewed with community cultural
 // consultants before release. Names below are placeholders.

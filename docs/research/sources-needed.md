@@ -167,7 +167,7 @@ Items below keep `TODO(research)` until full citations are added to [`bibliograp
   - **What is needed:** Documented wartime refuge context for generic terrain options (forest, marsh, upland, town), with documented community consent before naming any real refuge area.
   - **Where to look:** Local historians, university libraries in Mindanao, community cultural consultants (oral histories and real refuge names require documented consent and Gate 3 review).
 
-### Era 2 outline `TODO(research)` items (`docs/narrative/outline-era2-epilogue.md`)
+### Era 2 `TODO(research)` items
 
 - **Scene 2.1: Brass betel box (source and cultural portrayal)** - `TODO(research)`
   - **What is needed:** Verify the CCP Encyclopedia of Philippine Art (1994), "Maguindanao" entry directly, and get Gate 3 consultant review on keeping family letters inside the box and trading it for rice. Do not use Maguindanaon terms in-game before consultant review.
@@ -216,7 +216,7 @@ Items below keep `TODO(research)` until full citations are added to [`bibliograp
 ### Cross-team needs (Era 2)
 
 - **Era 2 historical anchors (for Jeorge Elisha Aniel Llovit)** - `TODO(research)`
-  - **What is needed:** Sourced facts, years, places, and civilian conditions so `docs/narrative/outline-era2-epilogue.md` and `narrative/era2_japanese.ink` can replace open `TODO(research)` items with verified history.
+  - **What is needed:** Sourced facts, years, places, and civilian conditions so `narrative/era2_japanese.ink` can replace open `TODO(research)` items with verified history.
   - **Where to look:** Verified items listed above, GEC110 Japanese Occupation module, U.S. Army CMH official histories, David (2019), and Mindanao university libraries.
 
 - **Map features for Era 2 (with Rizza Mae Wagas Colis)** - `TODO(research)`
@@ -276,7 +276,7 @@ Items below keep `TODO(research)` until full citations are added to [`bibliograp
   - **What is needed:** A proposal for how the team will contact Maguindanaon and Manobo cultural consultants for Gate 3 review before any content is verified, plus a draft first-contact letter awaiting Lead Developer approval.
   - **Where to look:** University history and anthropology departments in Mindanao, NCIP offices, local historians, established local community organizations.
   - **Progress:**
-    - Outreach proposal merged in [`consultant-outreach.md`](consultant-outreach.md); draft first-contact letter added as Appendix A. No outreach has been sent; awaiting Lead Developer approval.
+    - No outreach has been sent; awaiting Lead Developer approval.
 
 - **Review records (`docs/research/reviews/`)** - `TODO(research)`
   - **What is needed:** Written records of cultural review outcomes, language checks, and documented consent for any oral histories or place names before setting `"verified": true`.

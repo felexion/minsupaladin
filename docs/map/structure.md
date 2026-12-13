@@ -4,7 +4,7 @@ This is the plan for the SVG's `<g>` layers and their ids, written before the ma
 
 - Owner: Rizza Mae Wagas Colis (SVG Map & Spatial UI Developer)
 - Branch: `docs/map-tokens-and-extent` (first version: `docs/map-sources-and-layers`, merged)
-- Status: Draft. Items marked `TODO(...)` are waiting on the person named.
+- Items marked `TODO(...)` are waiting on the person named.
 - Last updated: 2026-12-13
 
 ---
@@ -171,7 +171,7 @@ Order matters: in SVG, later elements draw on top.
 ## 6. Showing the right era
 
 - **Today:** `sanctuaryMap.js` shows the whole SVG and hides nothing. The only map dossier is in the `japanese` era. So the file ships with `era_japanese` visible and every other era group set to `display="none"`. This works with **no JS change**.
-- **Later:** the mechanic already receives the map dossier as `ctx.dossier`, and every dossier has an `era` field (Dossier schema). So `sanctuaryMap.js` can show `#era_${dossier.era}` and hide the other era groups, with **no change to `js/main.js` or the mechanic interface**. The map-rendering part of `sanctuaryMap.js` is shared between Rizza and the Mechanics Developer (role guide, "You own"). `TODO(rizza + dawn): agree before implementing.` Status 2026-12-08: era switching isn't covered in `docs/mechanics/sanctuary-map.md` yet. Dawn's `sanctuaryMap.js` work is done (last change 2026-12-05, commit `9cc8aa9`), so raise it with her now.
+- **Later:** the mechanic already receives the map dossier as `ctx.dossier`, and every dossier has an `era` field (Dossier schema). So `sanctuaryMap.js` can show `#era_${dossier.era}` and hide the other era groups, with **no change to `js/main.js` or the mechanic interface**. The map-rendering part of `sanctuaryMap.js` is shared between Rizza and the Mechanics Developer (role guide, "You own"). `TODO(rizza + dawn): agree before implementing.` Dawn's `sanctuaryMap.js` work is done (last change 2026-12-05, commit `9cc8aa9`), so raise it with her now.
 
 ---
 
@@ -200,10 +200,10 @@ WCAG 2.2 SC 2.5.8 (Target Size, Minimum) requires pointer targets of at least 24
 - So the dots pass only through the spacing exception: site centres must be **at least 40 viewBox units apart** (24 px ÷ 0.6).
 - Checked against the new coordinates: the closest pair, `marsh` and `town_kin`, is about 59 units apart (`upland_forest` is about 117 units from `marsh` and 145 from `town_kin`), so the dots pass. If sites are moved closer than 40 units later, use the role guide's options: pinch-zoom, or a zoomed inset for dense areas. The dot size is set in the shared map-rendering code of `sanctuaryMap.js`.
 - **The team target is stricter: 44 × 44 px** (Sanctuary Map design note, Dawn, Accessibility section). That is WCAG SC 2.5.5, level AAA, which has no spacing exception. On a phone, a 44 px target needs a hit radius of about 37 viewBox units. `town_kin` and `marsh` are only about 59 units apart, so their targets would overlap.
-- **Decision (agreed with Dawn, December 2026):** the site list is always shown next to the map, not only when the map fails. SC 2.5.5 accepts an equivalent control on the same page that meets the size, so the map dots can stay small. Recorded in `docs/mechanics/sanctuary-map.md` ("Site list beside the map"). In code: `ALWAYS_SHOW_LIST = true` in `sanctuaryMap.js`.
+- **Decision (agreed with Dawn, December 2026):** the site list is always shown next to the map, not only when the map fails. SC 2.5.5 accepts an equivalent control on the same page that meets the size, so the map dots can stay small. In code: `ALWAYS_SHOW_LIST = true` in `sanctuaryMap.js`.
   - List buttons use `.btn`, which has `min-height: var(--tap-target)`.
   - Rizza owns the layout and styles of `.sanctuary__list` and `.sanctuary__option`. `.sanctuary__option` has no `[aria-pressed="true"]` style yet. `TODO(rizza): add one in a later card; not part of this one.`
-- **Still to do (Rizza):** arrow-key movement between markers, as expected for a radio group (`docs/mechanics/sanctuary-map.md` §6). Not part of this card.
+- **Still to do (Rizza):** arrow-key movement between markers, as expected for a radio group. Not part of this card.
 - **Marker states:** default, focused, selected, and **locked** after **Shelter here** (the design note locks the map and list). Selected and locked must each be shown by more than color (role guide). They are prototyped in `sandbox.html` (not committed); screenshots are in the PR. Colors: §2.1.
 - **Proposed marker markup (needs Dawn's agreement):** a `<g class="sanctuary__site" role="radio" …>` placed with `transform="translate(x y)"`, holding the circle, an icon (`aria-hidden="true"`) and a visible `<text>` label, instead of a bare `<circle>`. This lets the label and icon share the marker's states and click target. Dawn's work in `sanctuaryMap.js` is done (2026-12-08 task card: ask before editing it). `TODO(rizza + dawn): agree on the proposal, prototyped in sandbox.html.`
 
