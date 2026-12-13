@@ -34,13 +34,17 @@ export function run({ container, config, dossiers }) {
       h('fieldset', { class: 'bridge__column' },
         h('legend', {}, title),
         ...docs.map((doc) => {
+          // The tag shows which numbered links use this card, so a link stays
+          // visible on the card itself and not only in the list further down.
           const btn = h('button', {
             type: 'button',
             class: 'btn bridge__doc',
             'aria-pressed': 'false',
             'data-id': doc.id,
             'data-side': side,
-          }, `${doc.year} — ${doc.title}`);
+          },
+          h('span', { class: 'bridge__doc-title' }, `${doc.year} — ${doc.title}`),
+          h('span', { class: 'bridge__doc-tag', hidden: '' }));
           btn.addEventListener('click', () => select(side, doc.id));
           return btn;
         }),
@@ -102,9 +106,40 @@ export function run({ container, config, dossiers }) {
       }
     }
 
+    /** Number the links in order and mark each card with the links it is part of. */
+    function renderCardStates() {
+      const numbers = new Map();
+      [...links.values()].forEach(([a, b], i) => {
+        for (const id of [a, b]) numbers.set(id, [...(numbers.get(id) ?? []), i + 1]);
+      });
+      grid.querySelectorAll('.bridge__doc').forEach((btn) => {
+        const nums = numbers.get(btn.dataset.id) ?? [];
+        const tag = btn.querySelector('.bridge__doc-tag');
+        if (nums.length) {
+          btn.dataset.linked = '';
+          tag.textContent = `Linked: ${nums.join(', ')}`;
+          tag.hidden = false;
+        } else {
+          delete btn.dataset.linked;
+          tag.textContent = '';
+          tag.hidden = true;
+        }
+      });
+    }
+
+    function linkText(n, titleA, titleB) {
+      return [
+        h('span', { class: 'bridge__link-num', 'aria-hidden': 'true' }, String(n)),
+        h('span', { class: 'bridge__link-text' },
+          h('span', { class: 'visually-hidden' }, `Link ${n}: `),
+          `${titleA} ↔ ${titleB}`),
+      ];
+    }
+
     function renderLinks() {
+      renderCardStates();
       list.replaceChildren(
-        ...[...links].map(([key, [a, b]]) => {
+        ...[...links].map(([key, [a, b]], i) => {
           const docA = dossiers.get(a);
           const docB = dossiers.get(b);
           const titleA = docA?.title ?? a;
@@ -123,7 +158,7 @@ export function run({ container, config, dossiers }) {
           });
           return h('li', {},
             h('div', { class: 'bridge__link-row' },
-              h('span', {}, `${titleA} ↔ ${titleB}`),
+              ...linkText(i + 1, titleA, titleB),
               remove,
             ),
           );
@@ -141,14 +176,14 @@ export function run({ container, config, dossiers }) {
 
       grid.querySelectorAll('button').forEach((btn) => { btn.disabled = true; });
       list.replaceChildren(
-        ...pairs.map(([a, b]) => {
+        ...pairs.map(([a, b], i) => {
           const docA = dossiers.get(a);
           const docB = dossiers.get(b);
           const titleA = docA?.title ?? a;
           const titleB = docB?.title ?? b;
           const match = isSupported(a, b);
           const row = h('div', { class: 'bridge__link-row' },
-            h('span', {}, `${titleA} ↔ ${titleB}`),
+            ...linkText(i + 1, titleA, titleB),
             h('span', { class: 'badge' }, match ? 'Supported by the archive' : 'Needs more evidence'),
           );
           const item = h('li', { 'data-result': match ? 'supported' : 'unsupported' }, row);

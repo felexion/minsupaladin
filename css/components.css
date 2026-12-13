@@ -1173,6 +1173,28 @@ body:has(#story[data-era="epilogue"]) .game-menu__era { color: var(--era-epilogu
   background: var(--color-surface-2);
   font-weight: 600;
 }
+/* A card already used in a link: a gold bar on the left and a "Linked: 1, 2"
+ * tag naming the numbered links below, so pairing visibly changes the card. */
+.bridge__doc {
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
+}
+.bridge__doc-title {
+  flex: 1 1 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bridge__doc[data-linked] {
+  border-left: calc(var(--border-width) * 3) solid var(--color-accent-2);
+}
+.bridge__doc-tag {
+  padding: 2px var(--space-2);
+  background: var(--color-accent-2);
+  color: var(--color-on-accent-2);
+  font: var(--font-size-display-sm) / 1.6 var(--font-display);
+  text-transform: uppercase;
+}
+.bridge__doc-tag[hidden] { display: none; }
 .bridge__doc:focus-visible,
 .bridge__links button:focus-visible {
   outline: 3px solid var(--color-focus);
@@ -1200,6 +1222,21 @@ body:has(#story[data-era="epilogue"]) .game-menu__era { color: var(--era-epilogu
 }
 .bridge__link-row .btn {
   min-height: var(--tap-target);
+}
+/* Long law titles wrap inside the row instead of running past the panel edge. */
+.bridge__link-text {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bridge__link-num {
+  flex: none;
+  min-width: 2ch;
+  padding: 2px var(--space-2);
+  background: var(--color-accent-2);
+  color: var(--color-on-accent-2);
+  font: var(--font-size-display-sm) / 1.6 var(--font-display);
+  text-align: center;
 }
 .bridge__why {
   display: grid;
