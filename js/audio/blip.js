@@ -23,6 +23,7 @@
  */
 
 import { audioContext, unlockAudio } from './engine.js';
+import { duckMusic } from './music.js';
 
 const PENTATONIC = [0, 2, 4, 7, 9, 12];
 
@@ -41,7 +42,7 @@ export const VOICES = {};
 const WAVES = /** @type {OscillatorType[]} */ (['square', 'square', 'triangle', 'sawtooth']);
 
 let master = null;
-let volume = 0.5;
+let volume = 0.8; // blips are quiet oscillator notes; music sits under them (issue #71)
 let muted = false;
 let lastAt = 0;
 
@@ -135,5 +136,6 @@ export function blip(ch, voice = NARRATOR) {
 
   osc.connect(env).connect(output(ctx));
   osc.start(t);
+  duckMusic(); // keep the music under the dialogue while the line types out
   osc.stop(t + voice.length + 0.02);
 }
