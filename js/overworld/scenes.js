@@ -153,6 +153,9 @@ const SCHOOL_1923 = {
     { id: 'child', name: 'Child', x: 5, y: 5, dir: 'up', palette: 'student', targets: ['children'] },
   ],
   tileTargets: { N: 'school', H: 'roof', c: 'materials', f: 'fence' },
+  // The roof can only be reached from the grass at its ends. Pin the "!" and
+  // "Go there" to its left end; centred, the "!" sat over the door (issue #75).
+  spots: { roof: [7, 1] },
   labels: { official: 'the school official', workers: 'the workers', children: 'the child', school: 'the schoolhouse', roof: 'the schoolhouse roof', materials: 'the building materials', fence: 'the fence' },
   visit: { target: 'roof', hint: 'Look at the schoolhouse roof.' },
   examine: {
@@ -411,6 +414,9 @@ const HOME_1945 = {
     { id: 'relative', name: 'Relative', x: 4, y: 4, dir: 'down', palette: 'villager_c', targets: ['relative'] },
   ],
   tileTargets: { n: 'home', b: 'notice', r: 'fields' },
+  // Two houses share the `home` door tile, so pin the "!" and "Go there" to the
+  // left one; without this the "!" lands midway, by the notice board (issue #74).
+  spots: { home: [3, 3] },
   labels: { home: 'home', notice: 'the notice board', fields: 'the fields', walkers: 'the neighbors', relative: 'the relative' },
   visit: { target: 'home', hint: 'Walk home.' },
   examine: {
