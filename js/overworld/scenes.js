@@ -23,6 +23,11 @@
  * desk, recorder, maptable, shelves, boxes, plant, door), because those send the
  * player back to the archive.
  *
+ * `spots` (optional) picks one tile for a target whose tiles are spread out,
+ * e.g. `spots: { inland: [23, 4] }`: the "!" goes over it and "Go there" walks
+ * next to it. Without it, the "!" goes over the target's top row and "Go there"
+ * walks to the nearest of its tiles.
+ *
  * Tile legend (one character per 16×16 tile; none reuse archive characters):
  *   ,  grass              :  dirt path           x  plank dock or bridge
  *   ~  water (solid)      t  tree (solid)        F  dense forest (solid)
@@ -350,7 +355,7 @@ const TOWN_1942 = {
     't,HHH,HHH,,,,,,,,,,,FFFF',
     't,hnh,hhh,,,cc,,,,,,,FFF',
     't,,:,,,,,,,,,,,,,,,,,,FF',
-    't,,:::::::::::::::::::::',
+    't,,::::::::::::::::::::F',
     't,,,,,,,,,,b,,,,,,,,,,FF',
     't,HHH,HHH,,,,,,,,,,t,FFF',
     't,hhh,hnh,,,,,,,,,,,,FFF',
@@ -365,6 +370,8 @@ const TOWN_1942 = {
     { id: 'family_b', name: 'Neighbor', x: 17, y: 3, dir: 'right', palette: 'student', targets: ['family'] },
   ],
   tileTargets: { F: 'inland', b: 'notice', c: 'market', n: 'house', '~': 'river' },
+  // The forest where the road ends: the "!" and "Go there" point here, so the player stands on the road.
+  spots: { inland: [23, 4] },
   labels: { inland: 'the road inland', notice: 'the notice', market: 'the market', house: 'the house', river: 'the river', townspeople: 'the neighbor', family: 'the family leaving' },
   visit: { target: 'inland', hint: 'Walk to the road inland.' },
   examine: {
