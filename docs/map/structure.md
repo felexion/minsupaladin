@@ -49,7 +49,7 @@ Spot-checked 2026-12-13 in the WebAIM Contrast Checker: label on land (light) 16
 
 **Highlight (lead dev, 2026-12-08):** the Pulangi and the uplands are highlighted, as in the sample map: the Pulangi as a wider water line, the uplands as a caret pattern on land. Both therefore count as meaningful graphics (≥ 3:1).
 
-**Map backgrounds are not only land and sea.** Markers, labels, routes and the Pulangi also sit on the uplands pattern and on water. In the current file, `upland_forest` (340, 290) is inside `#uplands`, `marsh` (285, 352) is on `#marsh`, and `town_kin` (228, 342) is at the Pulangi's mouth. Measured against the upland and water colors, several pairs fail (rows below), so those elements get a halo or casing in `--color-map-land`.
+**Map backgrounds are not only land and sea.** Markers, labels, routes and the Pulangi also sit on the uplands pattern and on water. Since the redraw (commit `e8b9ae5`), all three sites sit in the Cotabato inset (`map_inset`, enlarged 2.57×): `upland_forest` (466, 48) is inside `#uplands`, `marsh` (382, 130) is on `#marsh`, and `town_kin` (331, 100) is on land beside the inset's "Cotabato" label. Measured against the upland and water colors, several pairs fail (rows below), so those elements get a halo or casing in `--color-map-land`.
 
 | Layer / id | Token | Light | Dark | Contrast (light / dark) | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -186,7 +186,7 @@ Order matters: in SVG, later elements draw on top.
 | Root `role="img"` and `aria-labelledby` | **Removed.** The JS overrides `role`, and `aria-labelledby` would hide the JS's `aria-label` (§2, rule 2a). | Rizza |
 | Footer "Schematic — not to scale" | **Replaced** by the OSM and COD-AB attribution text (`map_attribution`) | Rizza |
 | `<ellipse id="marsh">` | Becomes a `<path>` with the same id, because it comes from OSM (Liguasan Marsh, relation 12230886) | Rizza |
-| Site `x`/`y` in `sanctuary_sites_1942` | **Must be recalculated** against the new map. Site **ids stay the same** (`upland_forest`, `marsh`, `town_kin`), because `sanctuary_choice` and existing saves store them. | Rizza (the role guide assigns site coordinates to the map developer) |
+| Site `x`/`y` in `sanctuary_sites_1942` | **Recalculated** in commit `e8b9ae5`: `upland_forest` (466, 48), `marsh` (382, 130), `town_kin` (331, 100), all in the Cotabato inset. Site **ids stay the same** (`upland_forest`, `marsh`, `town_kin`), because `sanctuary_choice` and existing saves store them. | Rizza (the role guide assigns site coordinates to the map developer) |
 | `sw.js` `CACHE_VERSION` | Must be bumped for release so returning players get the new map. `sw.js` is protected. | `TODO(lead dev)` |
 | JS or CSS contracts | **No change** for the baseline in §6 | n/a |
 
@@ -198,8 +198,8 @@ WCAG 2.2 SC 2.5.8 (Target Size, Minimum) requires pointer targets of at least 24
 
 - On a 360 px-wide phone, the 600-unit map scales by 0.6. Each dot is then about 14 px across, below 24 px.
 - So the dots pass only through the spacing exception: site centres must be **at least 40 viewBox units apart** (24 px ÷ 0.6).
-- Re-check this once the new site coordinates are set. If sites end up closer than that, use the role guide's options: pinch-zoom, or a zoomed inset for dense areas. The dot size is set in the shared map-rendering code of `sanctuaryMap.js`.
-- **The team target is stricter: 44 × 44 px** (Sanctuary Map design note, Dawn, Accessibility section). That is WCAG SC 2.5.5, level AAA, which has no spacing exception. On a phone, a 44 px target needs a hit radius of about 37 viewBox units. `town_kin` and `marsh` are only about 58 units apart, so their targets would overlap.
+- Checked against the new coordinates: the closest pair, `marsh` and `town_kin`, is about 59 units apart (`upland_forest` is about 117 units from `marsh` and 145 from `town_kin`), so the dots pass. If sites are moved closer than 40 units later, use the role guide's options: pinch-zoom, or a zoomed inset for dense areas. The dot size is set in the shared map-rendering code of `sanctuaryMap.js`.
+- **The team target is stricter: 44 × 44 px** (Sanctuary Map design note, Dawn, Accessibility section). That is WCAG SC 2.5.5, level AAA, which has no spacing exception. On a phone, a 44 px target needs a hit radius of about 37 viewBox units. `town_kin` and `marsh` are only about 59 units apart, so their targets would overlap.
 - **Decision (agreed with Dawn, December 2026):** the site list is always shown next to the map, not only when the map fails. SC 2.5.5 accepts an equivalent control on the same page that meets the size, so the map dots can stay small. Recorded in `docs/mechanics/sanctuary-map.md` ("Site list beside the map"). In code: `ALWAYS_SHOW_LIST = true` in `sanctuaryMap.js`.
   - List buttons use `.btn`, which has `min-height: var(--tap-target)`.
   - Rizza owns the layout and styles of `.sanctuary__list` and `.sanctuary__option`. `.sanctuary__option` has no `[aria-pressed="true"]` style yet. `TODO(rizza): add one in a later card; not part of this one.`
