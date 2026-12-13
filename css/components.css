@@ -1284,6 +1284,51 @@ body:has(#story[data-era="epilogue"]) .game-menu__era { color: var(--era-epilogu
   width: 100%;
   height: auto;
 }
+
+/* Base map layers (assets/maps/mindanao.svg): tokens over the SVG's hex fallbacks, so the map follows dark mode. */
+.sanctuary__map .map-sea {
+  fill: var(--color-map-sea);
+}
+
+.sanctuary__map .map-land {
+  fill: var(--color-map-land);
+  stroke: var(--color-text-muted);        /* coastline */
+}
+
+.sanctuary__map .map-hills {
+  stroke: var(--color-map-upland);        /* caret pattern inside #uplands */
+}
+
+.sanctuary__map .map-water {
+  fill: var(--color-map-water);           /* Lake Lanao, Lake Mainit */
+}
+
+.sanctuary__map .map-marsh {
+  fill: var(--color-map-water);           /* 35% fill-opacity is set in the SVG */
+  stroke: var(--color-map-water);
+}
+
+.sanctuary__map .map-river {
+  stroke: var(--color-map-water);         /* Pulangi + Rio Grande de Mindanao */
+}
+
+.sanctuary__map .map-inset-frame {
+  stroke: var(--color-text);              /* inset border + dashed locator box */
+}
+
+/* Labels: halo in the land colour so text stays readable over rivers and coast */
+.sanctuary__map .map-label text {
+  fill: var(--color-text);
+  paint-order: stroke;
+  stroke: var(--color-map-land);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.sanctuary__map .map-attribution {
+  fill: var(--color-text-muted);
+}
+
 .sanctuary__site {
   cursor: pointer;
   fill: var(--color-accent-2);
