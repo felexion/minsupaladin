@@ -25,6 +25,7 @@ import { buildCharacter, drawTile, drawWindowGlass, drawMarker, ERA_LIGHT } from
 import { OverworldEffects } from './effects.js';
 import { sceneForHeading, sceneById } from './scenes.js';
 import { voiceFor, blip, setBlipMuted } from '../audio/blip.js'; // audio unlocks itself on first input (engine.js)
+import { playSfx } from '../audio/sfx.js';
 
 /**
  * The view is the whole room: 24 × 11 tiles (384 × 176). The camera never
@@ -394,7 +395,7 @@ export class Overworld {
     pad.setAttribute('aria-hidden', 'true'); // touch convenience; keyboard and Go there buttons cover the same actions
     for (const dir of ['up', 'left', 'right', 'down']) {
       const b = el('button', `ow__pad-btn ow__pad-btn--${dir}`, { type: 'button', tabIndex: -1, textContent: { up: '▲', down: '▼', left: '◀', right: '▶' }[dir] });
-      const press = (e) => { e.preventDefault(); this.#press(dir); };
+      const press = (e) => { e.preventDefault(); playSfx('click'); this.#press(dir); };
       const release = () => this.#release(dir);
       b.addEventListener('pointerdown', press);
       b.addEventListener('pointerup', release);
@@ -403,7 +404,7 @@ export class Overworld {
       pad.append(b);
     }
     const act = el('button', 'ow__pad-btn ow__pad-btn--a', { type: 'button', tabIndex: -1, textContent: 'A' });
-    act.addEventListener('pointerdown', (e) => { e.preventDefault(); this.#action(); });
+    act.addEventListener('pointerdown', (e) => { e.preventDefault(); playSfx('click'); this.#action(); });
     pad.append(act);
 
     root.append(frame, hint, box, pad);
@@ -816,8 +817,10 @@ export class Overworld {
     p.dir = dir;
     const tx = p.x + DIRS[dir].dx;
     const ty = p.y + DIRS[dir].dy;
-    if (this.#walkable(tx, ty)) p.moving = { tx, ty, t: 0 };
-    else {
+    if (this.#walkable(tx, ty)) {
+      p.moving = { tx, ty, t: 0 };
+      playSfx('walk', 280);
+    } else {
       this.path = [];
       this.afterPath = null;
       p.chain = false;

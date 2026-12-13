@@ -27,12 +27,34 @@
 <body>
   <a class="skip-link" href="#story">Skip to story</a>
 
-  <!-- In-game menu button: shown only while a game is open (css/layout.css). -->
-  <button type="button" class="hud-menu-btn" id="game-menu-button"
-          aria-haspopup="dialog" aria-controls="game-menu" aria-expanded="false">
-    <span class="hud-menu-btn__icon" aria-hidden="true"></span>
-    <span class="visually-hidden">Menu</span>
-  </button>
+  <!-- In-game HUD buttons: shown only while a game is open (css/layout.css). -->
+  <div class="hud-bar">
+    <button type="button" class="hud-menu-btn hud-bgm-btn" id="bgm-toggle-button"
+            aria-pressed="false" aria-label="Turn background music off" title="Turn background music off">
+      <svg class="hud-bgm-btn__icon" viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true">
+        <g class="hud-bgm-btn__note">
+          <rect x="5" y="2" width="9" height="2"/>
+          <rect x="5" y="4" width="2" height="7"/>
+          <rect x="12" y="4" width="2" height="6"/>
+          <rect x="2" y="10" width="5" height="3"/>
+          <rect x="9" y="9" width="5" height="3"/>
+        </g>
+        <g class="hud-bgm-btn__slash">
+          <rect x="2" y="12" width="2" height="2"/>
+          <rect x="4" y="10" width="2" height="2"/>
+          <rect x="6" y="8" width="2" height="2"/>
+          <rect x="8" y="6" width="2" height="2"/>
+          <rect x="10" y="4" width="2" height="2"/>
+          <rect x="12" y="2" width="2" height="2"/>
+        </g>
+      </svg>
+    </button>
+    <button type="button" class="hud-menu-btn" id="game-menu-button"
+            aria-haspopup="dialog" aria-controls="game-menu" aria-expanded="false">
+      <span class="hud-menu-btn__icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Menu</span>
+    </button>
+  </div>
 
   <main class="app-main">
     <!-- Title screen -->
@@ -255,9 +277,12 @@
         <li>inkjs by inkle Ltd. and the inkjs contributors (MIT License)</li>
         <li>Map of Mindanao: a schematic drawing made for the game, not to scale</li>
       </ul>
-      <h3 class="credits__heading">Music</h3>
+      <h3 class="credits__heading">Music &amp; audio</h3>
       <ul class="credits__tools">
         <li>“Forgotten Path” by johndekale (CC0)</li>
+        <li>“Active Town” and “Into the Wilderness” from <em>Mini 8-Bit Fantasy Music Pack</em> by François Gérin-Lajoie / oragus (CC BY 4.0)</li>
+        <li>“Exploration”, “Dungeon”, and “Main Theme” from <em>8-Bit Fantasy RPG Music Pack</em> by Anton Shvetkoy / megrIm (CC BY-SA 4.0)</li>
+        <li>"Sound 5" from <em>8-Bit Powerup Sound Effects</em> by CreatorAssets (CC0); "Cartoon Games Steps 01" from <em>Retro Video Game Footsteps SOUND FX</em> by The Audio Horizon SFX; “Interface Click” by Universfield (Pixabay Content License)</li>
       </ul>
       <h3 class="credits__heading">About this game</h3>
       <p class="credits__note">A student project for GEC110. It hasn't been reviewed by the Manobo or Maguindanaon communities it depicts, and it isn't an authority on their history or culture. To report an error or ask for something to be removed, <a href="https://github.com/felexion/minsupaladin/issues" target="_blank" rel="noopener">open an issue on GitHub</a>.</p>

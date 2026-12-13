@@ -13,7 +13,10 @@
  * both ignore input while any <dialog> is open.
  */
 
+import { isMusicMuted, setMusicMuted, musicState, setMusicVolume, onMusicChange } from './audio/music.js';
+
 const button = document.getElementById('game-menu-button');
+const bgmButton = document.getElementById('bgm-toggle-button');
 const menu = document.getElementById('game-menu');
 const storyScreen = document.getElementById('screen-story');
 
@@ -111,3 +114,25 @@ window.addEventListener('keydown', (event) => {
 new MutationObserver(() => {
   if (storyScreen.hidden) close({ instant: true });
 }).observe(storyScreen, { attributes: true, attributeFilter: ['hidden'] });
+
+if (bgmButton) {
+  const syncBgmButton = () => {
+    const off = isMusicMuted() || musicState().volume === 0;
+    bgmButton.setAttribute('aria-pressed', String(off));
+    const label = off ? 'Turn background music on' : 'Turn background music off';
+    bgmButton.setAttribute('aria-label', label);
+    bgmButton.title = label;
+  };
+  bgmButton.addEventListener('click', () => {
+    const currentlyOff = isMusicMuted() || musicState().volume === 0;
+    if (currentlyOff) {
+      if (musicState().volume === 0) setMusicVolume(0.5);
+      setMusicMuted(false);
+    } else {
+      setMusicMuted(true);
+    }
+    syncBgmButton();
+  });
+  onMusicChange(syncBgmButton);
+  syncBgmButton();
+}

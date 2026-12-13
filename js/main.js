@@ -8,7 +8,8 @@ import { run as runArchivalBridge } from './mechanics/archivalBridge.js';
 import { run as runSanctuaryMap } from './mechanics/sanctuaryMap.js';
 import { run as runArchiveQuiz, checkQuestions, reviewQuestions } from './mechanics/archiveQuiz.js';
 import { Overworld } from './overworld/world.js';
-import { playMusic, stopMusic, setMusicVolume } from './audio/music.js';
+import { playMusic, setMusicVolume } from './audio/music.js';
+import { playSfx, setSfxVolume } from './audio/sfx.js';
 
 const ERA_LABELS = {
   prologue: 'Prologue',
@@ -262,7 +263,16 @@ async function playQueue() {
   while (queue.length) {
     const entry = queue[0];
     await world.present(entry);
-    if (entry.dossier) world.toast(`New dossier: ${dossiers.get(entry.dossier)?.title ?? entry.dossier}`);
+    // playQueue():
+    if (entry.dossier) {
+      playSfx('popup');
+      world.toast(`New dossier: ${dossiers.get(entry.dossier)?.title ?? entry.dossier}`);
+    }
+    // unlock():
+    if (!exploring()) {
+      playSfx('popup');
+      setStatus(`New dossier: ${dossiers.get(id)?.title ?? id}`);
+    }
     queue.shift();
   }
 }
@@ -411,13 +421,17 @@ function setEra(era) {
   ui.eraLabel.textContent = ERA_LABELS[era] ?? era;
   ui.story.dataset.era = era;
   world?.setEra(era);
+  if (!ui.storyScreen.hidden) playMusic(era);
 }
 
 /** @returns {boolean} true if the dossier was newly unlocked */
 function unlock(id) {
   if (!State.unlockDossier(id)) return false;
   // In Explore mode the overworld announces it when the line is shown.
-  if (!exploring()) setStatus(`New dossier: ${dossiers.get(id)?.title ?? id}`);
+  if (!exploring()) {
+    playSfx('popup');
+    setStatus(`New dossier: ${dossiers.get(id)?.title ?? id}`);
+  }
   return true;
 }
 
@@ -452,7 +466,7 @@ function showStory() {
   ui.storyScreen.dataset.mode = playMode;
   ui.titleScreen.hidden = true;
   ui.storyScreen.hidden = false;
-  stopMusic(); // title music only, for now
+  playMusic(State.game.era || 'prologue');
   if (exploring()) {
     world.setEra(State.game.era);
     world.start(State.game.overworld);
@@ -593,6 +607,7 @@ function applySettings(s) {
   world?.setReduceMotion(s.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches);
   world?.setDialogueSound(s.dialogueSound !== false);
   setMusicVolume(s.musicVolume ?? State.DEFAULT_SETTINGS.musicVolume);
+  setSfxVolume(s.musicVolume ?? State.DEFAULT_SETTINGS.musicVolume);
 }
 
 function openSettings() {
