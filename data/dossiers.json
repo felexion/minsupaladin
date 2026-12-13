@@ -17,7 +17,7 @@
       "verified": false,
       "summary": "Philippine Commission act that organized the Moro Province, governed by appointed American officials and a legislative council.",
       "sources": [
-        { "citation": "Philippine Commission, Act No. 787 (1903)", "note": "Verify full text and enactment date." }
+        { "citation": "Philippine Commission, Act No. 787 (1903)", "note": "Verify full text and enactment date. Verify which taxes were levied (for example, the cedula and road taxes) and how communities responded." }
       ],
       "clauses": [
         {
@@ -42,7 +42,7 @@
           "id": "c4",
           "text": "Paraphrase: Allows provincial authorities to raise revenue through taxes and fees.",
           "category": "obligation",
-          "note": "Verify which taxes were levied (for example, the cedula and road taxes) and how communities responded."
+          "note": "The people who paid these taxes had no say in setting them."
         }
       ],
       "questions": [
@@ -122,7 +122,7 @@
           "explain": "Act No. 926 was about public land: how it was classified, sold, leased, homesteaded, and claimed. Appointing the governor came from Act No. 787."
         }
       ],
-      "links": ["ca_141_1936", "ca_441_1939"]
+      "links": ["ca_141_1936"]
     },
     {
       "id": "ca_141_1936",
@@ -131,7 +131,7 @@
       "year": 1936,
       "type": "decree",
       "verified": false,
-      "summary": "Commonwealth-era public land law that replaced and built on the 1903 framework for classifying and disposing of public land.",
+      "summary": "Commonwealth-era public land law that amended and compiled the earlier public land laws. It continued the 1903 framework indirectly: Act No. 2874 had already replaced Act No. 926 in 1919.",
       "sources": [
         { "citation": "Commonwealth Act No. 141 (1936)", "note": "Verify relationship to Act No. 926 and later amendments." }
       ],
@@ -141,12 +141,12 @@
           "stage": "review",
           "prompt": "How did Commonwealth Act No. 141 relate to the 1903 land rules?",
           "options": [
-            { "id": "a", "text": "It replaced them and built on the same framework" },
+            { "id": "a", "text": "It continued them indirectly, through the 1919 law that had replaced them" },
             { "id": "b", "text": "It returned all public land to the communities" },
             { "id": "c", "text": "It had nothing to do with land" }
           ],
           "answer": "a",
-          "explain": "The 1936 law replaced the 1903 framework for classifying and disposing of public land, and built on it."
+          "explain": "Act No. 2874 replaced Act No. 926 in 1919. The 1936 law amended and compiled the public land laws, so it carried the 1903 framework forward indirectly."
         }
       ],
       "links": ["act_926_1903"]
@@ -158,7 +158,7 @@
       "year": 1939,
       "type": "decree",
       "verified": false,
-      "summary": "Created a government agency to organize settlement in Mindanao, including the Koronadal and Allah valleys in Cotabato.",
+      "summary": "Created the National Land Settlement Administration to organize settlement in Mindanao. The act names no settlement areas; separate proclamations reserved land in Cotabato, such as the Koronadal Plains in 1939.",
       "sources": [
         { "citation": "Commonwealth Act No. 441 (1939)", "note": "Verify settlement areas and dates." }
       ],
@@ -173,10 +173,10 @@
             { "id": "c", "text": "A school system for Cotabato" }
           ],
           "answer": "b",
-          "explain": "The act created an agency to organize settlement in Mindanao, including the Koronadal and Allah valleys in Cotabato."
+          "explain": "The act created the National Land Settlement Administration to organize settlement in Mindanao. Separate proclamations named the areas to be settled."
         }
       ],
-      "links": ["act_926_1903", "ca_141_1936"]
+      "links": ["ca_141_1936"]
     },
     {
       "id": "jones_law_1916",
@@ -333,7 +333,7 @@
       "verified": false,
       "summary": "A hand-drawn map shows where families went to wait out the occupation. Choose where this family will shelter.",
       "sources": [
-        { "citation": "Placeholder: to be based on oral histories collected with community consent.", "note": "Do not publish specific family locations without consent." }
+        { "citation": "Illustrative map made for this game. It does not show any real family's location.", "note": "Do not publish specific family locations without consent." }
       ],
       "sites": [
         {

@@ -90,6 +90,10 @@ export function createGameState() {
     pendingMechanic: null,
     /** Recent story lines, so a loaded game can show where the player left off. */
     transcript: [],
+    /** Explore mode: where the player stands; set by the overworld. Reset so a new game starts fresh. */
+    overworld: null,
+    /** Explore mode: story lines not yet shown on the map. */
+    overworldQueue: [],
     startedAt: new Date().toISOString(),
   };
 }

@@ -64,7 +64,7 @@ const RIVER_1899 = {
   labels: { elders: 'the elders', traders: 'the traders', house: 'the house', boat: 'the boat', river: 'the river', hills: 'the trail to the hills', goods: 'the goods' },
   visit: { target: 'traders', hint: 'Walk to the traders at the landing.' },
   examine: {
-    traders: { speaker: 'Trader', text: 'Boats from the coast say the Spanish garrisons are leaving. New soldiers are coming, with a different flag.' },
+    traders: { text: 'Traders unload their boats at the landing. Everyone is talking about the news from the coast.' },
     elders: { text: 'The elders talk quietly in the shade. They are in no hurry to decide anything.' },
     house: { text: `A house by the river.` },
     boat: { text: 'A trading boat. Forest goods go down the river. Salt, cloth, and news come back up.' },
@@ -166,8 +166,9 @@ const SCHOOL_1923 = {
 // the forest. The leader, the movement and the witness are not named or shown.
 const SCHOOL_1920 = {
   id: 'school_1920',
-  headings: ['1920 — The village school'],
-  description: 'Memory scene: a new village school in 1920. The school official waits, a policeman stands nearby, and most of the benches are empty.',
+  // Id kept as school_1920 so saves made inside the scene still load. Dated 1926 to match Rodil's 1926-1927 account.
+  headings: ['1926 — The village school'],
+  description: 'Memory scene: a new village school in 1926. The school official waits, a policeman stands nearby, and most of the benches are empty.',
   rows: SCHOOL_ROWS,
   start: { x: 2, y: 6, dir: 'right' },
   entities: [

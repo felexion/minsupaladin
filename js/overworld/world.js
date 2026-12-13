@@ -46,6 +46,7 @@ const STEP_MS = 170; // time to walk one tile
 const TURN_GRACE_MS = 90; // a quick tap turns in place instead of stepping
 const TYPE_MS = 22; // typewriter speed per character
 const FADE_MS = 260; // fade to and from a memory scene
+const CHOICE_GUARD_MS = 500; // keyboard picks this soon after a choice menu opens are ignored (mashed Enter)
 const ARCHIVE_LABEL = 'The community archive, seen from above. Use the arrow keys to walk and Space to talk, or use the Go there buttons.';
 const CONTROLS_LABEL = 'Use the arrow keys to walk and Space to talk, or use the Go there buttons.';
 
@@ -130,6 +131,8 @@ export class Overworld {
 
   /** Shows the overworld and places the player. Drops any unfinished prompt from a previous game. */
   start(saved) {
+    this.#gen += 1; // map switches still running from before this start are dropped (m16)
+    this.lastSaid = null; // the menu prompt; not carried over from the last game
     this.#loadMap((saved?.map && sceneById(saved.map)) || ARCHIVE);
     this.fade = 0;
     const ok = saved && Number.isInteger(saved.x) && Number.isInteger(saved.y) && this.#walkable(saved.x, saved.y);
@@ -199,7 +202,10 @@ export class Overworld {
    * entries, reached the target.
    */
   async present(entry) {
-    if (entry.kind === 'divider') return;
+    if (entry.kind === 'divider') {
+      if (!entry.text) return;
+      entry = { ...entry, kind: 'note' }; // a transition line, read like a note
+    }
     let visit = null;
     if (entry.kind === 'heading') {
       const scene = sceneForHeading(entry.text);
@@ -251,7 +257,7 @@ export class Overworld {
       const names = [...byTarget.keys()].map((t) => this.#label(t));
       const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : names[0];
       this.#setHint({
-        text: `Talk to ${list} to choose.`,
+        text: `Go to ${list} to choose.`,
         goals: [...byTarget.keys()].map((target) => ({ label: `Go to ${this.#label(target)}`, target })),
       });
       this.root.focus({ preventScroll: true });
@@ -329,11 +335,13 @@ export class Overworld {
 
   /** Fades out, swaps the map, fades in. Instant with Reduce motion. */
   async #switchMap(map) {
+    const gen = this.#gen;
     this.gate = null;
     this.worldChoices = null;
     this.#setHint(null);
     const animate = this.active && !this.reduceMotion && !document.hidden;
     if (animate) await this.#fadeTo(1);
+    if (gen !== this.#gen) return; // the game was quit or restarted during the fade
     this.#loadMap(map);
     if (animate) await this.#fadeTo(0);
     else this.fade = 0;
@@ -393,21 +401,28 @@ export class Overworld {
 
     const pad = el('div', 'ow__pad');
     pad.setAttribute('aria-hidden', 'true'); // touch convenience; keyboard and Go there buttons cover the same actions
-    for (const dir of ['up', 'left', 'right', 'down']) {
-      const b = el('button', `ow__pad-btn ow__pad-btn--${dir}`, { type: 'button', tabIndex: -1, textContent: { up: '▲', down: '▼', left: '◀', right: '▶' }[dir] });
-      const press = (e) => { e.preventDefault(); playSfx('click'); this.#press(dir); };
-      const release = () => this.#release(dir);
-      b.addEventListener('pointerdown', press);
-      b.addEventListener('pointerup', release);
-      b.addEventListener('pointerleave', release);
-      b.addEventListener('pointercancel', release);
-      pad.append(b);
-    }
+    pad.append(this.#buildDpad());
     const act = el('button', 'ow__pad-btn ow__pad-btn--a', { type: 'button', tabIndex: -1, textContent: 'A' });
-    act.addEventListener('pointerdown', (e) => { e.preventDefault(); playSfx('click'); this.#action(); });
+    act.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      playSfx('click');
+      // In a choice menu, A picks the selected option (the D-pad moves the selection).
+      if (this.box.mode === 'menu') {
+        const { menu } = this.ui;
+        (menu.contains(document.activeElement) ? document.activeElement : menu.querySelector('button'))?.click();
+      } else {
+        this.#action();
+      }
+    });
     pad.append(act);
 
-    root.append(frame, hint, box, pad);
+    // The window and the controls share the area under the scene. On phones
+    // held upright css/overworld.css lays this area out on its own (the
+    // controls get a row of their own when it is tall enough); elsewhere it is
+    // `display: contents`, so its children are cells of the .ow grid.
+    const bottom = el('div', 'ow__bottom');
+    bottom.append(hint, box, pad);
+    root.append(frame, bottom);
     this.canvas = canvas;
     root.style.setProperty('--ow-view-w', String(VIEW_W)); // the view's shape, for css/overworld.css
     root.dataset.view = 'room'; // or 'half' on upright phones (#fitView)
@@ -422,6 +437,56 @@ export class Overworld {
     next.addEventListener('click', () => this.#action());
     box.addEventListener('click', (e) => { if (e.target === box || e.target === text) this.#action(); });
     canvas.addEventListener('click', (e) => this.#clickMap(e));
+  }
+
+  /**
+   * The touch D-pad: one cross that follows the thumb. The direction comes
+   * from where the finger is on the cross, so sliding from ▲ to ▶ turns
+   * without lifting, like a real D-pad. The middle keeps the current
+   * direction. In a choice menu it moves the selection instead of walking.
+   */
+  #buildDpad() {
+    const dpad = el('div', 'ow__dpad');
+    for (const dir of ['up', 'left', 'right', 'down']) dpad.append(el('span', `ow__pad-btn ow__pad-btn--${dir}`));
+    dpad.append(el('span', 'ow__dpad-hub'));
+
+    let pointer = null; // the finger steering the pad
+    let held = null;
+    const steer = (dir) => {
+      if (dir === held) return;
+      if (held) this.#release(held);
+      held = dir;
+      dpad.dataset.dir = dir ?? '';
+      if (!dir) return;
+      playSfx('click');
+      if (this.box.mode === 'menu') this.#menuStep(dir === 'up' || dir === 'left' ? -1 : 1);
+      else this.#press(dir);
+    };
+    const dirAt = (e) => {
+      const r = dpad.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      if (Math.hypot(dx, dy) < r.width * 0.12) return held;
+      if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'right' : 'left';
+      return dy > 0 ? 'down' : 'up';
+    };
+    const end = (e) => {
+      if (e.pointerId !== pointer) return;
+      pointer = null;
+      steer(null);
+    };
+    dpad.addEventListener('pointerdown', (e) => {
+      if (pointer !== null) return;
+      e.preventDefault();
+      pointer = e.pointerId;
+      dpad.setPointerCapture(e.pointerId);
+      steer(dirAt(e));
+    });
+    dpad.addEventListener('pointermove', (e) => { if (e.pointerId === pointer) steer(dirAt(e)); });
+    dpad.addEventListener('pointerup', end);
+    dpad.addEventListener('pointercancel', end);
+    dpad.addEventListener('lostpointercapture', end);
+    return dpad;
   }
 
   #buildTargets() {
@@ -493,16 +558,22 @@ export class Overworld {
     ui.text.textContent = prompt?.text ?? '';
     return new Promise((resolve) => {
       this.box.mode = 'menu';
+      const shownAt = performance.now();
+      let picked = false;
       ui.menu.replaceChildren(...options.map((opt) => {
         const li = el('li');
         const b = el('button', 'ow-box__choice', { type: 'button', textContent: opt.text });
-        b.addEventListener('click', () => {
+        b.addEventListener('keydown', (e) => { if (e.repeat) e.preventDefault(); });
+        b.addEventListener('click', (e) => {
+          // Mashed or held Enter/Space (detail 0) right after the menu opens doesn't pick.
+          if (picked || (e.detail === 0 && performance.now() - shownAt < CHOICE_GUARD_MS)) return;
+          picked = true;
           ui.menu.hidden = true;
           ui.menu.replaceChildren();
           this.box.mode = 'idle';
           this.#showHintInBox();
           resolve(opt.value);
-        }, { once: true });
+        });
         li.append(b);
         return li;
       }));
@@ -568,10 +639,7 @@ export class Overworld {
       if (inMenu) {
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 's' || e.key === 'w') {
           e.preventDefault();
-          const buttons = [...this.ui.menu.querySelectorAll('button')];
-          const i = buttons.indexOf(document.activeElement);
-          const step = e.key === 'ArrowDown' || e.key === 's' ? 1 : -1;
-          buttons[(i + step + buttons.length) % buttons.length]?.focus();
+          this.#menuStep(e.key === 'ArrowDown' || e.key === 's' ? 1 : -1);
         }
         return; // Enter / Space click the focused choice natively.
       }
@@ -592,6 +660,14 @@ export class Overworld {
       if (dir) this.#release(dir);
     });
     window.addEventListener('blur', () => { this.held = []; });
+  }
+
+  /** Moves the selection in the choice menu one option up (-1) or down (1). */
+  #menuStep(step) {
+    const buttons = [...this.ui.menu.querySelectorAll('button')];
+    if (!buttons.length) return;
+    const i = buttons.indexOf(document.activeElement);
+    buttons[i < 0 ? 0 : (i + step + buttons.length) % buttons.length].focus();
   }
 
   #press(dir) {
@@ -749,14 +825,21 @@ export class Overworld {
 
   /* ---------- Simulation ---------- */
 
+  /** Bumped by start(), so a fade begun in the last game can't change the new one's map. */
+  #gen = 0;
+
   #frame = (now) => {
     if (!this.active) return;
     const dt = Math.min(now - this.last, 100);
     this.last = now;
-    this.time += dt;
-    this.#update(now, dt);
+    // A dialog (pause menu, dossiers, settings, a mechanic) pauses the world: no walking, no arrivals.
+    const paused = document.querySelector('dialog[open]') !== null;
+    if (!paused) {
+      this.time += dt;
+      this.#update(now, dt);
+    }
     const [px, py] = this.#pixelPos(this.player);
-    if (this.map === ARCHIVE) this.fx.update(dt, this.time, { x: px + TILE / 2, y: py + TILE / 2, tx: this.player.x, ty: this.player.y, steps: this.player.steps }, this.reduceMotion);
+    if (this.map === ARCHIVE && !paused) this.fx.update(dt, this.time, { x: px + TILE / 2, y: py + TILE / 2, tx: this.player.x, ty: this.player.y, steps: this.player.steps }, this.reduceMotion);
     this.#draw();
     requestAnimationFrame(this.#frame);
   };

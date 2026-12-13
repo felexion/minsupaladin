@@ -176,7 +176,7 @@ News comes up the river and down from the hills: the occupation is ending. Peopl
 }
 Emergency money. Printed for the resistance during the war. # speaker: {lens == "moro": Norhaya|Ramil}
 It came in by submarine, with other supplies. The guerrillas paid for what they needed with it. # speaker: {lens == "moro": Norhaya|Ramil}
-Draft archive object. Guerrilla forces in Mindanao received emergency paper money by submarine. Which notes were used in Cotabato still needs a source. # note
+Guerrilla forces in Mindanao received emergency paper money by submarine. The archive does not yet record which notes were used in Cotabato. # note
 * Why would someone keep this? # speaker: {player_name}
     ~ understanding += 1
     {lens == "moro": Norhaya|Ramil} turns the note over.

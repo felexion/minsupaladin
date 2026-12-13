@@ -2,7 +2,7 @@
  * Handheld-RPG layout, the same on every screen: the scene on top and one
  * fixed-height dialogue window at the bottom. Both keep the same size for the
  * whole story. (On phones held upright world.js also shows half the room at a
- * time, data-view="half"; see .ow__canvas.)
+ * time, data-view="half"; see .ow__canvas and "Touch screens held upright".)
  * Only token values from tokens.css, so dark mode and Text size keep working.
  */
 
@@ -29,6 +29,10 @@
 body:has(#screen-story[data-mode="explore"]:not([hidden])) {
   height: 100dvh;
   overflow: hidden;
+}
+/* No pull-to-refresh or bounce: a swipe down on the scene must not reload the game. */
+html:has(#screen-story[data-mode="explore"]:not([hidden])) {
+  overscroll-behavior: none;
 }
 body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-main {
   grid-row: 1; /* placed explicitly: the status line shares this row */
@@ -84,7 +88,9 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
   /* Fits the story's longest dialogue (measured on a 360 px phone) and scales
    * with Text size, but never takes more than 57% of the height. */
   --ow-panel: min(calc(18rem * var(--text-scale)), 57cqh);
-  --ow-pad-btn: 2.75rem;
+  --ow-pad-btn: 2.75rem; /* one arm of the D-pad (the cross is 3 × 3 of these) */
+  --ow-a-size: 3.25rem; /* the round A button */
+  --ow-hud: calc(var(--icon-btn-size) + var(--space-2)); /* the ☰ and music buttons' strip */
   flex: 1;
   min-height: 0;
   display: grid;
@@ -92,6 +98,15 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
   grid-template-rows: minmax(0, 1fr) calc(var(--ow-panel) + var(--ow-edge));
   background: var(--ow-ink);
   outline: none;
+  /* Quick taps continue the dialogue: no double-tap zoom, no grey tap flash. */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* The window, the goal buttons and the touch controls (world.js). Only phones
+ * and tablets held upright give this area a layout of its own (below);
+ * elsewhere its children are cells of the .ow grid. */
+.ow__bottom {
+  display: contents;
 }
 .ow[data-era="american"] { --ow-era: var(--era-american-on-paper); }
 .ow[data-era="bridge"]   { --ow-era: var(--era-bridge-on-paper); }
@@ -126,8 +141,9 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
 }
 /* Phones held upright show half the room at a time (data-view="half", set by
  * world.js #fitView). The room sits right on top of the dialogue window, so
- * the two read as one unit; any spare height collects above, behind the area
- * banner and the ☰ button, instead of splitting into two dark bands. */
+ * the two read as one unit. On touch screens the scene's row is only as tall
+ * as the room plus the strip for the ☰ button (see "Touch screens held
+ * upright"), so there is no dark band above it. */
 .ow[data-view="half"] .ow__frame {
   align-items: end;
 }
@@ -162,23 +178,27 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
   animation: ow-drop var(--duration-base) var(--ease) both;
   pointer-events: none;
 }
+/* Both signs keep clear of the fixed music and ☰ buttons in the top-right
+ * corner (css/layout.css .hud-bar): two buttons, the gap between them and
+ * their margin, plus a gap before the sign. */
+.ow__frame {
+  --ow-hud-clear: calc(2 * var(--icon-btn-size) + 3 * var(--space-2));
+}
 .ow__banner {
   left: var(--ow-edge);
-  max-width: calc(100% - 2 * var(--ow-edge) - var(--tap-target) - var(--space-2));
+  max-width: calc(100% - var(--ow-edge) - var(--ow-hud-clear));
 }
-/* The toast keeps clear of the fixed ☰ menu button in the top-right corner. */
 .ow__toast {
-  --ow-menu-gap: calc(var(--tap-target) + var(--space-2));
-  right: max(var(--ow-edge), calc(var(--space-2) + var(--ow-menu-gap)));
-  max-width: min(24rem, calc(100% - 2 * var(--ow-edge) - var(--ow-menu-gap)));
+  right: var(--ow-hud-clear);
+  max-width: min(24rem, calc(100% - var(--ow-edge) - var(--ow-hud-clear)));
   background: var(--ow-gold);
 }
 
 /* A scene heading and its memory-scene notice can appear together. Keep each
- * sign to one half of the frame so long labels wrap instead of overlapping. */
+ * sign to one half of the space so long labels wrap instead of overlapping. */
 .ow__frame:has(> .ow__banner:not([hidden])):has(> .ow__toast:not([hidden])) > .ow__banner,
 .ow__frame:has(> .ow__banner:not([hidden])):has(> .ow__toast:not([hidden])) > .ow__toast {
-  max-width: calc((100% - 3 * var(--ow-edge) - var(--tap-target) - var(--space-2)) / 2);
+  max-width: calc((100% - 2 * var(--ow-edge) - var(--ow-hud-clear)) / 2);
 }
 
 @keyframes ow-drop {
@@ -381,17 +401,51 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
 
 /* While walking, the window keeps room at the bottom for the goal buttons
  * (and the pad, below), so the goal text never runs under them. */
-.ow > .ow-box[data-kind="hint"] {
+.ow .ow-box[data-kind="hint"] {
   padding-bottom: calc(var(--tap-target) + var(--ow-inset) + var(--space-2));
 }
 /* While talking, the walking controls are hidden (they would do nothing). */
-.ow:has(> .ow-box:not([data-kind="hint"])) > .ow__hint {
+.ow:has(.ow-box:not([data-kind="hint"])) .ow__hint {
   display: none;
 }
 
+/* Touch screens: the choices look like buttons (there is no hover to show
+ * it), and the selected one (focused; the menu opens with the first selected)
+ * is inverted with the gold cursor, so the D-pad and A can pick one too. */
+@media (pointer: coarse) {
+  /* The ▼ needs no touch-sized row: tapping anywhere in the window, or A,
+   * continues too. That leaves long lines a little more room. */
+  .ow-box__next {
+    min-height: 0;
+    line-height: 1;
+  }
+  .ow-box__menu {
+    gap: var(--space-1);
+    padding-top: var(--space-2);
+  }
+  .ow-box__choice {
+    border: 2px solid #c9b994;
+    background: #fffdf6;
+  }
+  .ow-box__choice:focus,
+  .ow-box__choice:active {
+    border-color: var(--ow-ink);
+    background: var(--ow-ink);
+    color: var(--ow-paper);
+    outline: none;
+  }
+  .ow-box__choice:focus::before,
+  .ow-box__choice:active::before {
+    visibility: visible;
+  }
+}
+
 /* ---------- Touch controls: only on touch screens ----------
- * Upright: inside the bottom window while walking. Sideways: on both sides of
- * the scene, like a handheld console (see the end of the file). */
+ * A D-pad (one cross that follows the thumb, world.js #buildDpad) and an A
+ * button that talks, continues and picks the selected choice. Upright: in a
+ * row of their own under the window when the screen is tall enough, otherwise
+ * inside the window while walking ("Touch screens held upright", below).
+ * Sideways: on both sides of the scene, like a handheld console. */
 .ow__pad {
   display: none;
 }
@@ -404,40 +458,150 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
     width: var(--ow-box-w);
     margin-bottom: var(--ow-edge);
     z-index: 3;
-    display: grid;
-    grid-template-columns: repeat(3, var(--ow-pad-btn)) 1fr calc(var(--ow-pad-btn) * 1.2);
-    grid-template-rows: repeat(3, var(--ow-pad-btn));
-    grid-template-areas:
-      ".    up   .     . ."
-      "left .    right . a"
-      ".    down .     . .";
-    gap: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
     padding: 0 var(--ow-inset) var(--ow-inset);
-    pointer-events: none; /* taps between the buttons reach the window */
+    pointer-events: none; /* taps between the controls reach the window */
     user-select: none;
     -webkit-user-select: none;
-    touch-action: none;
+    -webkit-touch-callout: none;
   }
-  .ow__pad-btn {
+  .ow__dpad,
+  .ow__pad-btn--a {
     pointer-events: auto;
+    touch-action: none; /* a held thumb never scrolls or zooms the page */
   }
 }
+/* The cross: four arms around a hub. The arms' inner edges have no border, so
+ * the cross has one ink outline and one hard shadow. The whole cross is one
+ * touch target; the pressed arm turns gold. */
+.ow__dpad {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, var(--ow-pad-btn));
+  grid-template-rows: repeat(3, var(--ow-pad-btn));
+  grid-template-areas:
+    ".    up   .    "
+    "left hub  right"
+    ".    down .    ";
+  filter: drop-shadow(3px 3px 0 rgb(0 0 0 / 0.5));
+  cursor: pointer;
+}
+.ow__dpad > * {
+  display: grid;
+  place-items: center;
+  background: var(--ow-paper);
+  color: var(--ow-ink);
+}
+.ow__dpad .ow__pad-btn {
+  border: 3px solid var(--ow-ink);
+}
+.ow__dpad .ow__pad-btn--up    { grid-area: up;    border-bottom: 0; }
+.ow__dpad .ow__pad-btn--down  { grid-area: down;  border-top: 0; }
+.ow__dpad .ow__pad-btn--left  { grid-area: left;  border-right: 0; }
+.ow__dpad .ow__pad-btn--right { grid-area: right; border-left: 0; }
+.ow__dpad-hub { grid-area: hub; }
+/* Arrows: a triangle pointing up, turned for each arm. */
+.ow__dpad .ow__pad-btn::before {
+  content: "";
+  width: 14px;
+  height: 8px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.ow__dpad .ow__pad-btn--down::before  { rotate: 180deg; }
+.ow__dpad .ow__pad-btn--left::before  { rotate: -90deg; }
+.ow__dpad .ow__pad-btn--right::before { rotate: 90deg; }
+.ow__dpad-hub::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #e3d7b8;
+}
+.ow__dpad[data-dir="up"] .ow__pad-btn--up,
+.ow__dpad[data-dir="down"] .ow__pad-btn--down,
+.ow__dpad[data-dir="left"] .ow__pad-btn--left,
+.ow__dpad[data-dir="right"] .ow__pad-btn--right {
+  background: var(--ow-gold);
+}
+.ow__pad-btn--a {
+  flex: none;
+  width: var(--ow-a-size);
+  height: var(--ow-a-size);
+  padding: 0;
+  border: 3px solid var(--ow-ink);
+  border-radius: 50%;
+  background: #c4402c;
+  color: #fff;
+  font: var(--font-size-display-md) / 1 var(--font-display);
+  box-shadow: 3px 3px 0 0 rgb(0 0 0 / 0.5);
+  cursor: pointer;
+}
+.ow__pad-btn--a:active {
+  translate: 2px 2px;
+  box-shadow: none;
+}
+
+/* ---------- Touch screens held upright ----------
+ * The scene at the top and the bottom area (.ow__bottom) under it, with no
+ * dark band anywhere:
+ * - The scene's row is as tall as the room drawn at the full width, plus a
+ *   strip for the ☰ and music buttons (--ow-hud). Only when the screen is too
+ *   short for that and a full window (--ow-panel) does the scene give up the
+ *   strip, then shrink. Everything under it is the bottom area.
+ * - A bottom area tall enough for the window and the controls (tall phones,
+ *   full screen, tablets): the controls get a row of their own under the
+ *   window, always in the same place, like a handheld console. A continues
+ *   the dialogue, and in a menu the D-pad moves the selection.
+ * - Otherwise (most phones in a browser, with its toolbars): the window fills
+ *   the area. While walking the controls sit inside it under the goal text;
+ *   while someone talks they make way for the dialogue, as the player can't
+ *   walk then. */
 @media (pointer: coarse) and (orientation: portrait) {
-  .ow:has(> .ow-box:not([data-kind="hint"])) > .ow__pad {
+  .ow[data-view="half"] {
+    grid-template-rows:
+      min(
+        calc(100cqw * 176 / var(--ow-view-w) + var(--ow-hud)),
+        calc(100cqh - var(--ow-panel) - var(--ow-edge))
+      )
+      minmax(0, 1fr);
+  }
+  .ow__bottom {
+    grid-row: 2;
+    grid-column: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    container: ow-bottom / size;
+    /* 1em = 1rem × Text size, for the @container query below. */
+    font-size: calc(1rem * var(--text-scale));
+  }
+  .ow__bottom > * {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .ow-box {
+    height: auto; /* the whole area, less its bottom margin */
+  }
+  .ow:has(.ow-box:not([data-kind="hint"])) .ow__pad {
     display: none;
   }
-  .ow > .ow-box[data-kind="hint"] {
-    padding-bottom: calc(3 * var(--ow-pad-btn) + 4px + var(--ow-inset) + var(--space-2));
+  .ow .ow-box[data-kind="hint"] {
+    padding-bottom: calc(3 * var(--ow-pad-btn) + var(--ow-inset) + var(--space-2));
   }
-  /* Goal buttons in the pad's middle gap (left: three arrow columns; right: A). */
+  /* Goal buttons between the D-pad and A. */
   .ow__hint {
-    height: calc(3 * var(--ow-pad-btn) + 4px + var(--ow-inset));
+    height: calc(3 * var(--ow-pad-btn) + var(--ow-inset));
     justify-content: center;
     padding:
       0
-      calc(var(--ow-inset) + var(--ow-pad-btn) * 1.2 + var(--space-3))
+      calc(var(--ow-inset) + var(--ow-a-size) + var(--space-3))
       var(--ow-inset)
-      calc(var(--ow-inset) + var(--ow-pad-btn) * 3 + 4px + var(--space-3));
+      calc(var(--ow-inset) + 3 * var(--ow-pad-btn) + var(--space-3));
   }
   .ow__hint-goals {
     flex-direction: column;
@@ -449,35 +613,61 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
     line-height: 1.1;
     letter-spacing: 0;
   }
-}
-.ow__pad-btn {
-  border: 3px solid var(--ow-ink);
-  border-radius: 0;
-  background: var(--ow-paper);
-  color: var(--ow-ink);
-  font: 700 var(--font-size-sm) / 1 var(--font-ui);
-  box-shadow: 3px 3px 0 0 rgb(0 0 0 / 0.5);
-}
-.ow__pad-btn:active { background: #efe6cf; translate: 2px 2px; box-shadow: none; }
-.ow__pad-btn--up { grid-area: up; }
-.ow__pad-btn--down { grid-area: down; }
-.ow__pad-btn--left { grid-area: left; }
-.ow__pad-btn--right { grid-area: right; }
-.ow__pad-btn--a {
-  grid-area: a;
-  align-self: center;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #c4402c;
-  color: #fff;
-}
 
-/* Short screens: keep the pad's touch targets at the 44px minimum. */
-@media (max-height: 44rem) {
-  .ow {
-    --ow-pad-btn: 2.75rem;
+  /* The controls' own row: room for the window at its full height
+   * (18rem × Text size), the D-pad and a margin. */
+  @container ow-bottom (min-height: calc(18em + 3 * 2.75rem + 1rem)) {
+    .ow__bottom > * {
+      /* The window: at least its full height; then any height the controls
+       * don't need, up to 20rem, so long lines have more room. The rest is
+       * the controls' row. */
+      --ow-deck-box: clamp(
+        calc(18rem * var(--text-scale)),
+        calc(100cqh - 3 * var(--ow-pad-btn) - var(--space-4)),
+        calc(20rem * var(--text-scale))
+      );
+    }
+    .ow-box {
+      align-self: start;
+      height: var(--ow-deck-box);
+      margin-bottom: 0;
+    }
+    .ow .ow-box[data-kind="hint"] {
+      padding-bottom: var(--space-5);
+    }
+    .ow__pad,
+    .ow:has(.ow-box:not([data-kind="hint"])) .ow__pad {
+      display: flex;
+    }
+    /* The controls (and the goal buttons between them) sit in the middle of
+     * the row under the window. */
+    .ow__pad,
+    .ow__hint {
+      height: calc(100cqh - var(--ow-deck-box));
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
   }
 }
+/* Tablets held upright keep the whole room (world.js), at the top in the same
+ * layout, with larger controls. */
+@media (pointer: coarse) and (orientation: portrait) and (min-width: 36rem) {
+  .ow {
+    --ow-pad-btn: 3.25rem;
+    --ow-a-size: 3.75rem;
+    grid-template-rows:
+      min(
+        calc(100cqw * 176 / var(--ow-view-w) + var(--ow-hud)),
+        calc(100cqh - var(--ow-panel) - var(--ow-edge))
+      )
+      minmax(0, 1fr);
+  }
+  .ow__frame {
+    align-items: end;
+  }
+}
+
+/* Short screens (phones held sideways): a tighter window. */
 @media (max-height: 30rem) {
   .ow {
     --ow-edge: var(--space-2);
@@ -491,18 +681,24 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
   }
 }
 
-/* Touch screens held sideways: the pad sits beside the scene (arrows on the
+/* Touch screens held sideways: the pad sits beside the scene (D-pad on the
  * left, A on the right) and stays visible, so it doesn't take window space.
- * The scene gets equal side margins so it is never covered. */
+ * The scene gets equal side margins so it is never covered. The whole cross
+ * is one touch target, so its arms can be a little smaller here, which leaves
+ * the room its full width even on small phones. */
 @media (pointer: coarse) and (orientation: landscape) {
   .ow {
-    --ow-pad-side: calc(var(--ow-edge) + 3 * var(--ow-pad-btn) + 4px + var(--space-3));
+    --ow-pad-btn: 2.5rem;
+    --ow-pad-side: calc(var(--ow-edge) + 3 * var(--ow-pad-btn) + var(--space-3));
     /* Sideways, the window is about twice as wide as on an upright phone, so
      * the longest line needs about half the rows: a shorter window leaves the
-     * scene more of the little height there is. Measured at 740 × 360: the
-     * story's longest line and a two-line prompt over four choices (in two
-     * columns, below) both fit without scrolling. */
-    --ow-panel: min(calc(18rem * var(--text-scale)), 50cqh);
+     * scene more of the little height there is. It never takes so much that
+     * the room is drawn smaller than 1× (176 art pixels tall), which would
+     * drop rows of pixels, unless that leaves it under 40% of the height. */
+    --ow-panel: max(
+      40cqh,
+      min(calc(18rem * var(--text-scale)), 50cqh, calc(100cqh - 176px - 2 * var(--ow-edge)))
+    );
   }
   /* Choices in two columns: the window is wide but short. */
   .ow-box__menu {
@@ -515,18 +711,14 @@ body:has(#screen-story[data-mode="explore"]:not([hidden])) .app-footer {
   }
   .ow__pad {
     grid-row: 1;
-    align-self: center;
+    align-self: stretch;
     width: 100%;
     margin: 0;
-    padding: 0 var(--ow-edge);
-    /* A on the bottom row, clear of the ☰ button in the top-right corner. */
-    grid-template-areas:
-      ".    up   .     . ."
-      "left .    right . ."
-      ".    down .     . a";
+    padding: var(--ow-edge);
   }
+  /* A at the bottom, clear of the ☰ button in the top-right corner. */
   .ow__pad-btn--a {
-    align-self: end;
+    align-self: flex-end;
   }
 }
 

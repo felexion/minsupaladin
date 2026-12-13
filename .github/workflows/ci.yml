@@ -39,7 +39,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           mkdir -p .ci-check
-          for f in js/*.js js/mechanics/*.js; do
+          for f in js/*.js js/mechanics/*.js js/overworld/*.js js/audio/*.js; do
             out=".ci-check/$(echo "$f" | tr '/' '_' | sed 's/\.js$/.mjs/')"
             cp "$f" "$out"
             node --check "$out" || { echo "::error file=$f::Syntax error"; exit 1; }

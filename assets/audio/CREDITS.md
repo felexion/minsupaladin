@@ -69,7 +69,7 @@ The dialogue blips (`js/audio/blip.js`) are generated in code and have no audio 
 - File: `sfx/walk.wav`
 - Author: The Audio Horizon SFX
 - License: Royalty-free per creator's notice: "This audio content was designed by our team and is Royalty Free, you can use it without  - restrictions."
-- Source: "Cartoon Games Steps 01" from Retro Video Game Footsteps SOUND FX (https://www.youtube.com/watch?v=7F_mMpkmNh4&list=LL&index=5).
+- Source: "Cartoon Games Steps 01" from Retro Video Game Footsteps SOUND FX (https://www.youtube.com/watch?v=7F_mMpkmNh4). TODO(research): record the creator's full license terms (or a license page) before public release.
 - Notes: Trimmed/exported as a short footstep clip for overworld walking.
 
 ### Interface Click (UI button click)

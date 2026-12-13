@@ -1,7 +1,7 @@
 /* MINSUPaladin Service Worker — offline asset caching.
  * Bump CACHE_VERSION whenever any precached file changes so clients pick up the update.
  */
-const CACHE_VERSION = 'v6'; // v6 hasn't shipped yet, so this change rides on the same bump
+const CACHE_VERSION = 'v7'; // v6 shipped with v0.3.0 and v0.3.1; v7 is 1.0.0-rc.1
 const CACHE_NAME = `minsupaladin-${CACHE_VERSION}`;
 
 /* The app shell is cached as './' only. Do not add './index.html': many static
@@ -49,6 +49,7 @@ const PRECACHE_URLS = [
   // Written with a plain space (not %20) so the CI "file exists" check finds them.
   // The browser encodes the space itself, so the cache still matches the page requests.
   // (No apostrophes in comments inside this list: CI reads quoted text here as file paths.)
+  './assets/logos/ICON_MINSU.svg',
   './assets/logos/ICON_MINSU_DARK MODE.svg',
   './assets/logos/TYPOG_MINSU_DARK MODE.svg',
   './assets/fonts/press-start-2p-latin.woff2',
