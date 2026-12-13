@@ -29,5 +29,5 @@ Today, the 1997 Indigenous Peoples' Rights Act recognizes ancestral domain, and 
 -
 Norhaya picks up her bag and stops at the door.
 Same time next week{player_name != "You":, {player_name}}? # speaker: Norhaya
-Thank you for playing this early prototype of MINSUPaladin. # note
+Thank you for playing MINSUPaladin. # note
 -> END

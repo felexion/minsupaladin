@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480" width="600" height="480" role="img" aria-labelledby="map-title map-desc">
   <title id="map-title">Schematic map of Mindanao</title>
-  <desc id="map-desc">A simplified, not-to-scale outline of Mindanao showing the Pulangi river, the Cotabato lowlands, and the uplands to the east. Placeholder art; replace with a cartographer-reviewed map.</desc>
+  <desc id="map-desc">A simplified, not-to-scale outline of Mindanao showing the Pulangi river, the Cotabato lowlands, and the uplands to the east.</desc>
 
   <defs>
     <pattern id="hills" width="14" height="14" patternUnits="userSpaceOnUse">

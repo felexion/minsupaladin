@@ -115,12 +115,10 @@ The new laws did not start from nothing. They grew out of the old ones. # speake
 Can you show the connection? # speaker: Norhaya
 You spread documents from both eras across the table. # mechanic: archive bridge_land_1903_1939
 {
-- archive_links >= 2:
+- archive_links >= 1:
     Ramil nods slowly.
     That is it. The old rules and the new ones, deciding who owns the ground. # speaker: Ramil
     ~ understanding += 1
-- archive_links == 1:
-    That is part of it. There is more in these boxes. # speaker: Ramil
 - else:
     Keep looking. Sometimes you only see the connection when the boxes are side by side. # speaker: Ramil
 }

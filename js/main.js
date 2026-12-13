@@ -496,11 +496,15 @@ async function newGame() {
   advance().catch(reportError);
 }
 
-/** Loads the newest of the manual and auto saves. */
-function loadLatest() {
-  const latest = State.listSaves().find((s) => s.slot === State.SLOTS.MANUAL || s.slot === State.SLOTS.AUTO);
+/**
+ * Continue loads the newest of the manual and auto saves. Load (pause menu) loads
+ * the manual save, which an autosave would otherwise always hide.
+ */
+function loadLatest({ manual = false } = {}) {
+  const slots = manual ? [State.SLOTS.MANUAL] : [State.SLOTS.MANUAL, State.SLOTS.AUTO];
+  const latest = State.listSaves().find((s) => slots.includes(s.slot));
   if (!latest) {
-    setStatus('No saved game found.', { clearAfter: NOTICE_MS });
+    setStatus(manual ? 'No manual save yet. Choose Save first.' : 'No saved game found.', { clearAfter: NOTICE_MS });
     return;
   }
   const save = State.readSave(latest.slot);
@@ -634,7 +638,7 @@ function bindUi() {
     switch (target.dataset.action) {
       case 'new-game': newGame().catch(reportError); break;
       case 'continue': loadLatest(); break;
-      case 'load': loadLatest(); break;
+      case 'load': loadLatest({ manual: true }); break;
       case 'save': saveManual(); break;
       case 'save-quit': saveAndQuit(); break;
       case 'dossiers': openDossiers(); break;

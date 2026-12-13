@@ -105,6 +105,15 @@ export function run({ container, dossier, categories }) {
     back.addEventListener('click', () => show(Math.max(0, current - 1)));
     next.addEventListener('click', () => show(Math.min(clauses.length - 1, current + 1)));
     form.addEventListener('change', updateDots);
+    // Enter on an option would submit the form from any clause and skip the rest.
+    // Before the last clause it moves on instead; on the last it compares.
+    form.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || event.target.tagName !== 'INPUT') return;
+      event.preventDefault();
+      if (event.repeat) return;
+      if (current < clauses.length - 1) show(current + 1);
+      else form.requestSubmit(compare);
+    });
 
     if (!clauses.length) {
       showResults({});
