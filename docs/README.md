@@ -6,10 +6,9 @@ Start here. This folder explains how the project fits together and what each rol
 
 1. [Getting started](getting-started.md): install the tools, run the game locally.
 2. [Branching and GitHub Desktop rules](branching.md): **one new branch per task, all Git work in GitHub Desktop.** Required before your first commit.
-3. [AI coding agent rules](ai-agents.md): what AI agents may and may not do. **They never commit, open pull requests, or approve or merge them.** Required if you use any AI tool.
-4. [Architecture](architecture.md): how the story, data, mechanics, and UI connect. Read at least the "Contracts" section.
-5. [Content guidelines](content-guidelines.md): rules for historical accuracy and cultural respect. **Required for everyone**, not just writers and researchers.
-6. [Roadmap](roadmap.md): milestones and what we're building next.
+3. [Architecture](architecture.md): how the story, data, mechanics, and UI connect. Read at least the "Contracts" section.
+4. [Content guidelines](content-guidelines.md): rules for historical accuracy and cultural respect. **Required for everyone**, not just writers and researchers.
+5. [Roadmap](roadmap.md): milestones and what we're building next.
 
 ## Roles
 
@@ -23,8 +22,6 @@ Each role guide covers what you own, what you must not break, your first tasks, 
 | Interactive Mechanics Developer | Charles Godwin P. Caas, Aernel Asa E. Gloria, Dawn Justine P. Remiscal | [mechanics-developer.md](roles/mechanics-developer.md) | `js/mechanics/*.js` |
 | SVG Map & Spatial UI Developer | Rizza Mae Wagas Colis | [map-developer.md](roles/map-developer.md) | `assets/maps/`, map rendering in `sanctuaryMap.js` |
 | Frontend, UI & Layout Developer | Clark Vincent D. Mula | [frontend-developer.md](roles/frontend-developer.md) | `index.html`, `css/*.css` |
-
-Role descriptions come from [`collaborators/`](../collaborators/).
 
 ## How the roles depend on each other
 

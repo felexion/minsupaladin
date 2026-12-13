@@ -25,6 +25,15 @@ body {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
+/* Pixelify Sans draws "fi" as a ligature that reads as "A" ("find" looks like "And").
+   Set on every element with !important, because the `font:` shorthand (used by
+   .btn, .ow-box and many others) turns ligatures back on. */
+*,
+*::before,
+*::after {
+  font-variant-ligatures: none !important;
+}
+
 img,
 svg {
   max-width: 100%;

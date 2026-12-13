@@ -84,7 +84,7 @@ The analyzer does not read `summary`, `sources`, `era`, `year`, `links` or `veri
 - `decree_insight` adds up across every decree the player analyzes. If a second decree is analyzed before a later check, that check's threshold needs to take both into account.
 - **Proposed new ink variable (not added):** `decree_clauses_read` (int), written by the Decree Analyzer as `+ total`. This would let ink compare how many clauses the player matched against how many they read, instead of using a fixed number. It needs agreement from the Narrative Designers (`main.ink`) and the Lead Developer (`main.js`).
 
-**Answer to idea 5 in `docs/narrative/mechanic-ideas.md` (Reading IPRA)**
+**A second decree (Reading IPRA)**
 
 The analyzer itself needs no change for a second decree. `run()` works with any dossier that has `clauses`, so an IPRA dossier would open with `# mechanic: decree ra_8371_1997` once a Historical Researcher has written and checked its clauses.
 

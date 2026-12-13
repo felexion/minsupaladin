@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "notice": "DRAFT placeholder content. Clause texts are paraphrases written for prototyping, not quotations. Every entry must be checked against primary sources (Official Gazette, Public Laws of the Philippine Commission, Commonwealth Acts) and reviewed by community cultural consultants before release. Set \"verified\": true only after that review.",
+  "notice": "Clause texts are paraphrases, not quotations. Every entry must be checked against primary sources (Official Gazette, Public Laws of the Philippine Commission, Commonwealth Acts) and reviewed by community cultural consultants before release. Set \"verified\": true only after that review.",
   "categories": [
     { "id": "authority", "label": "Claims or assigns power", "hint": "Who governs, who appoints, who decides" },
     { "id": "land", "label": "Controls land or resources", "hint": "Classification, titling, sale, settlement" },
@@ -339,24 +339,24 @@
         {
           "id": "upland_forest",
           "name": "Upland forest settlement",
-          "x": 340,
-          "y": 290,
+          "x": 466,
+          "y": 48,
           "summary": "Manobo kin in the hills. The journey is long, and few patrols come this far.",
           "factors": { "Distance": "Far, several days on foot", "Cover": "Dense forest", "Food": "Shared and scarce", "Kin ties": "Strong, through trade and marriage" }
         },
         {
           "id": "marsh",
           "name": "Marshland",
-          "x": 285,
-          "y": 352,
+          "x": 382,
+          "y": 130,
           "summary": "A maze of channels and reeds. You need a boat, and someone who knows the way.",
           "factors": { "Distance": "Moderate, by boat", "Cover": "Reeds and waterways", "Food": "Fish, if you know where to look", "Kin ties": "Some" }
         },
         {
           "id": "town_kin",
           "name": "Cousin's house in town",
-          "x": 228,
-          "y": 342,
+          "x": 331,
+          "y": 100,
           "summary": "Close to home and the market, and close to the garrison too.",
           "factors": { "Distance": "Near", "Cover": "Little", "Food": "Market goods, rationed", "Kin ties": "Strong" }
         }

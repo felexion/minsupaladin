@@ -1,7 +1,7 @@
 /* MINSUPaladin Service Worker — offline asset caching.
  * Bump CACHE_VERSION whenever any precached file changes so clients pick up the update.
  */
-const CACHE_VERSION = 'v7'; // v6 shipped with v0.3.0 and v0.3.1; v7 is 1.0.0-rc.1
+const CACHE_VERSION = 'v9'; // v6 shipped with v0.3.0 and v0.3.1; v7 is 1.0.0-rc.1; v8 was briefly on main; v9 is 1.0.0
 const CACHE_NAME = `minsupaladin-${CACHE_VERSION}`;
 
 /* The app shell is cached as './' only. Do not add './index.html': many static

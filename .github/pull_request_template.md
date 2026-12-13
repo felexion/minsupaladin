@@ -18,11 +18,6 @@
 - [ ] Map / assets
 - [ ] Docs (`docs/`)
 
-## AI assistance
-
-- [ ] No AI coding agent was used.
-- [ ] An AI coding agent helped. I reviewed every changed line in GitHub Desktop, tested the result myself, and the agent made no commits and didn't open this PR ([AI agent rules](../docs/ai-agents.md)).
-
 ## Checklist
 
 - [ ] This PR targets `develop`, not `main`.

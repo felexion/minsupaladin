@@ -3,9 +3,8 @@
 // Non-combat: the player helps families shelter, share food,
 // and carry messages. Violence stays off-screen and is
 // referenced with care.
-// DRAFT: verify events and places; review with consultants.
-// Scenes follow docs/narrative/outline-era2-epilogue.md.
-// The proposed variables in the outline (traded_box, shared_seed,
+// Verify events and places; review with consultants.
+// The proposed variables (traded_box, shared_seed,
 // sent_word, hosted_guerrillas) are NOT added. Comments marked
 // PROPOSED show where a scene would set one.
 // =============================================================
@@ -33,12 +32,11 @@ My great-grandmother kept these in a small brass box. # speaker: Norhaya
 // TODO(research): consultant review of the brass box (outline suggests a brass betel box). Marek has been asked to mention the box earlier in the story.
 -> era2_japanese.two_answers
 
-// DRAFT scene from the GEC110 readings (added 2026-12-08). Source: Gowing, "The
+// Scene from the GEC110 readings (added 2026-12-08). Source: Gowing, "The
 // Japanese Occupation and Its After-Effects" (GEC110 pp. 115-116): some Moro leaders
 // cooperated with the occupiers, saying it was to ease their people's suffering, and
 // voters later elected some of them anyway; most Moros supported the resistance.
-// Placeholder elders. This does not change the outline's scenes 2.1-2.3
-// (docs/narrative/outline-era2-epilogue.md).
+// Placeholder elders.
 = two_answers
 Norhaya finds a page in her great-grandmother's hand, dated 1942. The elders of the family have met. They do not agree.
 One elder will stay in town and work with the new officials.
@@ -60,7 +58,7 @@ After the war, people still voted for some of the leaders who stayed. They under
 The elders are written for the game. The two choices follow patterns historians describe across Moro communities. # note
 -> era2_japanese.neighbors
 
-// DRAFT scene from the GEC110 readings (added 2026-12-08, second pass).
+// Scene from the GEC110 readings (added 2026-12-08, second pass).
 // Source: Gowing, "The Japanese Occupation and Its After-Effects" (GEC110 p. 116):
 // in the first months, before guerrilla commands were organized, law and order
 // collapsed; there were attacks on isolated Christian settlers and revenge on
@@ -102,7 +100,7 @@ You trace the marks with your finger and think about each one. # mechanic: sanct
 // Scene 2.1, Ramil's path
 // Sanctuary Map: option (a), agreed with Dawn on 8 Dec. It needs a new dossier
 // (upland_hosting_1942) and a confirmLabel field, both proposed only. Until they
-// exist, this path has no map. See docs/mechanics/sanctuary-map.md.
+// exist, this path has no map.
 = recording
 Ramil puts a tape into the old recorder. # walk: recorder
 I recorded this with an elder in the uplands. I will translate as she speaks. # speaker: Ramil
@@ -157,12 +155,11 @@ Your father counts the guests, then the sacks.
     You keep the seed and share the rest of the harvest. The meals get thinner for everyone. The fields are planted on time, but some of the guests leave to look for food farther away.
 - -> era2_japanese.ending_1945
 
-// Scenes 2.3a (Sending word) and 2.3b (The guerrillas) go here in the next draft.
 = ending_1945
 1945 # heading
 // TODO(research): US landing at Parang, April 1945. Sources listed in docs/research/sources-needed.md. Not verified yet.
 News comes up the river and down from the hills: the occupation is ending. People begin the slow walk home and count who is missing.
-// DRAFT archive object from the GEC110 readings (added 2026-12-08, second pass).
+// Archive object from the GEC110 readings (added 2026-12-08, second pass).
 // Source: Gowing, "The Japanese Occupation and Its After-Effects" (GEC110 p. 116):
 // American submarines based in Australia supplied the guerrillas with emergency
 // paper money ("emergency script") and arms.
