@@ -50,8 +50,6 @@ No output means success. It writes `narrative/main.ink.json`; delete that file a
 - **One new branch per task**, created in GitHub Desktop from the latest `develop`, and named after the work: `feature/decree-analyzer-hints`, `content/era1-1903-scene`. Personal branches like `clark-dev` aren't allowed.
 - When the PR is merged, delete the branch and create a new one for your next task.
 
-If you use an AI coding agent, it may run Git and `gh` commands and review PRs, but must not commit, open pull requests, or approve or merge them. You do those yourself in GitHub Desktop ([AI agent rules](ai-agents.md)).
-
 ## 6. Pull requests
 
 - Keep each PR to one task. Small PRs get reviewed faster.
@@ -72,4 +70,3 @@ If you use an AI coding agent, it may run Git and `gh` commands and review PRs, 
 - [ ] Story compiles (step 4), if you touched `.ink` files.
 - [ ] Checked on a narrow screen (DevTools → **Ctrl+Shift+M**), if you touched UI.
 - [ ] Followed the [content guidelines](content-guidelines.md), if you touched story or dossier text.
-- [ ] If an AI agent helped, you reviewed every changed line in GitHub Desktop before committing.

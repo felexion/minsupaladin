@@ -6,7 +6,7 @@ Candidate base maps and data for `assets/maps/mindanao.svg`.
 
 **Exception (approved by the lead dev, 2026-12-07):** land, coastline and present-day boundaries come from the faeldon/philippines-json-maps copy of the COD-AB boundaries (§1.6), which is CC BY-IGO, not public domain. OSM is used for water only (§1.1).
 
-**Status:** Draft. Every row marked `TODO(research)` needs a teammate to confirm it before the source is used. Following `AGENTS.md` Rule 4, this file does not invent any facts, dates or sources.
+Every row marked `TODO(research)` needs a teammate to confirm it before the source is used. This file does not invent any facts, dates or sources.
 
 - Owner: Rizza Mae Wagas Colis (SVG Map & Spatial UI Developer)
 - Branch: `docs/map-tokens-and-extent` (first version: `docs/map-sources-and-layers`, merged)
@@ -144,5 +144,5 @@ The features come from the project proposal (§III, §5.2). The "Source" column 
 | Lanao, Cotabato, Davao (regions) | `american`, `japanese` | §1.2, §1.4 | `TODO(research): agree which historical boundaries to show` |
 | Basak rice barter routes | `japanese` | §1.4 for terrain; route line from researchers | `TODO(research): route source` |
 | Upland shelters (open / strained / closed states) | `japanese` | §1.4 for terrain | `TODO(research): real or composite, and which ones` |
-| Refuge based on Mt. Kitubod (renamed; same location, per team decision on 2026-12-03) | `american` | §1.4 for terrain | `TODO(research): exact location from researchers. TODO(narrative): replacement name. Pending community cultural consultant review (README "Draft content").` |
+| Refuge based on Mt. Kitubod (renamed; same location, per team decision on 2026-12-03) | `american` | §1.4 for terrain | `TODO(research): exact location from researchers. TODO(narrative): replacement name. Pending community cultural consultant review (README "About the content").` |
 | Present-day boundaries (provinces, BARMM) | `epilogue` | COD-AB via faeldon (§1.6) | Ready |

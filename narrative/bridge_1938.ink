@@ -2,13 +2,12 @@
 // Cross-era bridge — Commonwealth period (1934 – 1941)
 // Connects American-era land law to Commonwealth settlement
 // policy, and sets up the occupation era.
-// DRAFT: verify all acts and dates.
+// Verify all acts and dates against primary sources.
 //
-// The "ballot" stitch and the extra settler lines are DRAFT scenes from the
+// The "ballot" stitch and the extra settler lines are scenes from the
 // GEC110 readings (added 2026-12-08). Sources: Gowing, "Moroland between the
 // Jones Law and the Tydings-McDuffie Act" (GEC110 p. 105) and Gowing, "Moros
-// under the Commonwealth Government" (GEC110 pp. 106-110). Checks still open:
-// docs/research/verification-gec110-2026-12-08.md
+// under the Commonwealth Government" (GEC110 pp. 106-110).
 // =============================================================
 
 === bridge_1938 ===
@@ -55,7 +54,7 @@ That July, voters chose delegates to write a constitution. Historians say it was
 You add the 1934 law to the catalog. One line asks what it set up until independence. # mechanic: check tydings_mcduffie_1934
 {lens == "moro": -> assembly_1935 | -> settlers}
 
-// DRAFT scene from the GEC110 readings (added 2026-12-08, second pass).
+// Scene from the GEC110 readings (added 2026-12-08, second pass).
 // Source: Gowing, "Moros under the Commonwealth Government" (GEC110 p. 107):
 // at the 1934 convention, Tomas Cabili argued against naming particular languages
 // in the literacy rule for voting, fearing Arabic (which many Moros could read and

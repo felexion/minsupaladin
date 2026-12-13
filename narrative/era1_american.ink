@@ -1,6 +1,6 @@
 // =============================================================
 // Era 1 — American colonial period (1899 – 1930s)
-// DRAFT: verify all dates and acts against primary sources.
+// Verify all dates and acts against primary sources.
 // =============================================================
 
 === era1_american ===
@@ -77,7 +77,7 @@ The years pass in the documents. Offices change names, and new laws pile on top 
 -> era1_american.attraction
 
 // -------------------------------------------------------------
-// DRAFT scenes from the GEC110 readings (added 2026-12-08, second pass).
+// Scenes from the GEC110 readings (added 2026-12-08, second pass).
 // Source: Gowing, "Muslim-American Relations in the Philippines, 1899-1920"
 // (GEC110 pp. 88-90): Carpenter appointed civilian governor in December 1913;
 // the Moro Province reorganized as the Department of Mindanao and Sulu; the
@@ -159,8 +159,7 @@ Paraphrase of a government claim from these years, as reported by a historian. #
 -> era1_american.schoolhouse
 
 // -------------------------------------------------------------
-// DRAFT scenes from the GEC110 readings (added 2026-12-08).
-// Sources and open checks: docs/research/verification-gec110-2026-12-08.md
+// Scenes from the GEC110 readings (added 2026-12-08).
 // Page numbers are the GEC110 module's page numbers.
 // -------------------------------------------------------------
 

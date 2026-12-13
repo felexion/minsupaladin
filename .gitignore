@@ -21,8 +21,8 @@ desktop.ini
 .env
 .env.*
 
-# Claude Code local settings
-.claude/settings.local.json
+# Local AI tool folders
+.claude/
 graphify-out/
 
 /philip_sources

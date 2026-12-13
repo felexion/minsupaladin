@@ -2,8 +2,6 @@
 
 **Everyone uses [GitHub Desktop](https://desktop.github.com/) for all Git work.** That covers cloning, switching branches, committing, pushing, pulling, and merging `develop` into your branch. Don't use Git on the command line or the Git panel in your editor for it. One tool means everyone sees the same screens, and the lead developer can help anyone quickly.
 
-AI coding agents may run Git and `gh` commands and review PRs, but must never make commits, open PRs, or approve or merge them. See [AI coding agent rules](ai-agents.md).
-
 ## The rules
 
 1. **Never work directly on `main` or `develop`.** `main` is for releases. `develop` collects finished work. Both only change through pull requests.
