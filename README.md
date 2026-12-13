@@ -3,6 +3,19 @@
   <img src="assets/logos/README_BANNER.svg" alt="MINSUPaladin" width="100%">
 </h1>
 
+<p align="center">
+  <a href="https://felexion.github.io/minsupaladin/"><img src="https://img.shields.io/badge/play-in_your_browser-e89b34" alt="Play in your browser"></a>
+  <a href="https://github.com/felexion/minsupaladin/releases"><img src="https://img.shields.io/badge/version-1.0.0-984d27" alt="Version 1.0.0"></a>
+  <a href="https://github.com/felexion/minsupaladin/actions/workflows/ci.yml"><img src="https://github.com/felexion/minsupaladin/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-829032" alt="MIT License"></a>
+  <br>
+  <img src="https://img.shields.io/badge/HTML5-E34F26?logo=html5&amp;logoColor=white" alt="HTML5">
+  <img src="https://img.shields.io/badge/CSS3-1572B6?logo=css&amp;logoColor=white" alt="CSS3">
+  <img src="https://img.shields.io/badge/JavaScript-ES6%2B_modules-F7DF1E?logo=javascript&amp;logoColor=black" alt="JavaScript ES6+ modules">
+  <img src="https://img.shields.io/badge/inkjs-2.4.0-4b4b4b" alt="inkjs 2.4.0">
+  <img src="https://img.shields.io/badge/GEC110-student_project-1b1612" alt="GEC110 student project">
+</p>
+
 MINSUPaladin is a non-combat, story-driven web game set among Moro (Maguindanaon) and Cotabato Manobo communities in Mindanao from 1899 to 1945. A bridge section covers 1938 to 1941, and an epilogue takes place in the present day.
 
 The player is a volunteer at a community archive. They listen to family records and recorded interviews, then read colonial and Commonwealth documents and compare them with what the people in those documents remember.
