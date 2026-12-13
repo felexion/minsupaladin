@@ -32,6 +32,10 @@ const PRECACHE_URLS = [
   './js/audio/engine.js',
   './js/audio/blip.js',
   './js/audio/music.js',
+  './js/audio/sfx.js',
+  './assets/audio/sfx/choice_click.wav',
+  './assets/audio/sfx/pop_up.wav',
+  './assets/audio/sfx/walk.wav',
   // Music files are not precached: the browser plays either .ogg or .mp3, so
   // caching both would double the download. The one it plays is cached on first
   // play (cacheFirst below) and works offline after that.
