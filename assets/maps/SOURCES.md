@@ -112,17 +112,6 @@ out skel qt;
 
 > Administrative boundaries: NAMRIA and PSA, via OCHA (COD-AB), CC BY-IGO. Simplified from faeldon/philippines-json-maps.
 
-### 1.7 "Southern Philippines, 1941–1945" (Hogan, 1992), candidate
-
-| Field | Value |
-| --- | --- |
-| Use | Candidate for `bridge`-era province boundaries (1940–41), and for upland areas (its shading marks land 3,500 ft and above) |
-| Source | Hogan, D. W., Jr. (1992). *U.S. Army Special Operations in World War II* (CMH Pub 70-42). U.S. Army Center of Military History. Image via the National Archives: https://www.archives.gov/files/research/military/ww2/philippine/images/map-southern-philippines-l.jpg |
-| License | Work of the U.S. federal government, so public domain in the U.S. `TODO(research): confirm the book does not credit this map to a third party.` |
-| Coverage | Mindanao and the Visayas. Sulu and Palawan are not on it. |
-| Caveat | Small scale (50-mile scale bar). Georeferenced with Polynomial 1, the mean error was about 17 km. Not yet used. |
-| Era coverage | `bridge` (candidate) |
-
 ---
 
 ## 2. Rejected candidates
@@ -131,6 +120,7 @@ out skel qt;
 | --- | --- |
 | Natural Earth | Public domain, but its most detailed scale is 1:10 million. That is too coarse for upland refuges and barter routes. |
 | Google Maps / Google satellite imagery | Its terms don't allow making new maps from its data. This also fails the task rule. |
+| "Southern Philippines, 1941–1945" (Hogan, 1992, CMH Pub 70-42, via the National Archives) | Considered for 1940 province borders and for upland areas. Not used: the team dropped the 1940 border mapping on 2026-12-13, and the map is small-scale (50-mile scale bar; georeferencing error about 17 km). |
 | macoymejia/geojsonph | Derived from GADM and PhilGIS, with no license file. GADM does not allow redistribution. Its boundaries are also out of date (ARMM, not BARMM). |
 | Commercial dealer and David Rumsey scans of the Atlas de Filipinas | Their image terms haven't been checked as public domain. Use the Commons or HathiTrust copies instead (§1.2). |
 
@@ -147,7 +137,7 @@ The features come from the project proposal (§III, §5.2). The "Source" column 
 | Pulangi / Rio Grande de Mindanao | all | OSM (§1.1) | Ready to trace. `TODO(research): confirm the course matches the 1903–1945 maps (§1.2, §1.4)` |
 | Liguasan Marsh | all | OSM (§1.1) | Ready to trace. `TODO(research): confirm its historical extent (§1.4)` |
 | Cotabato town | all | §1.2, §1.4 | `TODO(research)` |
-| Upland areas | all | §1.4 (contours / relief), or §1.7 (3,500 ft and above) | Highlighted on the map (lead dev, 2026-12-08). `TODO(research): which uplands to shade` |
+| Upland areas | all | §1.4 (contours / relief), or an elevation model (to be chosen for the redraw) | Highlighted on the map (lead dev, 2026-12-08). `TODO(research): which uplands to shade` |
 | Lake Lanao, other major rivers | all | OSM (§1.1) | Ready to trace |
 | Moro Province (1903) and its districts | `american` | §1.3, or §1.2 if it shows them | `TODO(research): find a boundary source` |
 | Zamboanga (Moro Province capital) | `american` | §1.2 | `TODO(research)` |
