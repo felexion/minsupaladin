@@ -134,7 +134,7 @@ Priorities: **Essential** (needed for the direction as documented), **Recommende
 These relate to Glennice's role but are not covered by the sections this handoff is based on, so no requirements are set for them:
 
 - **Overworld art** in `js/overworld/sprites.js` and `effects.js` is placeholder art drawn in code. Any replacement, and any recognisable landscape in the window views, needs consultant review first (content guidelines).
-- **Logo.** `assets/misc/minsupaladin_logo_temp.png` (1000 × 100 PNG, marked temporary) is referenced only from the repository README, not by the game.
+- **Logo.** Done: Danielle Santiago's icon and wordmark are in `assets/logos/`. The README uses `assets/logos/README_BANNER.svg`, the wordmark on a dark background. The temporary PNG logo was removed for v1.0.0.
 - **Audio.** `assets/audio/` is empty. The visual direction has no audio section.
 
 ## 6. Open decisions that affect this list

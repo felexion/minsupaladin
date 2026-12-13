@@ -1,6 +1,6 @@
-<!-- Temporary logo. Replace assets/misc/minsupaladin_logo_temp.png when the final logo is ready. -->
+<!-- Logo by Danielle Santiago. The banner is the wordmark on a dark background (assets/logos/README_BANNER.svg). -->
 <h1 align="center">
-  <img src="assets/misc/minsupaladin_logo_temp.png" alt="MINSUPaladin" width="100%">
+  <img src="assets/logos/README_BANNER.svg" alt="MINSUPaladin" width="100%">
 </h1>
 
 MINSUPaladin is a non-combat, story-driven web game set among Moro (Maguindanaon) and Cotabato Manobo communities in Mindanao from 1899 to 1945. A bridge section covers 1938 to 1941, and an epilogue takes place in the present day.
@@ -72,7 +72,7 @@ narrative/
   epilogue.ink             Present day
 data/dossiers.json         Documents, decree clauses, bridge puzzles, map sites
 assets/maps/mindanao.svg   Schematic map (placeholder art)
-assets/misc/               Temporary logo
+assets/logos/              Icon, wordmark and README banner by Danielle Santiago
 assets/audio/              Ambient audio and narration (empty for now)
 ```
 
