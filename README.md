@@ -1,22 +1,7 @@
-<!-- Logo by Danielle Santiago. The banner is the wordmark on a dark background (assets/logos/README_BANNER.svg). -->
+<!-- Temporary logo. Replace assets/misc/minsupaladin_logo_temp.png when the final logo is ready. -->
 <h1 align="center">
-  <img src="assets/logos/README_BANNER.svg" alt="MINSUPaladin" width="100%">
+  <img src="assets/misc/minsupaladin_logo_temp.png" alt="MINSUPaladin" width="100%">
 </h1>
-
-<p align="center">
-  <a href="https://github.com/felexion/minsupaladin/releases"><img src="https://img.shields.io/badge/version-1.0.0-984d27" alt="Version 1.0.0"></a>
-  <a href="https://github.com/felexion/minsupaladin/actions/workflows/ci.yml"><img src="https://github.com/felexion/minsupaladin/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-829032" alt="MIT License"></a>
-  <br>
-  <img src="https://img.shields.io/badge/HTML5-E34F26?logo=html5&amp;logoColor=white" alt="HTML5">
-  <img src="https://img.shields.io/badge/CSS3-1572B6?logo=css&amp;logoColor=white" alt="CSS3">
-  <img src="https://img.shields.io/badge/JavaScript-ES6%2B_modules-F7DF1E?logo=javascript&amp;logoColor=black" alt="JavaScript ES6+ modules">
-  <img src="https://img.shields.io/badge/inkjs-2.4.0-4b4b4b" alt="inkjs 2.4.0">
-</p>
-
-<p align="center">
-  <a href="https://felexion.github.io/minsupaladin/"><img src="assets/logos/playgame.png" alt="Play game" width="320"></a>
-</p>
 
 MINSUPaladin is a non-combat, story-driven web game set among Moro (Maguindanaon) and Cotabato Manobo communities in Mindanao from 1899 to 1945. A bridge section covers 1938 to 1941, and an epilogue takes place in the present day.
 
@@ -87,7 +72,7 @@ narrative/
   epilogue.ink             Present day
 data/dossiers.json         Documents, decree clauses, bridge puzzles, map sites
 assets/maps/mindanao.svg   Schematic map (placeholder art)
-assets/logos/              Icon, wordmark, README banner and Play button
+assets/misc/               Temporary logo
 assets/audio/              Ambient audio and narration (empty for now)
 ```
 
