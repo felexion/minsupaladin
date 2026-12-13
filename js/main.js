@@ -263,15 +263,9 @@ async function playQueue() {
   while (queue.length) {
     const entry = queue[0];
     await world.present(entry);
-    // playQueue():
     if (entry.dossier) {
       playSfx('popup');
       world.toast(`New dossier: ${dossiers.get(entry.dossier)?.title ?? entry.dossier}`);
-    }
-    // unlock():
-    if (!exploring()) {
-      playSfx('popup');
-      setStatus(`New dossier: ${dossiers.get(id)?.title ?? id}`);
     }
     queue.shift();
   }
@@ -369,6 +363,12 @@ function appendLine({ text, kind, speaker }) {
   if (kind === 'divider') {
     node = document.createElement('hr');
     node.className = 'story__divider';
+    if (text) {
+      ui.story.append(node);
+      node = document.createElement('p');
+      node.className = 'story__line story__note';
+      node.textContent = text;
+    }
   } else if (kind === 'heading') {
     node = document.createElement('h2');
     node.className = 'story__heading';
@@ -388,7 +388,11 @@ function appendLine({ text, kind, speaker }) {
   node.scrollIntoView({ block: 'nearest', behavior: settings.reduceMotion ? 'auto' : 'smooth' });
 }
 
+/** Keyboard presses this soon after choices appear are ignored, so mashing Enter through lines can't pick one. */
+const CHOICE_GUARD_MS = 500;
+
 function renderChoices(choices) {
+  const shownAt = performance.now();
   ui.choices.replaceChildren(
     ...choices.map((choice) => {
       const li = document.createElement('li');
@@ -396,7 +400,14 @@ function renderChoices(choices) {
       btn.type = 'button';
       btn.className = 'btn choice';
       btn.textContent = choice.text;
-      btn.addEventListener('click', () => choose(choice), { once: true });
+      btn.addEventListener('keydown', (e) => { if (e.repeat) e.preventDefault(); });
+      btn.addEventListener('click', (e) => {
+        // detail is 0 for a click made with Enter or Space.
+        if (e.detail === 0 && performance.now() - shownAt < CHOICE_GUARD_MS) return;
+        if (btn.dataset.chosen) return;
+        btn.dataset.chosen = '1';
+        choose(choice);
+      });
       li.append(btn);
       return li;
     }),
@@ -430,7 +441,7 @@ function unlock(id) {
   // In Explore mode the overworld announces it when the line is shown.
   if (!exploring()) {
     playSfx('popup');
-    setStatus(`New dossier: ${dossiers.get(id)?.title ?? id}`);
+    setStatus(`New dossier: ${dossiers.get(id)?.title ?? id}`, { clearAfter: NOTICE_MS });
   }
   return true;
 }
@@ -489,6 +500,7 @@ async function newGame() {
   ink.reset();
   ink.setVar('player_name', playerName);
   State.resetGame();
+  setStatus(''); // drop any notice left from the last game
   ui.story.replaceChildren();
   ui.choices.replaceChildren();
   setEra('prologue');

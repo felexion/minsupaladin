@@ -46,6 +46,7 @@ const STEP_MS = 170; // time to walk one tile
 const TURN_GRACE_MS = 90; // a quick tap turns in place instead of stepping
 const TYPE_MS = 22; // typewriter speed per character
 const FADE_MS = 260; // fade to and from a memory scene
+const CHOICE_GUARD_MS = 500; // keyboard picks this soon after a choice menu opens are ignored (mashed Enter)
 const ARCHIVE_LABEL = 'The community archive, seen from above. Use the arrow keys to walk and Space to talk, or use the Go there buttons.';
 const CONTROLS_LABEL = 'Use the arrow keys to walk and Space to talk, or use the Go there buttons.';
 
@@ -199,7 +200,10 @@ export class Overworld {
    * entries, reached the target.
    */
   async present(entry) {
-    if (entry.kind === 'divider') return;
+    if (entry.kind === 'divider') {
+      if (!entry.text) return;
+      entry = { ...entry, kind: 'note' }; // a transition line, read like a note
+    }
     let visit = null;
     if (entry.kind === 'heading') {
       const scene = sceneForHeading(entry.text);
@@ -550,16 +554,22 @@ export class Overworld {
     ui.text.textContent = prompt?.text ?? '';
     return new Promise((resolve) => {
       this.box.mode = 'menu';
+      const shownAt = performance.now();
+      let picked = false;
       ui.menu.replaceChildren(...options.map((opt) => {
         const li = el('li');
         const b = el('button', 'ow-box__choice', { type: 'button', textContent: opt.text });
-        b.addEventListener('click', () => {
+        b.addEventListener('keydown', (e) => { if (e.repeat) e.preventDefault(); });
+        b.addEventListener('click', (e) => {
+          // Mashed or held Enter/Space (detail 0) right after the menu opens doesn't pick.
+          if (picked || (e.detail === 0 && performance.now() - shownAt < CHOICE_GUARD_MS)) return;
+          picked = true;
           ui.menu.hidden = true;
           ui.menu.replaceChildren();
           this.box.mode = 'idle';
           this.#showHintInBox();
           resolve(opt.value);
-        }, { once: true });
+        });
         li.append(b);
         return li;
       }));
@@ -815,10 +825,14 @@ export class Overworld {
     if (!this.active) return;
     const dt = Math.min(now - this.last, 100);
     this.last = now;
-    this.time += dt;
-    this.#update(now, dt);
+    // A dialog (pause menu, dossiers, settings, a mechanic) pauses the world: no walking, no arrivals.
+    const paused = document.querySelector('dialog[open]') !== null;
+    if (!paused) {
+      this.time += dt;
+      this.#update(now, dt);
+    }
     const [px, py] = this.#pixelPos(this.player);
-    if (this.map === ARCHIVE) this.fx.update(dt, this.time, { x: px + TILE / 2, y: py + TILE / 2, tx: this.player.x, ty: this.player.y, steps: this.player.steps }, this.reduceMotion);
+    if (this.map === ARCHIVE && !paused) this.fx.update(dt, this.time, { x: px + TILE / 2, y: py + TILE / 2, tx: this.player.x, ty: this.player.y, steps: this.player.steps }, this.reduceMotion);
     this.#draw();
     requestAnimationFrame(this.#frame);
   };
