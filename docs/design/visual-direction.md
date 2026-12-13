@@ -45,7 +45,7 @@ Six decisions shape the look:
 - All sizes multiply by `--text-scale`, so the Text size setting (Small to Extra large) scales every font, the pixel faces included.
 - Headings get no text shadow. Coloured shadows made the pixel headings hard to read and were removed on request.
 
-**Changed from the proposal.** The proposal used Literata for story text and headings and the system sans for controls. The 8-bit request replaced both with the pixel fonts above, so the whole interface matches the pixel overworld. Literata's font files and licence (`literata-latin-wght.woff2`, `literata-latin-ext-wght.woff2`, `Literata-OFL.txt`) are still in `assets/fonts/` but are not loaded. They should either be used (if section 14, question 1 is answered "yes") or deleted.
+**Changed from the proposal.** The proposal used Literata for story text and headings and the system sans for controls. The 8-bit request replaced both with the pixel fonts above, so the whole interface matches the pixel overworld. Literata's font files and licence (`literata-latin-wght.woff2`, `literata-latin-ext-wght.woff2`, `Literata-OFL.txt`) were deleted for 1.0.0-rc.1 because nothing loaded them. If section 14, question 1 is answered "yes", add them back from the Literata project (reference 4 below).
 
 **Offline play.** The four pixel font files are not yet in `PRECACHE_URLS` in `sw.js`, so the first offline visit falls back to the system monospace. `sw.js` is protected; the Lead Developer adds the files and bumps `CACHE_VERSION` (section 13).
 
@@ -302,7 +302,7 @@ Games, each linked to its Wikipedia article and used as a reference for interfac
 
 ## 14. Open questions for the team
 
-1. **Read-mode typography.** Should Read mode keep the pixel fonts, or switch story text back to Literata (the proposal) while the rest of the interface stays 8-bit? Literata's files are already in `assets/fonts/`.
+1. **Read-mode typography.** Should Read mode keep the pixel fonts, or switch story text back to Literata (the proposal) while the rest of the interface stays 8-bit? Literata's files were removed for 1.0.0-rc.1 and would need to be added back.
 2. Should the paper tone change per era inside dialogs too, or only in the story area? Currently it is the story area only.
 3. Should the textures in section 6 be built, and if so as pixel-style versions (hard dither, 4 px steps) to match the 8-bit look?
 4. Is a folder tab on dialogs worth the extra layout work at 360 px?

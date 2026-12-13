@@ -230,7 +230,7 @@ The years pass in the documents. The talk turns to independence, and to who will
 // TODO(research): The village in the source is in today's Pikit, Cotabato. Check
 // that this fits where Ramil's community lives in the other eras.
 = school_uplands
-1920 — The village school # heading
+1926 — The village school # heading
 Ramil finds a tape he labeled years ago: "School." He presses play.
 An American school official started a new village near us. He built a school there. Every child had to go. # speaker: Elder (recording)
 Even young people of twenty had to start in the first grade. # speaker: Elder (recording)

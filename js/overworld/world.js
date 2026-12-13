@@ -46,6 +46,7 @@ const STEP_MS = 170; // time to walk one tile
 const TURN_GRACE_MS = 90; // a quick tap turns in place instead of stepping
 const TYPE_MS = 22; // typewriter speed per character
 const FADE_MS = 260; // fade to and from a memory scene
+const CHOICE_GUARD_MS = 500; // keyboard picks this soon after a choice menu opens are ignored (mashed Enter)
 const ARCHIVE_LABEL = 'The community archive, seen from above. Use the arrow keys to walk and Space to talk, or use the Go there buttons.';
 const CONTROLS_LABEL = 'Use the arrow keys to walk and Space to talk, or use the Go there buttons.';
 
@@ -130,6 +131,8 @@ export class Overworld {
 
   /** Shows the overworld and places the player. Drops any unfinished prompt from a previous game. */
   start(saved) {
+    this.#gen += 1; // map switches still running from before this start are dropped (m16)
+    this.lastSaid = null; // the menu prompt; not carried over from the last game
     this.#loadMap((saved?.map && sceneById(saved.map)) || ARCHIVE);
     this.fade = 0;
     const ok = saved && Number.isInteger(saved.x) && Number.isInteger(saved.y) && this.#walkable(saved.x, saved.y);
@@ -199,7 +202,10 @@ export class Overworld {
    * entries, reached the target.
    */
   async present(entry) {
-    if (entry.kind === 'divider') return;
+    if (entry.kind === 'divider') {
+      if (!entry.text) return;
+      entry = { ...entry, kind: 'note' }; // a transition line, read like a note
+    }
     let visit = null;
     if (entry.kind === 'heading') {
       const scene = sceneForHeading(entry.text);
@@ -251,7 +257,7 @@ export class Overworld {
       const names = [...byTarget.keys()].map((t) => this.#label(t));
       const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : names[0];
       this.#setHint({
-        text: `Talk to ${list} to choose.`,
+        text: `Go to ${list} to choose.`,
         goals: [...byTarget.keys()].map((target) => ({ label: `Go to ${this.#label(target)}`, target })),
       });
       this.root.focus({ preventScroll: true });
@@ -329,11 +335,13 @@ export class Overworld {
 
   /** Fades out, swaps the map, fades in. Instant with Reduce motion. */
   async #switchMap(map) {
+    const gen = this.#gen;
     this.gate = null;
     this.worldChoices = null;
     this.#setHint(null);
     const animate = this.active && !this.reduceMotion && !document.hidden;
     if (animate) await this.#fadeTo(1);
+    if (gen !== this.#gen) return; // the game was quit or restarted during the fade
     this.#loadMap(map);
     if (animate) await this.#fadeTo(0);
     else this.fade = 0;
@@ -550,16 +558,22 @@ export class Overworld {
     ui.text.textContent = prompt?.text ?? '';
     return new Promise((resolve) => {
       this.box.mode = 'menu';
+      const shownAt = performance.now();
+      let picked = false;
       ui.menu.replaceChildren(...options.map((opt) => {
         const li = el('li');
         const b = el('button', 'ow-box__choice', { type: 'button', textContent: opt.text });
-        b.addEventListener('click', () => {
+        b.addEventListener('keydown', (e) => { if (e.repeat) e.preventDefault(); });
+        b.addEventListener('click', (e) => {
+          // Mashed or held Enter/Space (detail 0) right after the menu opens doesn't pick.
+          if (picked || (e.detail === 0 && performance.now() - shownAt < CHOICE_GUARD_MS)) return;
+          picked = true;
           ui.menu.hidden = true;
           ui.menu.replaceChildren();
           this.box.mode = 'idle';
           this.#showHintInBox();
           resolve(opt.value);
-        }, { once: true });
+        });
         li.append(b);
         return li;
       }));
@@ -811,14 +825,21 @@ export class Overworld {
 
   /* ---------- Simulation ---------- */
 
+  /** Bumped by start(), so a fade begun in the last game can't change the new one's map. */
+  #gen = 0;
+
   #frame = (now) => {
     if (!this.active) return;
     const dt = Math.min(now - this.last, 100);
     this.last = now;
-    this.time += dt;
-    this.#update(now, dt);
+    // A dialog (pause menu, dossiers, settings, a mechanic) pauses the world: no walking, no arrivals.
+    const paused = document.querySelector('dialog[open]') !== null;
+    if (!paused) {
+      this.time += dt;
+      this.#update(now, dt);
+    }
     const [px, py] = this.#pixelPos(this.player);
-    if (this.map === ARCHIVE) this.fx.update(dt, this.time, { x: px + TILE / 2, y: py + TILE / 2, tx: this.player.x, ty: this.player.y, steps: this.player.steps }, this.reduceMotion);
+    if (this.map === ARCHIVE && !paused) this.fx.update(dt, this.time, { x: px + TILE / 2, y: py + TILE / 2, tx: this.player.x, ty: this.player.y, steps: this.player.steps }, this.reduceMotion);
     this.#draw();
     requestAnimationFrame(this.#frame);
   };

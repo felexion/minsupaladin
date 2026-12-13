@@ -12,7 +12,7 @@ This lists the visual assets and references needed to support the look described
 | --- | --- | --- | --- |
 | Press Start 2P, Latin + Latin Extended (WOFF2) | `assets/fonts/press-start-2p-*.woff2` | 4.7 KB + 3.7 KB | Display font. SIL OFL 1.1, licence in `PressStart2P-OFL.txt`. |
 | Pixelify Sans, variable 400–700, Latin + Latin Extended (WOFF2) | `assets/fonts/pixelify-sans-*-wght.woff2` | 12.0 KB + 8.2 KB | Body and UI font. SIL OFL 1.1, licence in `PixelifySans-OFL.txt`. |
-| Literata, variable, Latin + Latin Extended (WOFF2) | `assets/fonts/literata-*-wght.woff2` | 52.5 KB + 42.7 KB | **Not loaded.** Kept until the team decides on Read-mode typography (visual-direction §14, question 1). |
+| Literata, variable, Latin + Latin Extended (WOFF2) | `assets/fonts/literata-*-wght.woff2` | 52.5 KB + 42.7 KB | **Removed for 1.0.0-rc.1** (never loaded). Add back if Read mode switches to Literata (visual-direction §14, question 1). |
 | Overworld pixel art (people, tiles, furniture, windows) | Drawn in code: `js/overworld/sprites.js`, `effects.js` | — | Placeholder art, no image files. Not part of sections 6 or 12 (see §5 below). |
 | Mindanao map | `assets/maps/mindanao.svg` | — | Owned by Rizza. Not part of this handoff. |
 
