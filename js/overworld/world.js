@@ -501,6 +501,10 @@ export class Overworld {
       if (id) add(id).tiles.push([x, y]);
     }));
     for (const e of this.entities) e.targets.forEach((id) => add(id).entities.push(e));
+    // A scene can pin a spread-out target to one tile (scenes.js, `spots`).
+    for (const [id, spot] of Object.entries(this.map.spots ?? {})) {
+      if (this.targets.has(id)) this.targets.get(id).spot = spot;
+    }
   }
 
   /* ---------- Dialogue box ---------- */
@@ -773,7 +777,7 @@ export class Overworld {
   #walkToTarget(target) {
     const t = this.targets.get(target);
     if (!t) return;
-    this.#walkTo([...t.tiles, ...t.entities.map((e) => [e.x, e.y])], true);
+    this.#walkTo(t.spot ? [t.spot] : [...t.tiles, ...t.entities.map((e) => [e.x, e.y])], true);
   }
 
   /**
@@ -982,7 +986,8 @@ export class Overworld {
     for (const target of this.#markedTargets()) {
       const t = this.targets.get(target);
       if (!t) continue;
-      const spots = t.tiles.length ? [this.#topCentre(t.tiles)] : t.entities.map((e) => [e.x, e.y - 1]);
+      const spots = t.spot ? [this.#topCentre([t.spot])]
+        : t.tiles.length ? [this.#topCentre(t.tiles)] : t.entities.map((e) => [e.x, e.y - 1]);
       for (const [mx, my] of spots) {
         const sx = Math.round(mx * TILE + TILE / 2 - cam);
         const sy = Math.round(my * TILE - 2 + bob);

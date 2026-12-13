@@ -4,6 +4,7 @@
  *   playMusic('title')   fades in a track (or crossfades from the one playing)
  *   stopMusic()          fades the current track out
  *   setMusicVolume(0.5)  0 turns music off and stops playback; >0 brings it back
+ *   duckMusic()          lowers music briefly under dialogue (blip.js calls it)
  *
  * Calling playMusic() before the player's first click or key press is fine: the
  * track is remembered and starts as soon as the browser allows audio.
@@ -26,6 +27,15 @@ export const TRACKS = Object.freeze({
 
 const FADE_S = 1.2;
 const RESUME_FADE_S = 0.25;
+// The music files are mastered near full scale, and the dialogue blips are tiny
+// oscillator notes. Each Music setting plays at this share of full scale so
+// music stays underneath the dialogue (issue #71).
+const MUSIC_LEVEL = 0.6;
+// While dialogue blips sound, music drops to this share and comes back once they stop.
+const DUCK_LEVEL = 0.4;
+const DUCK_ATTACK_S = 0.03; // time constant for dropping
+const DUCK_HOLD_S = 0.3; // how long after the last blip music stays down
+const DUCK_RELEASE_S = 0.25; // time constant for coming back
 const EXT = document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : 'mp3';
 
 let volume = 0.5;
@@ -34,6 +44,7 @@ let wanted = null; // the track id that should be playing
 /** @type {{ id: string, source: AudioBufferSourceNode | null, gain: GainNode | null, startedAt?: number, offset?: number, duration?: number } | null} */
 let current = null;
 let bus = null;
+let duck = null; // between bus and speakers: duckMusic() lowers it while dialogue plays
 /** @type {Map<string, Promise<AudioBuffer>>} */
 const buffers = new Map();
 /** @type {Map<string, number>} Saved playback positions (seconds) when muted/paused */
@@ -44,13 +55,35 @@ function notify() {
   listeners.forEach((fn) => fn());
 }
 
+/** The bus gain for the current setting: 0 when muted. */
+function level() {
+  return muted ? 0 : volume * MUSIC_LEVEL;
+}
+
 function output(ctx) {
   if (!bus) {
+    duck = ctx.createGain();
+    duck.connect(ctx.destination);
     bus = ctx.createGain();
-    bus.gain.value = muted ? 0 : volume;
-    bus.connect(ctx.destination);
+    bus.gain.value = level();
+    bus.connect(duck);
   }
   return bus;
+}
+
+/**
+ * Lowers the music for a moment so dialogue can be heard. Call it whenever a
+ * dialogue sound plays (blip.js does). Music comes back DUCK_HOLD_S after the
+ * last call, so calling it on every typed letter keeps it down for the whole line.
+ */
+export function duckMusic() {
+  const ctx = audioContext();
+  if (!duck || !ctx) return;
+  const t = ctx.currentTime;
+  const g = duck.gain;
+  g.cancelScheduledValues(t);
+  g.setTargetAtTime(DUCK_LEVEL, t, DUCK_ATTACK_S);
+  g.setTargetAtTime(1, t + DUCK_HOLD_S, DUCK_RELEASE_S);
 }
 
 async function fetchTrack(base) {
@@ -147,7 +180,7 @@ export function stopMusic() {
 export function setMusicVolume(v) {
   volume = Math.min(1, Math.max(0, Number(v) || 0));
   const ctx = audioContext();
-  if (bus && ctx) bus.gain.setTargetAtTime(muted ? 0 : volume, ctx.currentTime, 0.05);
+  if (bus && ctx) bus.gain.setTargetAtTime(level(), ctx.currentTime, 0.05);
   sync();
   notify();
 }
@@ -156,7 +189,7 @@ export function setMusicVolume(v) {
 export function setMusicMuted(m) {
   muted = Boolean(m);
   const ctx = audioContext();
-  if (bus && ctx) bus.gain.setTargetAtTime(muted ? 0 : volume, ctx.currentTime, 0.04);
+  if (bus && ctx) bus.gain.setTargetAtTime(level(), ctx.currentTime, 0.04);
   sync();
   notify();
 }
