@@ -339,24 +339,24 @@
         {
           "id": "upland_forest",
           "name": "Upland forest settlement",
-          "x": 466,
-          "y": 48,
+          "x": 340,
+          "y": 290,
           "summary": "Manobo kin in the hills. The journey is long, and few patrols come this far.",
           "factors": { "Distance": "Far, several days on foot", "Cover": "Dense forest", "Food": "Shared and scarce", "Kin ties": "Strong, through trade and marriage" }
         },
         {
           "id": "marsh",
           "name": "Marshland",
-          "x": 382,
-          "y": 130,
+          "x": 285,
+          "y": 352,
           "summary": "A maze of channels and reeds. You need a boat, and someone who knows the way.",
           "factors": { "Distance": "Moderate, by boat", "Cover": "Reeds and waterways", "Food": "Fish, if you know where to look", "Kin ties": "Some" }
         },
         {
           "id": "town_kin",
           "name": "Cousin's house in town",
-          "x": 331,
-          "y": 100,
+          "x": 228,
+          "y": 342,
           "summary": "Close to home and the market, and close to the garrison too.",
           "factors": { "Distance": "Near", "Cover": "Little", "Food": "Market goods, rationed", "Kin ties": "Strong" }
         }
