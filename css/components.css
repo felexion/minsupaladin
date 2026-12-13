@@ -440,7 +440,6 @@ body:has(#story[data-era="epilogue"]) .game-menu__era { color: var(--era-epilogu
 /* ---------- Credits (#credits-dialog) ---------- */
 .credits__list {
   margin: 0;
-  text-align: center;
 }
 .credits__list dt {
   margin: var(--space-4) 0 var(--space-1);
