@@ -393,21 +393,28 @@ export class Overworld {
 
     const pad = el('div', 'ow__pad');
     pad.setAttribute('aria-hidden', 'true'); // touch convenience; keyboard and Go there buttons cover the same actions
-    for (const dir of ['up', 'left', 'right', 'down']) {
-      const b = el('button', `ow__pad-btn ow__pad-btn--${dir}`, { type: 'button', tabIndex: -1, textContent: { up: '▲', down: '▼', left: '◀', right: '▶' }[dir] });
-      const press = (e) => { e.preventDefault(); playSfx('click'); this.#press(dir); };
-      const release = () => this.#release(dir);
-      b.addEventListener('pointerdown', press);
-      b.addEventListener('pointerup', release);
-      b.addEventListener('pointerleave', release);
-      b.addEventListener('pointercancel', release);
-      pad.append(b);
-    }
+    pad.append(this.#buildDpad());
     const act = el('button', 'ow__pad-btn ow__pad-btn--a', { type: 'button', tabIndex: -1, textContent: 'A' });
-    act.addEventListener('pointerdown', (e) => { e.preventDefault(); playSfx('click'); this.#action(); });
+    act.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      playSfx('click');
+      // In a choice menu, A picks the selected option (the D-pad moves the selection).
+      if (this.box.mode === 'menu') {
+        const { menu } = this.ui;
+        (menu.contains(document.activeElement) ? document.activeElement : menu.querySelector('button'))?.click();
+      } else {
+        this.#action();
+      }
+    });
     pad.append(act);
 
-    root.append(frame, hint, box, pad);
+    // The window and the controls share the area under the scene. On phones
+    // held upright css/overworld.css lays this area out on its own (the
+    // controls get a row of their own when it is tall enough); elsewhere it is
+    // `display: contents`, so its children are cells of the .ow grid.
+    const bottom = el('div', 'ow__bottom');
+    bottom.append(hint, box, pad);
+    root.append(frame, bottom);
     this.canvas = canvas;
     root.style.setProperty('--ow-view-w', String(VIEW_W)); // the view's shape, for css/overworld.css
     root.dataset.view = 'room'; // or 'half' on upright phones (#fitView)
@@ -422,6 +429,56 @@ export class Overworld {
     next.addEventListener('click', () => this.#action());
     box.addEventListener('click', (e) => { if (e.target === box || e.target === text) this.#action(); });
     canvas.addEventListener('click', (e) => this.#clickMap(e));
+  }
+
+  /**
+   * The touch D-pad: one cross that follows the thumb. The direction comes
+   * from where the finger is on the cross, so sliding from ▲ to ▶ turns
+   * without lifting, like a real D-pad. The middle keeps the current
+   * direction. In a choice menu it moves the selection instead of walking.
+   */
+  #buildDpad() {
+    const dpad = el('div', 'ow__dpad');
+    for (const dir of ['up', 'left', 'right', 'down']) dpad.append(el('span', `ow__pad-btn ow__pad-btn--${dir}`));
+    dpad.append(el('span', 'ow__dpad-hub'));
+
+    let pointer = null; // the finger steering the pad
+    let held = null;
+    const steer = (dir) => {
+      if (dir === held) return;
+      if (held) this.#release(held);
+      held = dir;
+      dpad.dataset.dir = dir ?? '';
+      if (!dir) return;
+      playSfx('click');
+      if (this.box.mode === 'menu') this.#menuStep(dir === 'up' || dir === 'left' ? -1 : 1);
+      else this.#press(dir);
+    };
+    const dirAt = (e) => {
+      const r = dpad.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      if (Math.hypot(dx, dy) < r.width * 0.12) return held;
+      if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'right' : 'left';
+      return dy > 0 ? 'down' : 'up';
+    };
+    const end = (e) => {
+      if (e.pointerId !== pointer) return;
+      pointer = null;
+      steer(null);
+    };
+    dpad.addEventListener('pointerdown', (e) => {
+      if (pointer !== null) return;
+      e.preventDefault();
+      pointer = e.pointerId;
+      dpad.setPointerCapture(e.pointerId);
+      steer(dirAt(e));
+    });
+    dpad.addEventListener('pointermove', (e) => { if (e.pointerId === pointer) steer(dirAt(e)); });
+    dpad.addEventListener('pointerup', end);
+    dpad.addEventListener('pointercancel', end);
+    dpad.addEventListener('lostpointercapture', end);
+    return dpad;
   }
 
   #buildTargets() {
@@ -568,10 +625,7 @@ export class Overworld {
       if (inMenu) {
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 's' || e.key === 'w') {
           e.preventDefault();
-          const buttons = [...this.ui.menu.querySelectorAll('button')];
-          const i = buttons.indexOf(document.activeElement);
-          const step = e.key === 'ArrowDown' || e.key === 's' ? 1 : -1;
-          buttons[(i + step + buttons.length) % buttons.length]?.focus();
+          this.#menuStep(e.key === 'ArrowDown' || e.key === 's' ? 1 : -1);
         }
         return; // Enter / Space click the focused choice natively.
       }
@@ -592,6 +646,14 @@ export class Overworld {
       if (dir) this.#release(dir);
     });
     window.addEventListener('blur', () => { this.held = []; });
+  }
+
+  /** Moves the selection in the choice menu one option up (-1) or down (1). */
+  #menuStep(step) {
+    const buttons = [...this.ui.menu.querySelectorAll('button')];
+    if (!buttons.length) return;
+    const i = buttons.indexOf(document.activeElement);
+    buttons[i < 0 ? 0 : (i + step + buttons.length) % buttons.length].focus();
   }
 
   #press(dir) {

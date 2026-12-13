@@ -94,11 +94,23 @@
   text-align: center;
 }
 /* A footer's buttons (Settings: Delete all saves / Done) split it evenly and
- * share one height, even when a longer label wraps on a narrow screen. */
+ * share one height, even when a longer label wraps on a narrow screen. No
+ * minimum width here: two 9rem buttons don't fit side by side in a dialog on
+ * a phone under about 400px wide, and the second one stuck out of it. */
 .panel__footer .btn {
   flex: 1 1 0;
   align-self: stretch;
+  min-width: 0;
   max-width: 16rem;
+}
+/* Phones: a mechanic's buttons (Back / Next, Continue) share the row the same
+ * way, instead of wrapping onto a second row. In the Decree Analyzer that
+ * second row was sticky and covered the last answer. */
+@media (max-width: 30rem) {
+  .mechanic__actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+  }
 }
 .btn--danger {
   border-color: currentColor;
